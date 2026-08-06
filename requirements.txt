@@ -8,12 +8,10 @@ PyMySQL==1.1.0
 openpyxl==3.1.2
 reportlab==4.1.0
 cryptography==42.0.5
-gunicorn==23.0.0
 email-validator==2.3.0
 pytz==2026.2
 certifi==2024.2.2
 python-dotenv==1.0.1
-waitress==3.0.0
 google-api-python-client==2.124.0
 google-auth==2.29.0
 google-auth-httplib2==0.2.0

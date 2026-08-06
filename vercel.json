@@ -1,48 +1,21 @@
 {
-    "headers": [
+    "functions": {
+        "api/**/*.py": {
+            "regions": ["sin1"]
+        }
+    },
+    "builds": [
         {
-            "source": "/(sw.js|manifest.json|offline.html)",
-            "headers": [
-                {
-                    "key": "Cache-Control",
-                    "value": "no-cache, no-store, must-revalidate"
-                }
-            ]
-        },
-        {
-            "source": "/static/(.*)",
-            "headers": [
-                {
-                    "key": "Cache-Control",
-                    "value": "public, max-age=86400, stale-while-revalidate=604800"
-                }
-            ]
+            "src": "api/index.py",
+            "use": "@vercel/python"
         }
     ],
-    "rewrites": [
+    "routes": [
         {
-            "source": "/sw.js",
-            "destination": "/app/static/sw.js"
-        },
-        {
-            "source": "/manifest.json",
-            "destination": "/app/static/manifest.json"
-        },
-        {
-            "source": "/offline.html",
-            "destination": "/app/static/offline.html"
-        },
-        {
-            "source": "/favicon.ico",
-            "destination": "/app/static/icons/favicon.ico"
-        },
-        {
-            "source": "/static/(.*)",
-            "destination": "/app/static/$1"
-        },
-        {
-            "source": "/(.*)",
-            "destination": "/api/index"
+            "src": "/(.*)",
+            "dest": "api/index.py"
         }
     ]
 }
+
+

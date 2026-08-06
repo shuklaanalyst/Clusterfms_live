@@ -7,11 +7,11 @@ db_credentials.py
 .env tidb
 # Python
 __pycache__/
+api/__pycache__/
 *.pyc
 
 # Database
 *.db
 instance/
 
-# Vercel
-.vercel/
+
