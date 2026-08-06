@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}QR Scanner - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Facility Hub</li>
+<li class="breadcrumb-custom-item active">QR Scanner</li>
+{% endblock %}
+
+{% block page_title %}Self Check-In QR Scanner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-6 col-lg-8">
+        <div class="card glass-card p-4 text-center position-relative">
+            <h5 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-camera text-primary me-2"></i> Self Check-In QR Scanner</h5>
+            <p class="text-muted small mb-4">Position the RWA facility QR code within the camera frame below to check in automatically.</p>
+            
+            <!-- Alert message container -->
+            <div id="scanner-alert" class="alert d-none align-items-center py-2 mb-3" style="font-size:0.85rem;" role="alert">
+                <i id="alert-icon" class="fa-solid me-2"></i>
+                <div id="alert-message"></div>
+            </div>
+
+            <!-- Scanner Box -->
+            <div id="scanner-container" class="position-relative mx-auto mb-4 border border-light overflow-hidden bg-dark d-flex align-items-center justify-content-center" style="width: 100%; max-width: 400px; aspect-ratio: 4/3; border-radius: 16px; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);">
+                <!-- HTML5 QR Scanner video element container -->
+                <div id="reader" style="width: 100%; height: 100%; border: none;"></div>
+                
+                <!-- Success Panel (hidden initially) -->
+                <div id="success-panel" class="d-none w-100 h-100 bg-white d-flex flex-column align-items-center justify-content-center p-4 position-absolute text-center" style="top: 0; left: 0; z-index: 20; border-radius: 16px;">
+                    <div class="text-success mb-3">
+                        <i class="fa-solid fa-circle-check success-pop" style="font-size: 5rem;"></i>
+                    </div>
+                    <h4 class="fw-bold text-success mb-3">Check-In Successful</h4>
+                    <p id="success-status-text" class="text-dark fw-semibold px-3 mb-0" style="font-size: 1.05rem; line-height: 1.5;"></p>
+                </div>
+                
+                <!-- Overlay Corners (Visible only when scanning) -->
+                <div class="scanner-overlay position-absolute border-top border-start border-primary border-4" style="width: 30px; height: 30px; top: 15px; left: 15px; z-index: 10;"></div>
+                <div class="scanner-overlay position-absolute border-top border-end border-primary border-4" style="width: 30px; height: 30px; top: 15px; right: 15px; z-index: 10;"></div>
+                <div class="scanner-overlay position-absolute border-bottom border-start border-primary border-4" style="width: 30px; height: 30px; bottom: 15px; left: 15px; z-index: 10;"></div>
+                <div class="scanner-overlay position-absolute border-bottom border-end border-primary border-4" style="width: 30px; height: 30px; bottom: 15px; right: 15px; z-index: 10;"></div>
+                
+                <!-- Laser Scanner Line -->
+                <div id="scanner-laser" class="position-absolute w-100 bg-primary opacity-50 d-none" style="height: 3px; top: 0; left: 0; box-shadow: 0 0 8px var(--primary); animation: scanLine 2.5s linear infinite; z-index: 9;"></div>
+            </div>
+            
+            <div class="d-flex justify-content-center gap-2 mb-3">
+                <button id="start-btn" class="btn btn-primary fw-semibold px-4" style="border-radius: 10px; background-color: var(--primary);"><i class="fa-solid fa-play me-2"></i> Start Camera</button>
+                <button id="stop-btn" class="btn btn-outline-danger fw-semibold px-4" style="border-radius: 10px;" disabled><i class="fa-solid fa-stop me-2"></i> Stop</button>
+            </div>
+            <small class="text-muted">Allows self-service entrance without front desk assistance. Works on mobile, tablet, or desktop.</small>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes scanLine {
+    0% { top: 5%; }
+    50% { top: 95%; }
+    100% { top: 5%; }
+}
+#reader video {
+    object-fit: cover !important;
+}
+#reader__dashboard {
+    display: none !important;
+}
+.success-pop {
+    animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+@keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include html5-qrcode from CDN -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    let html5QrCode;
+    const startBtn = document.getElementById("start-btn");
+    const stopBtn = document.getElementById("stop-btn");
+    const laser = document.getElementById("scanner-laser");
+    const alertBox = document.getElementById("scanner-alert");
+    const alertIcon = document.getElementById("alert-icon");
+    const alertMsg = document.getElementById("alert-message");
+    
+    let isProcessing = false;
+
+    // Load scanner — restrict to QR_CODE only for faster + more accurate detection
+    if (document.getElementById("reader")) {
+        html5QrCode = new Html5Qrcode("reader", {
+            formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ],
+            experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+        });
+    }
+
+    startBtn.addEventListener("click", function() {
+        startScanner();
+    });
+
+    stopBtn.addEventListener("click", function() {
+        stopScanner();
+    });
+
+    function startScanner() {
+        clearAlert();
+
+        // Responsive qrbox: 70% of the smaller viewport dimension
+        const scannerContainer = document.getElementById("scanner-container");
+        const containerW = scannerContainer ? scannerContainer.clientWidth : 400;
+        const containerH = scannerContainer ? scannerContainer.clientHeight : 300;
+        const qrboxSide = Math.min(Math.floor(Math.min(containerW, containerH) * 0.70), 280);
+
+        const config = {
+            fps: 20,
+            qrbox: { width: qrboxSide, height: qrboxSide },
+            disableFlip: true,
+            aspectRatio: 1.3333
+        };
+        
+        html5QrCode.start(
+            { facingMode: "environment" }, // Rear camera if available
+            config,
+            onScanSuccess,
+            onScanFailure
+        ).then(() => {
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            laser.classList.remove("d-none");
+        }).catch((err) => {
+            showAlert("danger", "fa-triangle-exclamation", "Camera access error: " + err);
+        });
+    }
+
+    function stopScanner() {
+        if (html5QrCode && html5QrCode.isScanning) {
+            html5QrCode.stop().then(() => {
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                laser.classList.add("d-none");
+            }).catch((err) => {
+                console.error("Failed to stop scanner", err);
+            });
+        }
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+        if (isProcessing) return; // Prevent double trigger
+        isProcessing = true;
+        
+        // Stop scanning immediately on success to let user see feedback
+        stopScanner();
+        
+        // Make AJAX request to register check-in
+        fetch("{{ url_for('attendance.api_scan') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token() }}"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({ qr_token: decodedText })
+        })
+        .then(response => {
+            // Safely parse JSON — if server returns HTML (500/403) this won't crash
+            return response.text().then(text => {
+                let data;
+                try { data = JSON.parse(text); }
+                catch (_) { data = { success: false, message: `Server error (${response.status}). Please try again.` }; }
+                return { status: response.status, body: data };
+            });
+        })
+        .then(res => {
+            if (res.status === 200 && res.body.success) {
+                // Play audio cue
+                playBeep(true);
+                
+                // Hide video reader & overlay elements
+                const readerEl = document.getElementById("reader");
+                if (readerEl) readerEl.classList.add("d-none");
+                
+                document.querySelectorAll(".scanner-overlay").forEach(el => el.classList.add("d-none"));
+                const laserEl = document.getElementById("scanner-laser");
+                if (laserEl) laserEl.classList.add("d-none");
+                
+                // Show success panel inside the scanner container
+                const successPanel = document.getElementById("success-panel");
+                const successText = document.getElementById("success-status-text");
+                if (successPanel && successText) {
+                    successText.innerText = res.body.message;
+                    successPanel.classList.remove("d-none");
+                }
+                
+                // Also show a general alert
+                showAlert("success", "fa-circle-check", res.body.message);
+                
+                // Redirect back to dashboard after 3 seconds
+                setTimeout(() => {
+                    window.location.href = "{{ url_for('main.dashboard') }}";
+                }, 3000);
+            } else {
+                showAlert("danger", "fa-circle-xmark", res.body.message || "Scanning failed. Please try again.");
+                playBeep(false);
+                // Resume scanning after 4 seconds
+                setTimeout(() => {
+                    isProcessing = false;
+                    startScanner();
+                }, 4000);
+            }
+        })
+        .catch(err => {
+            showAlert("danger", "fa-circle-exclamation", "Connection failed. Check your internet and try again.");
+            playBeep(false);
+            setTimeout(() => {
+                isProcessing = false;
+                startScanner();
+            }, 4000);
+        });
+    }
+
+    function onScanFailure(error) {
+        // Quietly fail for continuous scanning iterations
+    }
+
+    function showAlert(type, icon, message) {
+        alertBox.className = `alert alert-${type} d-flex align-items-center py-2.5 mb-3`;
+        alertIcon.className = `fa-solid ${icon} me-2 fs-5`;
+        alertMsg.innerText = message;
+        alertBox.classList.remove("d-none");
+    }
+
+    function clearAlert() {
+        alertBox.classList.add("d-none");
+    }
+
+    function playBeep(success) {
+        try {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = context.createOscillator();
+            const gain = context.createGain();
+            
+            osc.connect(gain);
+            gain.connect(context.destination);
+            
+            if (success) {
+                // High pitch short beep for success
+                osc.frequency.setValueAtTime(800, context.currentTime);
+                gain.gain.setValueAtTime(0.3, context.currentTime);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.15);
+                osc.stop(context.currentTime + 0.15);
+            } else {
+                // Low pitch longer buzz for error
+                osc.frequency.setValueAtTime(250, context.currentTime);
+                gain.gain.setValueAtTime(0.4, context.currentTime);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.4);
+                osc.stop(context.currentTime + 0.4);
+            }
+        } catch (e) {
+            console.warn("Audio Context beep block blocked by browser policy.", e);
+        }
+    }
+</script>
+{% endblock %}

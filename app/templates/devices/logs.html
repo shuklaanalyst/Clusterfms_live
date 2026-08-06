@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Device Attendance Logs - Smart Attendance Integration{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active">Attendance Logs</li>
+{% endblock %}
+
+{% block page_title %}Device Attendance Registry{% endblock %}
+
+{% block content %}
+    <!-- Tenant Selector for Developers -->
+    {% if tenants %}
+    <div class="card glass-card p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <label for="tenant_id_filter" class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-1"></i> Filter Attendance For Tenant:</label>
+            <select class="form-select form-select-sm" id="tenant_id_filter" style="width: auto; min-width: 250px;" onchange="window.location.href = '{{ url_for('devices.attendance_logs') }}?tenant_id=' + this.value">
+                <option value="">-- All Tenants --</option>
+                {% for t in tenants %}
+                <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.subdomain }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    {% endif %}
+
+<div class="card glass-card">
+    <div class="card-header bg-transparent border-0 pt-3 px-4 pb-0">
+        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list-check text-primary me-2"></i> Mapped Device Attendance Entries</h6>
+    </div>
+
+    <div class="card-body px-4 py-3">
+        <div class="table-responsive">
+            <table class="table table-xls align-middle" id="device-attendance-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Resident</th>
+                        <th>Location Mapped</th>
+                        <th>Facility Area</th>
+                        <th>Date</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                        <th>Duration</th>
+                        <th>Vendor Device</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td class="fw-semibold text-primary">{{ log.id }}</td>
+                        <td class="fw-bold text-dark">{{ log.resident.name }}</td>
+                        <td class="small"><i class="fa-solid fa-building text-muted me-1"></i> {{ log.tower.name }} || Flat {{ log.flat.flat_number }}</td>
+                        <td class="fw-semibold text-primary">{{ log.facility.name }}</td>
+                        <td>{{ log.date.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="badge bg-light text-dark border px-2 py-0.5 fw-semibold" style="font-size: 0.72rem;">{{ log.check_in.strftime('%H:%M') }}</span></td>
+                        <td>
+                            {% if log.check_out %}
+                            <span class="badge bg-light text-dark border px-2 py-0.5 fw-semibold" style="font-size: 0.72rem;">{{ log.check_out.strftime('%H:%M') }}</span>
+                            {% else %}
+                            <span class="badge badge-custom badge-warning" style="padding: 2px 6px; font-size: 0.7rem;"><i class="fa-solid fa-circle-play fa-spin"></i> Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if log.duration_mins %}
+                            <span class="fw-semibold text-dark">{{ log.duration_mins }} Mins</span>
+                            {% else %}
+                            <span class="text-muted">In Progress</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold text-dark" style="font-size: 0.8rem;"><i class="fa-solid fa-microchip text-primary me-1"></i> {{ log.device.name if log.device else 'Unknown Device' }}</span>
+                                <small class="text-muted" style="font-size: 0.7rem;">Vendor: {{ log.vendor or 'Generic' }} ({{ log.capture_method or 'RFID' }})</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-success text-white"><i class="fa-solid fa-circle-check"></i> Synced</span>
+                        </td>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#device-attendance-table').DataTable({
+            "order": [[ 0, "desc" ]],
+            "pageLength": 15
+        });
+    });
+</script>
+{% endblock %}

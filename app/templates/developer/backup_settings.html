@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block title %}Database Backup & Recovery — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="max-width: 900px;">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 mb-0 text-slate-800 fw-bold">Database Backup & Scheduling</h1>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">Perform manual database backups, view backup logs, or configure automated schedules synced with Google Drive.</p>
+        </div>
+    </div>
+
+    <!-- Vercel Ephemeral Warning -->
+    {% if is_vercel %}
+    <div class="alert alert-warning border-0 shadow-sm d-flex align-items-start mb-4 rounded-3" role="alert">
+        <i class="fa-solid fa-triangle-exclamation text-warning me-3 mt-1 fs-5"></i>
+        <div>
+            <h6 class="alert-heading fw-bold mb-1">Serverless Environment Detected (Vercel)</h6>
+            <p class="mb-0 text-secondary style-detail" style="font-size: 0.8rem;">
+                The local filesystem is ephemeral and read-only (except for <code>/tmp</code>). Backups saved locally will be lost when the instance spins down. 
+                <strong>To prevent data loss, please enable Google Drive integration and turn on the "Delete local backup file after Google Drive upload" option.</strong>
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+        <!-- Configuration Card -->
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold text-dark mb-4"><i class="fa-solid fa-sliders text-primary me-2"></i>Global Backup Settings</h6>
+                    
+                    <form method="POST" action="{{ url_for('developer.backup_settings') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="row g-3 mb-4">
+                            <!-- Local Retention Limit -->
+                            <div class="col-md-6">
+                                <label for="backup_retention_limit" class="form-label fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Local Backup Retention Limit</label>
+                                <input type="number" class="form-control form-control-sm" id="backup_retention_limit" name="backup_retention_limit" 
+                                       value="{{ settings.get('backup_retention_limit') or '10' }}" min="1" required style="border-radius: 8px;">
+                                <div class="form-text text-muted" style="font-size: 0.7rem;">Maximum number of local backup files to retain. Older backups are automatically deleted.</div>
+                            </div>
+
+                            <!-- Database Engine Info -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Current Database Engine</label>
+                                <div class="p-2 border rounded bg-light d-flex align-items-center" style="font-size: 0.85rem; height: 38px; border-radius: 8px;">
+                                    {% if is_sqlite %}
+                                    <span class="badge bg-secondary me-2"><i class="fa-solid fa-file-database"></i> SQLite</span>
+                                    <span class="text-muted text-truncate" style="font-size: 0.75rem;">Connecting to local file database</span>
+                                    {% else %}
+                                    <span class="badge bg-primary me-2"><i class="fa-solid fa-database"></i> TiDB (MySQL)</span>
+                                    <span class="text-muted text-truncate" style="font-size: 0.75rem;">Connecting to remote SQL cluster</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Google Drive Integration Sub-section -->
+                        <hr class="text-slate-200 my-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold text-dark mb-0"><i class="fa-brands fa-google-drive text-success me-2"></i>Google Drive Sync</h6>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="backup_gdrive_enabled" name="backup_gdrive_enabled"
+                                       {% if settings.get('backup_gdrive_enabled') == 'True' %}checked{% endif %}>
+                                <label class="form-check-label fw-bold text-secondary" for="backup_gdrive_enabled" style="font-size: 0.8rem;">Enable Drive Upload</label>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4" id="gdrive-config-panel">
+                            <!-- Service Account JSON -->
+                            <div class="col-12">
+                                <label for="backup_gdrive_sa_json" class="form-label fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Google Service Account private key JSON</label>
+                                <textarea class="form-control font-monospace" id="backup_gdrive_sa_json" name="backup_gdrive_sa_json" rows="4" 
+                                          placeholder='{ "type": "service_account", "project_id": "...", "private_key_id": "...", ... }' 
+                                          style="font-size: 0.75rem; border-radius: 8px;">{{ settings.get('backup_gdrive_sa_json') or '' }}</textarea>
+                                <div class="form-text text-muted" style="font-size: 0.7rem;">Paste the entire content of the Service Account key JSON file. Must have access to Google Drive API.</div>
+                            </div>
+
+                            <!-- Folder ID -->
+                            <div class="col-md-6">
+                                <label for="backup_gdrive_folder_id" class="form-label fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Google Drive Folder ID</label>
+                                <input type="text" class="form-control form-control-sm" id="backup_gdrive_folder_id" name="backup_gdrive_folder_id" 
+                                       placeholder="1aBcDeFgHiJkLmNoPqRsTuVwXyZ" value="{{ settings.get('backup_gdrive_folder_id') or '' }}" style="border-radius: 8px;">
+                                <div class="form-text text-muted" style="font-size: 0.7rem;">Leave empty for Google Drive root folder. Ensure the Folder is shared with the Service Account email.</div>
+                            </div>
+
+                            <!-- Delete local after upload Switch -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Vercel/Local Clean-up</label>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="backup_delete_local_after_upload" name="backup_delete_local_after_upload"
+                                           {% if settings.get('backup_delete_local_after_upload') == 'True' %}checked{% endif %}>
+                                    <label class="form-check-label text-slate-800 fw-semibold" for="backup_delete_local_after_upload" style="font-size: 0.8rem;">
+                                        Delete local backup file after Google Drive upload is complete
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Webhook & Cron settings Sub-section -->
+                        <hr class="text-slate-200 my-4">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-clock text-primary me-2"></i>Automated Scheduler & Webhooks</h6>
+                        
+                        <div class="bg-light p-3 rounded border mb-4">
+                            <div class="mb-3">
+                                <label for="backup_secret_token" class="form-label fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Secret Trigger Token (Auth Key)</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control form-control-sm font-monospace" id="backup_secret_token" name="backup_secret_token" 
+                                           value="{{ settings.get('backup_secret_token') or '' }}" placeholder="Generated automatically if left empty" style="font-size: 0.8rem; border-top-left-radius: 8px; border-bottom-left-radius: 8px;">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-regenerate-token" style="border-top-right-radius: 8px; border-bottom-right-radius: 8px;">
+                                        <i class="fa-solid fa-arrows-rotate"></i> Regenerate
+                                    </button>
+                                </div>
+                            </div>
+
+                            <p class="mb-1 fw-semibold text-secondary" style="font-size: 0.75rem;">Integration URL (Trigger Webhook):</p>
+                            <div class="p-2 bg-dark text-white rounded font-monospace text-break mb-3 position-relative" style="font-size: 0.72rem; padding-right: 40px !important;">
+                                <span id="webhook-url-display">{{ request.url_root.rstrip('/') }}{{ url_for('developer.api_backup_trigger', token=settings.get('backup_secret_token')) }}</span>
+                                <button type="button" class="btn btn-dark btn-sm position-absolute end-0 top-50 translate-middle-y me-2 text-muted" id="btn-copy-webhook" title="Copy URL">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
+
+                            <p class="mb-0 text-muted" style="font-size: 0.7rem; line-height: 1.4;">
+                                <i class="fa-solid fa-circle-info text-info me-1"></i> You can use an external scheduler service (like Vercel Cron, GitHub Actions, or cron-job.org) to make a GET/POST request to this URL daily or weekly to run automated backups.
+                            </p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-flex justify-content-end pt-3 border-top">
+                            <button type="submit" class="btn btn-primary px-4 py-2 text-white" style="border-radius: 8px; font-weight: 500; font-size: 0.85rem;">
+                                <i class="fa-solid fa-save me-2"></i>Save Backup Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Manual Control & History -->
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-history text-primary me-2"></i>Local Backup Logs & History</h6>
+                        <form method="POST" action="{{ url_for('developer.run_manual_backup') }}" onsubmit="showBackupLoading()">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-success px-3 py-2 text-white" id="btn-trigger-backup" style="border-radius: 8px; font-weight: 500;">
+                                <span id="btn-backup-text"><i class="fa-solid fa-play me-2"></i>Trigger Manual Backup</span>
+                                <span id="btn-backup-spinner" class="d-none"><span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Backing up...</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="backups-table" style="font-size: 0.8rem;">
+                            <thead class="table-light text-secondary">
+                                <tr>
+                                    <th>File Name</th>
+                                    <th>File Size</th>
+                                    <th>Backup Date</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if backup_files %}
+                                    {% for file in backup_files %}
+                                    <tr>
+                                        <td class="font-monospace fw-semibold text-slate-800">{{ file.filename }}</td>
+                                        <td>
+                                            {% if file.size < 1024 %}
+                                                {{ file.size }} B
+                                            {% elif file.size < 1048576 %}
+                                                {{ (file.size / 1024)|round(1) }} KB
+                                            {% else %}
+                                                {{ (file.size / 1048576)|round(2) }} MB
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-secondary">{{ file.modified.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                        <td class="text-end">
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <a href="{{ url_for('developer.download_backup', filename=file.filename) }}" class="btn btn-sm btn-outline-primary" title="Download" style="border-radius: 6px; padding: 0.25rem 0.5rem;">
+                                                    <i class="fa-solid fa-download"></i>
+                                                </a>
+                                                <form method="POST" action="{{ url_for('developer.delete_backup', filename=file.filename) }}" onsubmit="return confirm('Are you sure you want to permanently delete this backup?');" style="display:inline-block;">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete" style="border-radius: 6px; padding: 0.25rem 0.5rem;">
+                                                        <i class="fa-solid fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            <i class="fa-solid fa-folder-open mb-2 fs-3 d-block text-secondary"></i>
+                                            No local backup files found. Manual backups or automatic triggers will populate this table.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const gdriveSwitch = document.getElementById("backup_gdrive_enabled");
+    const gdrivePanel = document.getElementById("gdrive-config-panel");
+    const regenerateBtn = document.getElementById("btn-regenerate-token");
+    const tokenInput = document.getElementById("backup_secret_token");
+    const webhookUrlDisplay = document.getElementById("webhook-url-display");
+    const copyWebhookBtn = document.getElementById("btn-copy-webhook");
+
+    // Toggle GDrive configuration panel visibility based on switch value
+    function toggleGDrivePanel() {
+        if (gdriveSwitch.checked) {
+            gdrivePanel.style.display = "flex";
+        } else {
+            gdrivePanel.style.display = "none";
+        }
+    }
+
+    gdriveSwitch.addEventListener("change", toggleGDrivePanel);
+    toggleGDrivePanel(); // Trigger initial state check
+
+    // Generate random hex string (similar to secrets.token_hex(24))
+    function generateToken(length) {
+        let result = '';
+        const characters = 'abcdef0123456789';
+        const charactersLength = characters.length;
+        for (let i = 0; i < length; i++) {
+            result += characters.charAt(Math.floor(Math.random() * charactersLength));
+        }
+        return result;
+    }
+
+    // Regenerate Trigger Token
+    regenerateBtn.addEventListener("click", function() {
+        if (confirm("Regenerating the token will invalidate the current scheduler URL. Do you want to continue?")) {
+            const newToken = generateToken(48);
+            tokenInput.value = newToken;
+            
+            // Update displayed webhook URL
+            const urlBase = "{{ request.url_root.rstrip('/') }}{{ url_for('developer.api_backup_trigger') }}";
+            webhookUrlDisplay.textContent = `${urlBase}?token=${newToken}`;
+        }
+    });
+
+    // Copy Webhook Link to Clipboard
+    copyWebhookBtn.addEventListener("click", function() {
+        navigator.clipboard.writeText(webhookUrlDisplay.textContent).then(function() {
+            // Visual feedback
+            const icon = copyWebhookBtn.querySelector("i");
+            icon.className = "fa-solid fa-check text-success";
+            setTimeout(() => {
+                icon.className = "fa-regular fa-copy";
+            }, 2000);
+        }).catch(function(err) {
+            alert("Failed to copy link: " + err);
+        });
+    });
+    
+    // Prevent DataTables TN18 Alerts by checking for empty table before initialisation
+    if ($('#backups-table tbody tr').first().find('td[colspan]').length === 0) {
+        $('#backups-table').DataTable({
+            "order": [[ 2, "desc" ]],
+            "pageLength": 10,
+            "lengthMenu": [5, 10, 25, 50]
+        });
+    }
+});
+
+function showBackupLoading() {
+    const textSpan = document.getElementById("btn-backup-text");
+    const spinnerSpan = document.getElementById("btn-backup-spinner");
+    const backupBtn = document.getElementById("btn-trigger-backup");
+    
+    textSpan.classList.add("d-none");
+    spinnerSpan.classList.remove("d-none");
+    backupBtn.disabled = true;
+}
+</script>
+{% endblock %}

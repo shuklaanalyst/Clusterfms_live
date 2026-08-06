@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Facility Hub</li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('bookings.list_bookings') }}">Bookings</a></li>
+<li class="breadcrumb-custom-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<style>
+.bms-slot {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    border: 2px solid transparent;
+}
+.bms-slot:hover:not(.disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+.bms-slot.selected {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.25);
+    background-color: #e7f1ff !important;
+}
+.bms-available { background-color: #d1e7dd; color: #0f5132; }
+.bms-booked { background-color: #f8d7da; color: #842029; cursor: not-allowed; opacity: 0.7; }
+.bms-partial { background-color: #fff3cd; color: #664d03; cursor: not-allowed; opacity: 0.8; }
+.bms-closed { background-color: #e2e3e5; color: #41464b; cursor: not-allowed; }
+</style>
+
+<div class="row">
+    <div class="col-xl-8 col-lg-10">
+        <div class="card glass-card">
+            <div class="card-body p-4">
+                <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-calendar-plus text-primary me-2"></i> Booking Request Details</h5>
+                
+                <form method="POST" id="booking-form" enctype="multipart/form-data">
+                    {{ form.csrf_token }}
+                    
+                    {% if current_user.role != 'users' %}
+                    <div class="mb-3">
+                        <label for="resident_id" class="form-label-custom">Select Resident (On Behalf Of) <span class="text-danger">*</span></label>
+                        <select class="form-select form-control-custom select2" id="resident_id" name="resident_id" data-placeholder="-- Choose Resident --" required>
+                            <option value="">-- Choose Resident --</option>
+                            {% for r in residents %}
+                            <option value="{{ r.id }}">{{ r.name }}{% if r.cluster or r.tower or r.flat %} ({% if r.cluster %}{{ r.cluster.name }}{% endif %}{% if r.tower %}, {{ r.tower.name }}{% endif %}{% if r.flat %}, Flat {{ r.flat.flat_number }}{% endif %}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted d-block mt-1">Since you are logged in as an Administrator/Manager, you must specify the booking resident.</small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="facility_id" class="form-label-custom">Select Common Facility <span class="text-danger">*</span></label>
+                            {{ form.facility_id(class="form-select form-control-custom", id="facility_id") }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="event_name" class="form-label-custom">Event Name / Purpose <span class="text-danger">*</span></label>
+                            {{ form.event_name(class="form-select form-control-custom select2", id="event_name", **{"data-placeholder": "-- Choose Event Name / Purpose --"}) }}
+                            {% if form.event_name.errors %}
+                                {% for error in form.event_name.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="booking_date" class="form-label-custom">Target Event Date <span class="text-danger">*</span></label>
+                            {{ form.booking_date(class="form-control form-control-custom", id="booking_date", type="date") }}
+                            {% if form.booking_date.errors %}
+                                {% for error in form.booking_date.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                  {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="d-none">
+                        {{ form.slot_type(id="slot_type") }}
+                    </div>
+
+                    <!-- Interactive Movie-Ticket Style Schedule UI -->
+                    <div class="col-12 mb-4" id="schedule-ui-container" style="display: none;">
+                        <label class="form-label-custom mb-3"><i class="fa-solid fa-ticket text-primary me-2"></i> Select Booking Block (BookMyShow Style) <span class="text-danger">*</span></label>
+                        
+                        <!-- Slots Grid -->
+                        <div class="row g-3 justify-content-center p-3 bg-light rounded border shadow-sm" id="slots-grid">
+                            <div class="text-center text-muted small w-100">Select a facility and date to view available slots...</div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-center gap-4 mt-3 small fw-bold text-muted flex-wrap">
+                            <span class="d-flex align-items-center"><div class="rounded me-2 shadow-sm" style="width: 18px; height: 18px; background: #d1e7dd; border: 1px solid #198754;"></div> 🟢 Available</span>
+                            <span class="d-flex align-items-center"><div class="rounded me-2 shadow-sm" style="width: 18px; height: 18px; background: #fff3cd; border: 1px solid #ffc107;"></div> 🟡 Partial</span>
+                            <span class="d-flex align-items-center"><div class="rounded me-2 shadow-sm" style="width: 18px; height: 18px; background: #f8d7da; border: 1px solid #dc3545;"></div> 🔴 Booked</span>
+                        </div>
+                        
+                        <div class="alert alert-info mt-3 d-none border-0 shadow-sm" id="selection-summary">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fa-solid fa-clock me-2"></i> Selected Time: <strong id="summary-time">--</strong>
+                                </div>
+                                <div class="fw-bold text-success">
+                                    <i class="fa-solid fa-money-bill-wave me-1"></i> Charges: ₹<span id="summary-charges">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="guests_count" class="form-label-custom">Number of Guests</label>
+                            {{ form.guests_count(class="form-control form-control-custom", id="guests_count", type="number", min="0", placeholder="e.g. 5") }}
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <label for="remarks" class="form-label-custom">Special Remarks / Setup Instructions</label>
+                            {{ form.remarks(class="form-control form-control-custom", id="remarks", rows="2", placeholder="Enter specific requests...") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="document" class="form-label-custom">Attach Document (Only PDF or Images allowed)</label>
+                        <input type="file" class="form-control form-control-custom" id="document" name="document" accept=".jpg,.jpeg,.png,.webp,.pdf">
+                        <small class="text-muted d-block mt-1">Provide any supporting documents or permission letters.</small>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-light px-4 py-2 border" style="border-radius: 10px;">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+                            Submit Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const facilitySelect = document.getElementById('facility_id');
+    const dateInput = document.getElementById('booking_date');
+    
+    {% if current_user.role not in ('SUPER ADMIN', 'admin') %}
+    if (dateInput) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        let mm = today.getMonth() + 1;
+        let dd = today.getDate();
+        if (mm < 10) mm = '0' + mm;
+        if (dd < 10) dd = '0' + dd;
+        const formattedToday = yyyy + '-' + mm + '-' + dd;
+        dateInput.setAttribute('min', formattedToday);
+    }
+    {% endif %}
+
+    const scheduleContainer = document.getElementById('schedule-ui-container');
+    const slotsGrid = document.getElementById('slots-grid');
+    const slotTypeInput = document.getElementById('slot_type');
+    const summaryAlert = document.getElementById('selection-summary');
+    const summaryTime = document.getElementById('summary-time');
+    const summaryCharges = document.getElementById('summary-charges');
+    
+    let facilityData = null;
+    let selectedBlock = null;
+
+    function timeToMinutes(timeStr) {
+        if (!timeStr) return 0;
+        const parts = timeStr.split(':');
+        return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+    }
+
+    function loadSchedule() {
+        const facId = facilitySelect.value;
+        const dateVal = dateInput.value;
+        
+        if (!facId || !dateVal) {
+            scheduleContainer.style.display = 'none';
+            return;
+        }
+        
+        scheduleContainer.style.display = 'block';
+        slotsGrid.innerHTML = '<div class="text-center w-100 py-4"><div class="spinner-border text-primary" role="status"></div><div class="mt-2 text-muted fw-bold">Loading Available Slots...</div></div>';
+        
+        fetch(`/api/facility/${facId}/schedule?date=${dateVal}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    slotsGrid.innerHTML = `<div class="text-danger">Error: ${data.error}</div>`;
+                    return;
+                }
+                buildGrid(data);
+            })
+            .catch(err => {
+                slotsGrid.innerHTML = '<div class="text-danger">Failed to load schedule.</div>';
+            });
+    }
+
+    function checkOverlap(blockStart, blockEnd, bookedSlots) {
+        let overlapDuration = 0;
+        const blockDuration = blockEnd - blockStart;
+        
+        for (let b of bookedSlots) {
+            let bStart = timeToMinutes(b.start_time);
+            let bEnd = timeToMinutes(b.end_time);
+            
+            let maxStart = Math.max(blockStart, bStart);
+            let minEnd = Math.min(blockEnd, bEnd);
+            
+            if (maxStart < minEnd) {
+                overlapDuration += (minEnd - maxStart);
+            }
+        }
+        
+        if (overlapDuration === 0) return 'Available';
+        if (overlapDuration >= blockDuration) return 'Booked';
+        return 'Partial';
+    }
+
+    function buildGrid(data) {
+        facilityData = data.facility;
+        const booked = data.booked_slots;
+        slotsGrid.innerHTML = '';
+        slotTypeInput.value = '';
+        selectedBlock = null;
+        updateSummary();
+        
+        const blocks = [
+            {
+                id: 'First Half',
+                title: 'First Half',
+                start: timeToMinutes(facilityData.first_half_start || '10:00'),
+                end: timeToMinutes(facilityData.first_half_end || '14:00'),
+                startStr: facilityData.first_half_start || '10:00',
+                endStr: facilityData.first_half_end || '14:00',
+                price: facilityData.first_half_charge ? parseFloat(facilityData.first_half_charge).toFixed(2) : '0.00'
+            },
+            {
+                id: 'Second Half',
+                title: 'Second Half',
+                start: timeToMinutes(facilityData.second_half_start || '18:00'),
+                end: timeToMinutes(facilityData.second_half_end || '22:00'),
+                startStr: facilityData.second_half_start || '18:00',
+                endStr: facilityData.second_half_end || '22:00',
+                price: facilityData.second_half_charge ? parseFloat(facilityData.second_half_charge).toFixed(2) : '0.00'
+            },
+            {
+                id: 'Full Day',
+                title: 'Full Day',
+                start: timeToMinutes(facilityData.full_day_start || '10:00'),
+                end: timeToMinutes(facilityData.full_day_end || '22:00'),
+                startStr: facilityData.full_day_start || '10:00',
+                endStr: facilityData.full_day_end || '22:00',
+                price: facilityData.full_day_charge ? parseFloat(facilityData.full_day_charge).toFixed(2) : '0.00'
+            }
+        ];
+        
+        blocks.forEach(b => {
+            const status = checkOverlap(b.start, b.end, booked);
+            
+            let colorClass = 'bms-available';
+            let icon = 'fa-check-circle';
+            let clickable = true;
+            
+            if (status === 'Booked' || status === 'Partial') {
+                colorClass = 'bms-booked disabled';
+                icon = 'fa-times-circle';
+                clickable = false;
+            }
+            
+            const col = document.createElement('div');
+            col.className = 'col-md-4';
+            
+            const card = document.createElement('div');
+            card.className = `card h-100 rounded-4 bms-slot ${colorClass}`;
+            card.dataset.id = b.id;
+            
+            card.innerHTML = `
+                <div class="card-body text-center p-4">
+                    <h5 class="fw-bold mb-2">${b.title}</h5>
+                    <div class="fw-semibold mb-3 opacity-75">${b.startStr} - ${b.endStr}</div>
+                    <div class="fs-5 fw-bold mb-3">₹${b.price}</div>
+                    <div><i class="fa-solid ${icon} fs-4 opacity-75"></i></div>
+                </div>
+            `;
+            
+            if (clickable) {
+                card.addEventListener('click', function() {
+                    document.querySelectorAll('.bms-slot').forEach(el => el.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedBlock = b;
+                    
+                    slotTypeInput.value = b.id;
+                    updateSummary();
+                });
+            }
+            
+            col.appendChild(card);
+            slotsGrid.appendChild(col);
+        });
+    }
+    
+    function updateSummary() {
+        if (slotTypeInput.value && selectedBlock) {
+            summaryTime.textContent = `${selectedBlock.title} (${selectedBlock.startStr} to ${selectedBlock.endStr})`;
+            summaryCharges.textContent = selectedBlock.price;
+            summaryAlert.classList.remove('d-none');
+        } else {
+            summaryAlert.classList.add('d-none');
+        }
+    }
+    
+    facilitySelect.addEventListener('change', loadSchedule);
+    dateInput.addEventListener('change', loadSchedule);
+    
+    if (facilitySelect.value && dateInput.value) {
+        loadSchedule();
+    }
+    
+    // Convert submit-booking-btn from type="submit" to button and add click listener
+    // wait, earlier it was a submit button. Let's hijack the form submit.
+    document.getElementById('booking-form').addEventListener('submit', function(e) {
+        if (!slotTypeInput.value) {
+            e.preventDefault();
+            alert('Please select an available booking slot (First Half, Second Half, or Full Day).');
+        }
+    });
+});
+</script>
+{% endblock %}

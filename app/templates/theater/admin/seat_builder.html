@@ -1,0 +1,432 @@
+{% extends "base.html" %}
+
+{% block title %}Visual Seat Grid Builder - {{ screen.screen_name }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Admin Navigation Bar & Back Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+            <div class="nav nav-pills gap-2">
+                <a href="{{ url_for('theater.admin_dashboard') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-gauge me-1"></i> Dashboard
+                </a>
+                <a href="{{ url_for('theater.admin_movies') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-clapperboard text-warning me-1"></i> Movie Master
+                </a>
+                <a href="{{ url_for('theater.admin_theaters') }}" class="nav-link active rounded-pill fw-bold">
+                    <i class="fa-solid fa-building-columns me-1"></i> Theaters & Screens
+                </a>
+                <a href="{{ url_for('theater.admin_schedules') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-calendar-days text-success me-1"></i> Show Schedules
+                </a>
+                <a href="{{ url_for('theater.admin_bookings') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-receipt text-danger me-1"></i> Bookings Ledger
+                </a>
+                <a href="{{ url_for('theater.admin_settings') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-gears text-secondary me-1"></i> Settings & Rules
+                </a>
+            </div>
+        </div>
+        <div>
+            <a href="{{ url_for('theater.index') }}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-film me-1"></i> Resident View (Theater)
+            </a>
+        </div>
+    </div>
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a href="{{ url_for('theater.admin_theaters') }}">Theaters</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('theater.admin_screens', theater_id=screen.theater_id) }}">{{ screen.theater.name }}</a></li>
+                    <li class="breadcrumb-item active">{{ screen.screen_name }} Seat Builder</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-0 text-gray-800 fw-bold">
+                <i class="fa-solid fa-th text-primary me-2"></i>Visual Seat Grid Builder ({{ screen.screen_name }})
+            </h1>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-success fw-bold px-4 shadow-sm" id="btnSaveSeatMatrix">
+                <i class="fa-solid fa-cloud-arrow-up me-1"></i> Publish & Save Seat Grid
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Control Sidebar -->
+        <div class="col-lg-3">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-light fw-bold text-dark">
+                    <i class="fa-solid fa-sliders me-2 text-primary"></i>Seat Assignment Palette
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Selected Seat Category</label>
+                        <select id="paintCategorySelect" class="form-select">
+                            {% for c in categories %}
+                            <option value="{{ c.id }}" data-color="{{ c.color_code }}">{{ c.name }} (₹{{ "%.2f"|format(c.default_price) }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">Seat Status Tool</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="toolMode" id="toolCategory" value="category" checked>
+                            <label class="btn btn-outline-primary btn-sm" for="toolCategory">Assign Tier</label>
+
+                            <input type="radio" class="btn-check" name="toolMode" id="toolBlock" value="block">
+                            <label class="btn btn-outline-danger btn-sm" for="toolBlock">Block Seat</label>
+
+                            <input type="radio" class="btn-check" name="toolMode" id="toolAccess" value="access">
+                            <label class="btn btn-outline-info btn-sm" for="toolAccess">Accessible ♿</label>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Save Tier Assignment Button -->
+                    <button type="button" class="btn btn-primary btn-sm w-100 fw-bold py-2 shadow-sm mb-2" id="btnSavePaletteAssignment">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Save Tier Assignment
+                    </button>
+
+                    <div id="paletteSaveFeedback" class="alert alert-success py-2 px-3 small mb-2 d-none">
+                        <i class="fa-solid fa-circle-check me-1"></i> <span id="paletteSaveMsg">Tier assignment saved successfully!</span>
+                    </div>
+
+                    <div class="small text-muted mb-3 fst-italic">
+                        <i class="fa-solid fa-info-circle me-1"></i> Tip: Click row letters (e.g. A, B) or individual seats to select, pick a tier, then click <strong>Save Tier Assignment</strong>.
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Total Grid Seats:</span>
+                        <strong class="text-dark">{{ screen.row_count * screen.column_count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-3">
+                        <span>Active Valid Seats:</span>
+                        <strong class="text-success" id="validSeatCount">0</strong>
+                    </div>
+
+                    <button class="btn btn-outline-secondary btn-sm w-100" id="btnResetGrid">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Reset Grid to Default
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Screen Matrix Canvas -->
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0 text-center p-4">
+                
+                <!-- Screen Perspective Banner -->
+                <div class="cinema-screen-box mb-5">
+                    <div class="cinema-screen-bar"></div>
+                    <div class="small text-muted text-uppercase tracking-widest mt-2 fw-semibold">
+                        <i class="fa-solid fa-eye me-1"></i> CINEMA SCREEN THIS WAY
+                    </div>
+                </div>
+
+                <!-- Seat Matrix Container -->
+                <div class="seat-grid-wrapper d-inline-block mx-auto mb-4" id="seatGridCanvas">
+                    <!-- Dynamic Grid Rows populated via JavaScript -->
+                </div>
+
+                <!-- Color Legend -->
+                <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
+                    {% for c in categories %}
+                    <div class="d-flex align-items-center gap-2 small">
+                        <span class="legend-badge-circle" style="background-color: {{ c.color_code }};"></span>
+                        <span class="fw-semibold">{{ c.name }}</span>
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex align-items-center gap-2 small">
+                        <span class="legend-badge-circle bg-secondary"></span>
+                        <span class="fw-semibold">Blocked / Unavailable</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden Form for submission -->
+<form id="seatMatrixForm" action="{{ url_for('theater.seat_builder', screen_id=screen.id) }}" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="seat_matrix_data" id="seatMatrixInput">
+</form>
+
+<style>
+.cinema-screen-box {
+    perspective: 400px;
+}
+.cinema-screen-bar {
+    height: 12px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #38bdf8);
+    border-radius: 50% / 100% 100% 0 0;
+    box-shadow: 0 8px 25px rgba(56, 189, 248, 0.5);
+    width: 80%;
+    margin: 0 auto;
+}
+.seat-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.row-label-badge {
+    width: 32px;
+    font-weight: bold;
+    color: #64748b;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s ease;
+}
+.row-label-badge:hover {
+    color: #0d6efd;
+    text-decoration: underline;
+}
+.seat-node {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: relative;
+}
+.seat-node:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    z-index: 10;
+}
+.seat-node.selected-target {
+    outline: 3px solid #ffc107 !important;
+    outline-offset: 1px;
+    z-index: 5;
+    transform: scale(1.08);
+}
+.seat-node.blocked {
+    background-color: #64748b !important;
+    opacity: 0.4;
+    text-decoration: line-through;
+}
+.seat-node.accessible::after {
+    content: "♿";
+    font-size: 10px;
+    margin-left: 2px;
+}
+.legend-badge-circle {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const rowCount = {{ screen.row_count }};
+const colCount = {{ screen.column_count }};
+const existingSeats = {{ existing_seats_json|tojson|safe }};
+const categories = {{ categories_json|tojson|safe }};
+
+// Map existing seats by seat_number
+let seatDataMap = {};
+existingSeats.forEach(s => {
+    seatDataMap[s.seat_number] = s;
+});
+
+const defaultCategory = categories.length > 0 ? categories[0] : { id: 1, color_code: '#0d6efd' };
+
+function getRowLetter(index) {
+    return String.fromCharCode(65 + index); // A, B, C...
+}
+
+function renderGrid() {
+    const container = $('#seatGridCanvas');
+    container.empty();
+
+    let validCount = 0;
+
+    for (let r = 0; r < rowCount; r++) {
+        const rowLabel = getRowLetter(r);
+        const rowDiv = $('<div class="seat-row"></div>');
+        rowDiv.append(`<div class="row-label-badge" data-row-badge="${rowLabel}" title="Click to select Row ${rowLabel}">${rowLabel}</div>`);
+
+        for (let c = 1; c <= colCount; c++) {
+            const seatNum = `${rowLabel}${c}`;
+            const existing = seatDataMap[seatNum];
+
+            let categoryId = existing && existing.category_id ? existing.category_id : defaultCategory.id;
+            let isBlocked = existing ? existing.is_blocked : false;
+            let isAccessible = existing ? existing.is_accessible : false;
+
+            // Find category color
+            let catObj = categories.find(cat => cat.id == categoryId) || defaultCategory;
+            let colorCode = catObj.color_code;
+
+            if (!isBlocked) validCount++;
+
+            const seatNode = $(`<div class="seat-node ${isBlocked ? 'blocked' : ''} ${isAccessible ? 'accessible' : ''}" 
+                data-seat="${seatNum}" 
+                data-row="${rowLabel}" 
+                data-col="${c}" 
+                data-category="${categoryId}"
+                data-blocked="${isBlocked}"
+                data-accessible="${isAccessible}"
+                style="background-color: ${isBlocked ? '#64748b' : colorCode};">
+                ${c}
+            </div>`);
+
+            rowDiv.append(seatNode);
+        }
+        container.append(rowDiv);
+    }
+
+    $('#validSeatCount').text(validCount);
+}
+
+$(document).ready(function() {
+    renderGrid();
+
+    // Row selection toggle
+    $('#seatGridCanvas').on('click', '.row-label-badge', function() {
+        const rowLabel = $(this).attr('data-row-badge');
+        const rowSeats = $(`.seat-node[data-row="${rowLabel}"]`);
+        
+        const allSelected = rowSeats.length === rowSeats.filter('.selected-target').length;
+        if (allSelected) {
+            rowSeats.removeClass('selected-target');
+        } else {
+            rowSeats.addClass('selected-target');
+        }
+    });
+
+    // Seat click interactions
+    $('#seatGridCanvas').on('click', '.seat-node', function() {
+        const mode = $('input[name="toolMode"]:checked').val();
+        const selectedCatId = $('#paintCategorySelect').val();
+        const selectedCatObj = categories.find(c => c.id == selectedCatId) || defaultCategory;
+
+        if (mode === 'category') {
+            // Toggle multi-selection target
+            $(this).toggleClass('selected-target');
+        } else if (mode === 'block') {
+            const isBlocked = $(this).attr('data-blocked') === 'true';
+            if (isBlocked) {
+                $(this).removeClass('blocked');
+                $(this).attr('data-blocked', 'false');
+                $(this).css('background-color', selectedCatObj.color_code);
+            } else {
+                $(this).addClass('blocked');
+                $(this).attr('data-blocked', 'true');
+                $(this).css('background-color', '#64748b');
+            }
+        } else if (mode === 'access') {
+            const isAccess = $(this).attr('data-accessible') === 'true';
+            $(this).attr('data-accessible', !isAccess);
+            $(this).toggleClass('accessible', !isAccess);
+        }
+
+        // Recalculate valid seats
+        let valid = 0;
+        $('.seat-node').each(function() {
+            if ($(this).attr('data-blocked') !== 'true') valid++;
+        });
+        $('#validSeatCount').text(valid);
+    });
+
+    // Save Tier Assignment in Palette
+    $('#btnSavePaletteAssignment').click(function() {
+        const mode = $('input[name="toolMode"]:checked').val();
+        const selectedCatId = $('#paintCategorySelect').val();
+        const selectedCatObj = categories.find(c => c.id == selectedCatId) || defaultCategory;
+
+        let targetSeats = $('.seat-node.selected-target');
+        
+        // If no explicit selection focus rings, apply to all active seats that are not blocked
+        if (targetSeats.length === 0) {
+            targetSeats = $('.seat-node:not(.blocked)');
+        }
+
+        if (targetSeats.length === 0) {
+            alert('No seats selected to assign.');
+            return;
+        }
+
+        let assignedCount = 0;
+        targetSeats.each(function() {
+            if (mode === 'category') {
+                $(this).removeClass('blocked');
+                $(this).attr('data-blocked', 'false');
+                $(this).attr('data-category', selectedCatId);
+                $(this).css('background-color', selectedCatObj.color_code);
+                assignedCount++;
+            }
+        });
+
+        // Clear target selection highlight
+        $('.seat-node').removeClass('selected-target');
+
+        // Show feedback message
+        const catName = selectedCatObj ? selectedCatObj.name : 'Category';
+        $('#paletteSaveMsg').text(`Successfully assigned & saved ${assignedCount} seat(s) to '${catName}'.`);
+        $('#paletteSaveFeedback').removeClass('d-none').hide().fadeIn(300);
+
+        setTimeout(function() {
+            $('#paletteSaveFeedback').fadeOut(400);
+        }, 4000);
+
+        // Recalculate valid seats
+        let valid = 0;
+        $('.seat-node').each(function() {
+            if ($(this).attr('data-blocked') !== 'true') valid++;
+        });
+        $('#validSeatCount').text(valid);
+    });
+
+    // Reset grid button
+    $('#btnResetGrid').click(function() {
+        if (confirm('Reset seat matrix grid to default categories?')) {
+            seatDataMap = {};
+            renderGrid();
+            $('#paletteSaveMsg').text('Seat grid reset to default layout.');
+            $('#paletteSaveFeedback').removeClass('d-none').show();
+        }
+    });
+
+    // Save full seat matrix to DB
+    $('#btnSaveSeatMatrix').click(function() {
+        const seatArray = [];
+        $('.seat-node').each(function() {
+            seatArray.push({
+                seat_number: $(this).attr('data-seat'),
+                row_label: $(this).attr('data-row'),
+                col_number: parseInt($(this).attr('data-col')),
+                category_id: $(this).attr('data-category'),
+                is_blocked: $(this).attr('data-blocked') === 'true',
+                is_accessible: $(this).attr('data-accessible') === 'true'
+            });
+        });
+
+        $('#seatMatrixInput').val(JSON.stringify(seatArray));
+        $('#seatMatrixForm').submit();
+    });
+});
+</script>
+{% endblock %}

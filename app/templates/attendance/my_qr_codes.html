@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}My Access QR Code - Smart City RWA{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Facility Hub</li>
+<li class="breadcrumb-custom-item active">My Access QR Code</li>
+{% endblock %}
+
+{% block page_title %}My Access QR Code{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-6 col-lg-8">
+        <div class="card glass-card p-4 mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <h5 class="fw-bold text-dark"><i class="fa-solid fa-id-card text-primary me-2"></i> Digital Membership Access Pass</h5>
+                <span class="badge bg-primary text-white py-1.5 px-3 fs-7 fw-bold" style="border-radius: 30px;">UID: RES-{{ '%04d'|format(resident.id) if resident.id is defined and resident.id else '0000' }}</span>
+            </div>
+            <p class="text-muted small mb-0">Present this unique digital QR code pass on your mobile device to the Facility Manager/Admin at any entry gate (Gym, Swimming Pool, Indoor Games) to verify membership and register check-ins instantly.</p>
+        </div>
+
+        <div class="card glass-card border border-light p-4 text-center" style="border-radius: 16px; background: var(--bg-secondary); transition: all 0.3s ease;">
+            {% if active_qr %}
+            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                <div class="text-start">
+                    <h6 class="fw-bold text-dark mb-0" style="font-size: 1.05rem;">Digital Access Pass</h6>
+                    <small class="text-muted font-monospace" style="font-size: 0.7rem;">Status: Active</small>
+                </div>
+                <span class="badge bg-success-light text-success fw-bold px-3 py-1.5" style="font-size:0.75rem; border-radius:30px;">Active</span>
+            </div>
+            
+            <!-- Container to render QR code -->
+            <div class="d-flex flex-column align-items-center justify-content-center py-4 bg-white mb-4" style="border-radius:12px; min-height:220px; box-shadow: inset 0 0 10px rgba(0,0,0,0.02);">
+                <div class="qrcode-container" id="qr-container-user" data-url="{{ active_qr.qr_token }}"></div>
+                <small class="text-muted font-monospace mt-3 text-center" style="font-size:0.65rem; width:80%; word-break:break-all;">Token: {{ active_qr.qr_token }}</small>
+                <div class="mt-2 text-center">
+                    <span class="badge bg-light text-dark border px-2.5 py-1.5" style="font-size: 0.72rem;">
+                        <i class="fa-solid fa-calendar-day text-primary me-1"></i> Valid till: {{ active_qr.display_expiry.strftime('%Y-%m-%d') }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="text-start bg-white border border-light p-3 mb-4" style="border-radius: 10px; font-size: 0.85rem;">
+                <div class="row g-2">
+                    <div class="col-sm-4 text-muted fw-bold">Resident:</div>
+                    <div class="col-sm-8 fw-semibold text-dark">{{ resident.name }}</div>
+                    
+                    <div class="col-sm-4 text-muted fw-bold">Tower / Flat:</div>
+                    <div class="col-sm-8 fw-semibold text-dark">Tower {{ resident.tower.name }} - Flat {{ resident.flat.flat_number }}</div>
+                    
+                    <div class="col-sm-4 text-muted fw-bold">Mobile:</div>
+                    <div class="col-sm-8 fw-semibold text-dark">{{ resident.mobile }}</div>
+                </div>
+            </div>
+            
+            <div class="d-flex flex-column gap-2">
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary w-50 py-2 fw-semibold" onclick="printQR('{{ active_qr.display_expiry.strftime('%Y-%m-%d') }}')"><i class="fa-solid fa-print"></i> Print Pass</button>
+                    <button class="btn btn-outline-success w-50 py-2 fw-semibold" onclick="downloadQR('{{ resident.name }}')"><i class="fa-solid fa-download"></i> Download</button>
+                </div>
+                
+                {% if current_user.allow_qr_regen %}
+                <form method="POST" action="{{ url_for('attendance.user_qr_generate') }}" class="w-100 mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-warning w-100 py-2 fw-bold" onclick="return confirm('Regenerating will deactivate the current pass. Access control will reject the old code. Continue?')">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i> Regenerate QR Pass
+                    </button>
+                    <div class="text-danger small mt-1"><i class="fa-solid fa-triangle-exclamation"></i> Admin permission is active. This action will lock future regenerations.</div>
+                </form>
+                {% else %}
+                <div class="mt-3 p-2.5 bg-light border text-muted small text-center" style="border-radius: 8px;">
+                    <i class="fa-solid fa-lock text-muted me-1"></i> QR regeneration is locked. If you need a new pass, please contact an administrator.
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="d-flex flex-column align-items-center justify-content-center py-5 bg-light border border-dashed mb-4" style="border-radius:12px; min-height:220px; border-color: #cbd5e1 !important;">
+                <i class="fa-solid fa-id-card text-muted opacity-25 mb-3" style="font-size: 4rem !important;"></i>
+                <h6 class="text-muted fw-bold mb-1">No Active Pass Found</h6>
+                <span class="text-muted small">You haven't generated your access pass QR code yet.</span>
+            </div>
+            <div>
+                <form method="POST" action="{{ url_for('attendance.user_qr_generate') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold" style="border-radius:8px; background-color: var(--primary);">
+                        <i class="fa-solid fa-plus me-1"></i> Generate My QR Access Pass
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Hidden printable area for user QR code pass -->
+<div id="qr-print-box" style="display:none; text-align:center; padding: 40px; font-family: sans-serif;">
+    <div style="border: 2px solid #0f172a; border-radius: 16px; padding: 30px; width: 350px; margin: 0 auto; background: #ffffff;">
+        <h2 style="color: #0284c7; margin: 0 0 5px 0;">RWA Pass</h2>
+        <h4 style="color: #4b5563; font-weight: 500; margin: 0 0 20px 0;">FACILITY ACCESS CARD</h4>
+        <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 20px 0;">
+        <div id="print-qr-code" style="display: inline-block; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #ffffff; margin-bottom: 20px;"></div>
+        <div style="text-align: left; font-size: 14px; margin-bottom: 20px; line-height: 1.6;">
+            <div><strong>UID:</strong> RES-{{ '%04d'|format(resident.id) if resident.id is defined and resident.id else '0000' }}</div>
+            <div><strong>Resident Name:</strong> {{ resident.name }}</div>
+            <div><strong>Tower/Flat:</strong> {{ resident.tower.name }} - {{ resident.flat.flat_number }}</div>
+            <div><strong>Valid Till:</strong> <span id="print-validity-date"></span></div>
+        </div>
+        <p style="color: #9ca3af; font-size: 10px; margin: 0; padding-top: 10px; border-top: 1px solid #f3f4f6;">Powered by CLUSTER RWA Systems</p>
+    </div>
+</div>
+
+<style>
+.bg-success-light { background-color: rgba(16, 185, 129, 0.1); }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include QR Code JS Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Render QR codes dynamically
+        document.querySelectorAll(".qrcode-container").forEach(function(el) {
+            const token = el.getAttribute("data-url");
+            new QRCode(el, {
+                text: token,
+                width: 180,
+                height: 180,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        });
+    });
+
+    function downloadQR(residentName) {
+        const qrContainer = document.getElementById("qr-container-user");
+        const img = qrContainer.querySelector("img");
+        if (img) {
+            const link = document.createElement("a");
+            link.href = img.src;
+            link.download = "AccessPass_" + residentName.replace(/\s+/g, "_") + ".png";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+
+    function printQR(validityDate) {
+        const qrContainer = document.getElementById("qr-container-user");
+        const img = qrContainer.querySelector("img");
+        if (!img) return;
+
+        // Setup printable layout
+        document.getElementById("print-validity-date").innerText = validityDate;
+        const printQRBox = document.getElementById("print-qr-code");
+        printQRBox.innerHTML = "";
+        
+        const newImg = document.createElement("img");
+        newImg.src = img.src;
+        newImg.style.width = "220px";
+        newImg.style.height = "220px";
+        printQRBox.appendChild(newImg);
+
+        // Open print window
+        const printWindow = window.open("", "_blank");
+        printWindow.document.write("<html><head><title>Print Access Pass</title></head><body>");
+        printWindow.document.write(document.getElementById("qr-print-box").innerHTML);
+        printWindow.document.write("</body></html>");
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(function() {
+            printWindow.print();
+            printWindow.close();
+        }, 250);
+    }
+</script>
+{% endblock %}

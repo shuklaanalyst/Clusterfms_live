@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}QR Code Management - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Operations</li>
+<li class="breadcrumb-custom-item active">QR Code Management</li>
+{% endblock %}
+
+{% block page_title %}QR Code Access Manager{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Active Facilities List with QRs -->
+    <div class="col-lg-7">
+        <div class="card glass-card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-qrcode text-primary me-2"></i> Facilities QR Control</h5>
+            <p class="text-muted small mb-4">Each RWA facility is permanently linked to a single active QR code. Regenerating a QR code immediately deactivates the previous code.</p>
+            
+            <div class="row g-3">
+                {% for f in facilities %}
+                {% set active_qr = active_qrs.get(f.id) %}
+                <div class="col-md-6">
+                    <div class="card border border-light p-3 shadow-sm" style="border-radius:12px; background:var(--bg-secondary);">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                            <span class="fw-bold text-dark" style="font-size:0.95rem;">{{ f.name }}</span>
+                            {% if active_qr %}
+                            <span class="badge bg-success-light text-success fw-bold" style="font-size:0.65rem; border-radius:30px;">Active</span>
+                            {% else %}
+                            <span class="badge bg-warning-light text-warning fw-bold" style="font-size:0.65rem; border-radius:30px;">Pending Setup</span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if active_qr %}
+                        <!-- Container to render QR code -->
+                        <div class="d-flex flex-column align-items-center justify-content-center py-2 bg-light mb-3" style="border-radius:8px; min-height:160px;">
+                            <div class="qrcode-container" id="qr-container-{{ f.id }}" data-url="{{ url_for('attendance.scan_landing', qr_token=active_qr.qr_token, _external=True) }}"></div>
+                            <small class="text-muted font-monospace mt-2" style="font-size:0.6rem; max-width: 100%; word-break: break-all; text-align: center;">{{ active_qr.qr_token[:18] }}...</small>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary w-50" onclick="printQR('{{ f.id }}', '{{ f.name }}')"><i class="fa-solid fa-print"></i> Print</button>
+                            <button class="btn btn-sm btn-outline-success w-50" onclick="downloadQR('{{ f.id }}', '{{ f.name }}')"><i class="fa-solid fa-download"></i> Download</button>
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('attendance.qr_generate', facility_id=f.id) }}" class="mt-2">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-warning w-100 fw-semibold" style="border-radius:6px;" onclick="return confirm('Regenerating will invalidate the existing active QR Code. Residents scanning the old code will be rejected. Continue?')">
+                                <i class="fa-solid fa-arrows-rotate"></i> Regenerate QR Code
+                            </button>
+                        </form>
+                        {% else %}
+                        <div class="d-flex flex-column align-items-center justify-content-center py-4 bg-light border border-dashed mb-3" style="border-radius:8px; min-height:160px;">
+                            <i class="fa-solid fa-qrcode text-muted opacity-25 fs-1 mb-2"></i>
+                            <span class="text-muted small">No active QR Code</span>
+                        </div>
+                        <form method="POST" action="{{ url_for('attendance.qr_generate', facility_id=f.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-primary w-100 fw-semibold" style="border-radius:6px; background-color: var(--primary);">
+                                <i class="fa-solid fa-plus"></i> Generate QR Code
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- QR Code History Table -->
+    <div class="col-lg-5">
+        <div class="card glass-card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-history text-primary me-2"></i> QR Matrix History</h5>
+            <p class="text-muted small mb-4">Historical audit trails of all generated QR code matrix codes and their statuses.</p>
+            
+            <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                <table class="table table-custom align-middle" style="font-size: 0.72rem;">
+                    <thead>
+                        <tr>
+                            <th>Facility</th>
+                            <th>Date Generated</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in qr_history %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ h.facility.name }}</td>
+                            <td>{{ h.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                {% if h.status == 'Active' %}
+                                <span class="badge bg-success-light text-success px-2 py-1">Active</span>
+                                {% elif h.status == 'Regenerated' %}
+                                <span class="badge bg-secondary-light text-muted px-2 py-1">Regenerated</span>
+                                {% else %}
+                                <span class="badge bg-danger-light text-danger px-2 py-1">{{ h.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if h.status == 'Active' %}
+                                <form method="POST" action="{{ url_for('attendance.qr_delete', qr_id=h.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-xs btn-danger" style="font-size:0.65rem;" onclick="return confirm('Are you sure you want to deactivate/delete this QR code?')"><i class="fa-solid fa-trash-can"></i></button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">No QR codes generated yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden printable area for QR code -->
+<div id="qr-print-box" style="display:none; text-align:center; padding: 40px; font-family: sans-serif;">
+    <h1 id="print-title" style="margin-bottom: 10px; font-size: 28px;"></h1>
+    <h3 style="color: #4b5563; font-weight: 500; margin-bottom: 30px;">RWA Facility Entry QR Code</h3>
+    <div id="print-qr-code" style="display: inline-block; padding: 20px; border: 2px solid #e5e7eb; border-radius: 12px; margin-bottom: 25px;"></div>
+    <p style="color: #6b7280; font-size: 14px;">Scan with your mobile device camera inside the RWA portal to self check-in.</p>
+    <p style="font-size: 12px; color: #9ca3af; margin-top: 50px;">Cluster RWA Facilities Management Software</p>
+</div>
+
+<style>
+.bg-success-light { background-color: rgba(16, 185, 129, 0.12); }
+.bg-warning-light { background-color: rgba(245, 158, 11, 0.12); }
+.bg-secondary-light { background-color: rgba(156, 163, 175, 0.12); }
+.bg-danger-light { background-color: rgba(239, 68, 68, 0.12); }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include QR Code JS Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    $(document).ready(function() {
+        // Render QR codes dynamically
+        document.querySelectorAll(".qrcode-container").forEach(function(el) {
+            const url = el.getAttribute("data-url");
+            new QRCode(el, {
+                text: url,
+                width: 140,
+                height: 140,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        });
+    });
+
+    function downloadQR(facilityId, facilityName) {
+        const qrContainer = document.getElementById("qr-container-" + facilityId);
+        const img = qrContainer.querySelector("img");
+        if (img) {
+            const link = document.createElement("a");
+            link.href = img.src;
+            link.download = facilityName.replace(/\s+/g, "_") + "_QR_Code.png";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+
+    function printQR(facilityId, facilityName) {
+        const qrContainer = document.getElementById("qr-container-" + facilityId);
+        const img = qrContainer.querySelector("img");
+        if (!img) return;
+
+        // Setup printable layout
+        document.getElementById("print-title").innerText = facilityName;
+        const printQRBox = document.getElementById("print-qr-code");
+        printQRBox.innerHTML = "";
+        
+        const newImg = document.createElement("img");
+        newImg.src = img.src;
+        newImg.style.width = "250px";
+        newImg.style.height = "250px";
+        printQRBox.appendChild(newImg);
+
+        // Open print window
+        const printWindow = window.open("", "_blank");
+        printWindow.document.write("<html><head><title>Print QR Code - " + facilityName + "</title></head><body>");
+        printWindow.document.write(document.getElementById("qr-print-box").innerHTML);
+        printWindow.document.write("</body></html>");
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(function() {
+            printWindow.print();
+            printWindow.close();
+        }, 250);
+    }
+</script>
+{% endblock %}

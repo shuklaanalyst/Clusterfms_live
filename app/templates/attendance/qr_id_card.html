@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}QR ID Card - Smart City RWA{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Operations</li>
+<li class="breadcrumb-custom-item active">QR ID Cards</li>
+{% endblock %}
+
+{% block page_title %}Resident Facility Access Passes{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center no-print">
+    <div class="col-xl-6 col-lg-8">
+        <div class="card glass-card p-4 text-center mb-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-address-card text-primary me-2"></i> ID Card Generator</h5>
+            <p class="text-muted small mb-4">Select a resident and a facility to render their active, printable access pass card.</p>
+            
+            <form method="GET" action="{{ url_for('attendance.qr_id_card') }}">
+                <div class="row g-3">
+                    <div class="col-md-6 text-start">
+                        <label for="user_id" class="form-label-custom">Resident Name</label>
+                        <select class="form-select select2 form-control-custom" id="user_id" name="user_id" required>
+                            <option value="">-- Select Resident --</option>
+                            {% for r in residents %}
+                            <option value="{{ r.user_id }}" {% if resident and resident.user_id == r.user_id %}selected{% endif %}>{{ r.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 text-start">
+                        <label for="facility_id" class="form-label-custom">Facility Area</label>
+                        <select class="form-select form-control-custom bg-light" id="facility_id" name="facility_id" required>
+                            <option value="">-- Choose Facility --</option>
+                            {% for f in facilities %}
+                            <option value="{{ f.id }}" {% if facility and facility.id == f.id %}selected{% endif %}>{{ f.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 mt-4 py-2.5 fw-bold" style="border-radius: 10px; background-color: var(--primary);">
+                    <i class="fa-solid fa-address-card me-2"></i> Load ID Card Layout
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if resident and facility %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        {% if qr_code %}
+        <!-- printable container -->
+        <div class="print-card-wrapper d-inline-block p-4 mb-4" style="background-color: #f8fafc; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+            <div id="facility-id-card" class="facility-id-card text-start">
+                <div class="card-header-bar d-flex align-items-center justify-content-between">
+                    <div>
+                        <h4 class="m-0 text-white fw-bold" style="font-size:1.05rem; letter-spacing: -0.2px;">{{ default_cluster.name.upper() if default_cluster else 'CLUSTER RWA' }}</h4>
+                        <small class="text-white-50 font-monospace" style="font-size:0.55rem; letter-spacing: 0.5px;">FACILITY ACCESS CARD</small>
+                    </div>
+                    <i class="fa-solid fa-city text-white fs-3 opacity-75"></i>
+                </div>
+                
+                <div class="card-body-content d-flex flex-column align-items-center text-center">
+                    <!-- Top section: Avatar and UID -->
+                    <div class="d-flex flex-column align-items-center mb-3">
+                        <div class="card-avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mb-2" style="width: 80px; height: 80px; font-size: 2.2rem; font-weight: 700; border: 3px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+                            {{ resident.name[0].upper() }}
+                        </div>
+                        <span class="badge bg-dark text-white fw-semibold font-monospace" style="font-size:0.75rem; border-radius:4px; padding: 4px 8px;">UID: RES-{{ '%04d'|format(resident.id) }}</span>
+                    </div>
+                    
+                    <!-- Middle section: Resident details -->
+                    <div class="w-100 text-start px-2 mb-3" style="font-size: 0.78rem; line-height: 1.6; border-bottom: 1px dashed #e2e8f0; padding-bottom: 12px;">
+                        <div class="d-flex justify-content-between align-items-center mb-1.5">
+                            <span class="text-muted" style="font-size:0.62rem; text-transform: uppercase;">Resident Name:</span>
+                            <strong class="text-dark">{{ resident.name }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1.5">
+                            <span class="text-muted" style="font-size:0.62rem; text-transform: uppercase;">Authorized Facility:</span>
+                            <strong class="text-primary font-monospace">{{ facility.name }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1.5">
+                            <span class="text-muted" style="font-size:0.62rem; text-transform: uppercase;">Tower / Flat:</span>
+                            <strong class="text-dark">Tower {{ resident.tower.name }} - Flat {{ resident.flat.flat_number }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-0">
+                            <span class="text-muted" style="font-size:0.62rem; text-transform: uppercase;">Validity Date:</span>
+                            <strong class="text-danger font-monospace">{{ qr_code.display_expiry.strftime('%Y-%m-%d') }}</strong>
+                        </div>
+                    </div>
+                    
+                    <!-- Bottom section: QR Code -->
+                    <div class="d-flex flex-column align-items-center justify-content-center mt-1">
+                        <div class="qr-render-box bg-white p-2 border" style="border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                            <div class="qrcode-container" id="qr-container-idcard" data-url="{{ qr_code.qr_token }}"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-footer-bar text-center text-white-50 font-monospace" style="font-size:0.5rem; letter-spacing: 0.5px;">
+                    POWERED BY CLUSTER SYSTEMS SYSTEM SECURED
+                </div>
+            </div>
+        </div>
+        
+        <div class="no-print d-flex justify-content-center gap-2 mb-4">
+            <button class="btn btn-success px-3 py-2 fw-bold" onclick="window.print()" style="border-radius:10px; font-size: 0.85rem;">
+                <i class="fa-solid fa-print me-1.5"></i> Print Card
+            </button>
+            <a href="{{ url_for('attendance.qr_id_card_download', user_id=resident.user_id, facility_id=facility.id) }}" class="btn btn-primary px-3 py-2 fw-bold" style="border-radius:10px; font-size: 0.85rem; background-color: var(--primary);">
+                <i class="fa-solid fa-file-pdf me-1.5"></i> Download PDF
+            </a>
+            <button class="btn btn-info text-white px-3 py-2 fw-bold" data-bs-toggle="modal" data-bs-target="#emailModal" style="border-radius:10px; font-size: 0.85rem; background-color: #0dcaf0; border-color: #0dcaf0;">
+                <i class="fa-solid fa-paper-plane me-1.5"></i> Send via Email
+            </button>
+        </div>
+        {% else %}
+        <div class="alert alert-warning no-print" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i>
+            No active access pass found for <strong>{{ resident.name }}</strong> in <strong>{{ facility.name }}</strong>. 
+            Please generate a QR code first in the <a href="{{ url_for('attendance.user_qr_manager') }}">Resident QR Manager</a>.
+        </div>
+        {% endif %}
+    </div>
+</div>
+<!-- Email Modal -->
+<div class="modal fade" id="emailModal" tabindex="-1" aria-labelledby="emailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="emailModalLabel">
+                    <i class="fa-solid fa-paper-plane text-primary me-2"></i> Send ID Card via Email
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('attendance.qr_id_card_email') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="user_id" value="{{ resident.user_id }}">
+                <input type="hidden" name="facility_id" value="{{ facility.id }}">
+                
+                <div class="modal-body pt-3">
+                    <p class="text-muted small mb-3">Compose the email to send the facility access pass PDF as an attachment.</p>
+                    
+                    <div class="mb-3">
+                        <label for="recipient_email" class="form-label-custom font-semibold">Recipient Email Address</label>
+                        <input type="email" class="form-control form-control-custom" id="recipient_email" name="recipient_email" 
+                               value="{{ resident.email or (resident.user.email if resident.user else '') }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email_subject" class="form-label-custom font-semibold">Subject</label>
+                        <input type="text" class="form-control form-control-custom" id="email_subject" name="email_subject" 
+                               value="Your Facility Access ID Card - {{ facility.name }}" required>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label for="email_body" class="form-label-custom font-semibold">Message Body</label>
+                        <textarea class="form-control form-control-custom" id="email_body" name="email_body" rows="6" required>Dear {{ resident.name }},
+
+Please find attached your Facility Access ID Card (PDF) for {{ facility.name }} at {{ default_cluster.name if default_cluster else 'Smart City RWA' }}.
+
+Validity: {{ qr_code.display_expiry.strftime('%Y-%m-%d') }}
+
+Present the QR code on the card at the facility check-in gate.
+
+Best regards,
+Smart City Management</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light border px-4" style="border-radius:10px;" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4" style="border-radius:10px; background-color: var(--primary);">
+                        <i class="fa-solid fa-paper-plane me-1.5"></i> Dispatch Email
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+/* Premium badge card styles */
+.facility-id-card {
+    width: 320px;
+    height: 480px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.15);
+    border: 1px solid #1e293b;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.card-header-bar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    padding: 12px 15px;
+    border-bottom: 2px solid var(--primary);
+}
+
+.card-body-content {
+    padding: 20px 15px;
+    flex-grow: 1;
+}
+
+.card-footer-bar {
+    background-color: #0f172a;
+    padding: 4px 0;
+    border-top: 1px solid #334155;
+}
+
+/* Printing logic */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    .print-card-wrapper, .print-card-wrapper * {
+        visibility: visible;
+    }
+    .print-card-wrapper {
+        position: absolute;
+        left: 50%;
+        top: 30%;
+        transform: translate(-50%, -50%);
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include QR Code JS Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    $(document).ready(function() {
+        const qrContainer = document.getElementById("qr-container-idcard");
+        if (qrContainer) {
+            const token = qrContainer.getAttribute("data-url");
+            new QRCode(qrContainer, {
+                text: token,
+                width: 95,
+                height: 95,
+                colorDark: "#0f172a",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+        }
+    });
+</script>
+{% endblock %}

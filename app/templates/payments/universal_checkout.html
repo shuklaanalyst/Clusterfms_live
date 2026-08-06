@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Universal Payment Gateway - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <!-- Gateway Header Badge -->
+            <div class="text-center mb-4">
+                <span class="badge bg-primary px-3 py-2 text-uppercase tracking-wider rounded-pill mb-2">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Secure Universal Payment Gateway
+                </span>
+                <h2 class="fw-bold text-dark mb-1">Complete Your Booking Payment</h2>
+                <p class="text-muted small">Configured & Secured by Super Admin Merchant Gateway Engine</p>
+            </div>
+
+            <!-- Transaction Summary Card -->
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-gradient-dark text-white p-4" style="background: linear-gradient(135deg, #0f172a, #1e293b);">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-warning text-uppercase fw-bold mb-1">Transaction Ref</div>
+                            <h5 class="fw-bold text-white mb-0">{{ txn.transaction_ref }}</h5>
+                        </div>
+                        <span class="badge bg-warning text-dark px-3 py-2 fs-6 rounded-pill fw-bold">
+                            ₹{{ "%.2f"|format(txn.amount) }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    {% if booking_detail %}
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                        <i class="fa-solid fa-building-circle-check text-primary me-2"></i>Facility Booking Details
+                    </h6>
+                    <div class="row g-3 mb-4 small">
+                        <div class="col-6">
+                            <span class="text-muted d-block">Facility:</span>
+                            <strong class="text-dark fs-6">{{ booking_detail.facility.name }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">Booking Date:</span>
+                            <strong class="text-dark fs-6">{{ booking_detail.booking_date.strftime('%d %b %Y') }}</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">Slot / Time:</span>
+                            <strong class="text-dark">{{ booking_detail.slot_type }} ({{ booking_detail.start_time.strftime('%H:%M') }} - {{ booking_detail.end_time.strftime('%H:%M') }})</strong>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block">Resident:</span>
+                            <strong class="text-dark">{{ booking_detail.resident.name }} ({{ booking_detail.flat.flat_number if booking_detail.flat else 'Property' }})</strong>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Dynamic Universal Payment Options -->
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                        <i class="fa-solid fa-shield-halved text-success me-2"></i>Select Online Payment Option
+                    </h6>
+
+                    <div class="row g-3 mb-4" id="gatewaySelectorGroup">
+                        {% for pm in payment_methods %}
+                        <div class="col-md-6">
+                            <input type="radio" class="btn-check" name="gatewayChoice" id="pm_{{ pm.id }}" value="{{ pm.id }}" {% if loop.first %}checked{% endif %}>
+                            <label class="btn btn-outline-primary w-100 p-3 text-start rounded-3 h-100 shadow-sm" for="pm_{{ pm.id }}">
+                                <div class="fw-bold d-flex align-items-center justify-content-between">
+                                    <span>
+                                        <i class="{{ pm.icon }} me-2"></i>{{ pm.label }}
+                                    </span>
+                                    <span class="badge bg-primary-subtle text-primary border px-2 py-0.5 rounded-pill" style="font-size: 0.65rem;">{{ pm.badge }}</span>
+                                </div>
+                                <div class="small text-muted mt-1" style="font-size: 0.75rem;">{{ pm.sub }}</div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Payment Breakdown -->
+                    <div class="bg-light p-3 rounded-3 mb-4">
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Base Amount:</span>
+                            <span>₹{{ "%.2f"|format(txn.amount) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted small mb-1">
+                            <span>Taxes & Conveniences:</span>
+                            <span class="text-success">FREE / Included</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between fw-bold text-dark fs-5">
+                            <span>Total Payable:</span>
+                            <span class="text-primary">₹{{ "%.2f"|format(txn.amount) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button type="button" id="btnConfirmUniversalPay" class="btn btn-success btn-lg w-100 rounded-pill fw-bold py-3 shadow">
+                        <i class="fa-solid fa-lock me-2"></i> Pay ₹{{ "%.2f"|format(txn.amount) }} & Confirm Booking
+                    </button>
+                </div>
+
+                <div class="card-footer bg-light py-3 text-center text-muted small">
+                    <i class="fa-solid fa-lock me-1 text-success"></i> 256-bit Encrypted SSL Payment Verification
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#btnConfirmUniversalPay').click(function() {
+        const btn = $(this);
+        const selectedGw = $('input[name="gatewayChoice"]:checked').val() || 'Universal_Gateway';
+        
+        btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-2"></i>Verifying Payment with Gateway...');
+
+        $.ajax({
+            url: "{{ url_for('payments.confirm_pay') }}",
+            type: "POST",
+            contentType: "application/json",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token() }}"
+            },
+            data: JSON.stringify({
+                transaction_ref: "{{ txn.transaction_ref }}",
+                payment_method: selectedGw
+            }),
+            success: function(response) {
+                if (response.success) {
+                    btn.removeClass('btn-success').addClass('btn-primary')
+                       .html('<i class="fa-solid fa-circle-check me-2"></i>Payment Verified! Redirecting...');
+                    setTimeout(function() {
+                        window.location.href = response.redirect_url;
+                    }, 1200);
+                } else {
+                    alert(response.message || 'Payment verification failed.');
+                    btn.prop('disabled', false).html('<i class="fa-solid fa-lock me-2"></i> Pay & Confirm Booking');
+                }
+            },
+            error: function(xhr) {
+                const err = xhr.responseJSON ? xhr.responseJSON.message : 'Error processing payment.';
+                alert(err);
+                btn.prop('disabled', false).html('<i class="fa-solid fa-lock me-2"></i> Pay & Confirm Booking');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Membership Requests - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Facility Hub</li>
+<li class="breadcrumb-custom-item active">Membership Requests</li>
+{% endblock %}
+
+{% block page_title %}Facility Membership Requests{% endblock %}
+
+{% block action_buttons %}
+<div class="d-flex flex-wrap gap-2 align-items-center">
+    <button class="btn btn-light btn-sm px-3 shadow-sm border" style="border-radius: 10px;" type="button" data-bs-toggle="collapse" data-bs-target="#filterDrawer" aria-expanded="false" aria-controls="filterDrawer">
+        <i class="fa-solid fa-filter text-secondary me-1"></i> Filters
+    </button>
+    <a href="{{ url_for('service_requests.new_request') }}" class="btn btn-primary btn-sm px-3 shadow-sm" style="border-radius: 10px; background-color: var(--primary);" title="New Request">
+        <i class="fa-solid fa-plus me-1"></i> New Request
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card glass-card">
+    <div class="card-body p-4">
+        <style>
+            #requests-table th, #requests-table td {
+                padding: 0.2rem 0.4rem;
+                vertical-align: middle;
+            }
+            #requests-table th {
+                background-color: #f8f9fa;
+                font-weight: 600;
+                border-bottom: 2px solid #dee2e6;
+            }
+            .badge-custom { padding: 0.15rem 0.3rem !important; font-size: 0.7rem; }
+        </style>
+        
+        <div class="collapse mb-3" id="filterDrawer">
+            <div class="row gx-2 align-items-end bg-light p-3 rounded border">
+                <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
+                    <label class="form-label small fw-bold text-muted mb-1"><i class="fa-solid fa-filter me-1"></i> Filter Status</label>
+                    <select id="statusFilter" class="form-select form-select-sm shadow-sm border-0">
+                        <option value="">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="More Info">More Info</option>
+                    </select>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <label class="form-label small fw-bold text-muted mb-1"><i class="fa-solid fa-building me-1"></i> Filter Facility</label>
+                    <select id="facilityFilter" class="form-select form-select-sm shadow-sm border-0">
+                        <option value="">All Facilities</option>
+                        {% set fac_list = [] %}
+                        {% for r in requests %}
+                            {% if r.facility.name not in fac_list %}
+                                {% set _ = fac_list.append(r.facility.name) %}
+                            {% endif %}
+                        {% endfor %}
+                        {% for f in fac_list %}
+                        <option value="{{ f }}">{{ f }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-responsive border rounded shadow-sm">
+            <table class="table table-bordered table-hover align-middle table-sm m-0" style="font-size: 0.75rem;" id="requests-table">
+                <thead>
+                    <tr>
+                        <th style="width: 5%">ID</th>
+                        <th style="width: 15%" class="facility-col">Facility</th>
+                        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                        <th style="width: 20%">Resident Details</th>
+                        {% endif %}
+                        <th style="width: 25%">Request Summary</th>
+                        <th style="width: 15%">Submission Date</th>
+                        <th style="width: 10%" class="status-col">Status</th>
+                        <th style="width: 10%">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in requests %}
+                    <tr>
+                        <td class="fw-bold text-secondary">#{{ r.id }}</td>
+                        <td class="fw-bold text-dark">{{ r.facility.name }}</td>
+                        
+                        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                        <td>
+                            {% if r.resident %}
+                            <div class="d-flex flex-column">
+                                <span class="fw-bold text-dark">{{ r.resident.name }}</span>
+                                <span class="text-muted" style="font-size: 0.7rem;">
+                                    T: {{ r.resident.tower.name }}, F: {{ r.resident.flat.flat_number }}
+                                </span>
+                            </div>
+                            {% else %}
+                            <span class="text-muted small fst-italic">System / Admin</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                        
+                        <td style="max-width: 200px; white-space: normal; line-height: 1.2;">
+                            {% if r.parsed_data %}
+                                <div class="text-muted small">
+                                {% set count = namespace(value=0) %}
+                                {% for key, val in r.parsed_data.items() %}
+                                    {% if count.value < 2 and val %}
+                                        <div class="text-truncate" title="{{ val }}"><strong class="text-dark">{{ key }}:</strong> {{ val }}</div>
+                                        {% set count.value = count.value + 1 %}
+                                    {% endif %}
+                                {% endfor %}
+                                {% if r.parsed_data|length > 2 %}
+                                    <span class="badge bg-light text-secondary border mt-1" style="font-size: 0.65rem;">+{{ r.parsed_data|length - 2 }} more</span>
+                                {% endif %}
+                                </div>
+                            {% else %}
+                                <span class="text-muted small fst-italic">No data</span>
+                            {% endif %}
+                        </td>
+                        
+                        <td>
+                            <span class="text-muted fw-semibold d-block">{{ r.created_at.strftime('%Y-%m-%d') }}</span>
+                            <small class="text-secondary">{{ r.created_at.strftime('%H:%M') }}</small>
+                        </td>
+                        <td>
+                            {% if r.status == 'Pending' %}
+                            <span class="badge badge-custom badge-warning"><i class="fa-solid fa-clock fa-xs"></i> Pending</span>
+                            {% elif r.status == 'Approved' %}
+                            <span class="badge badge-custom badge-active"><i class="fa-solid fa-check-circle fa-xs"></i> Approved</span>
+                            {% elif r.status == 'Rejected' %}
+                            <span class="badge badge-custom badge-inactive"><i class="fa-solid fa-times-circle fa-xs"></i> Rejected</span>
+                            {% elif r.status == 'More Info' %}
+                            <span class="badge badge-custom badge-danger bg-danger text-white"><i class="fa-solid fa-info-circle fa-xs"></i> More Info</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('service_requests.view_request', id=r.id) }}" class="btn btn-light btn-sm border" style="padding: 0.1rem 0.3rem;" title="View Details">
+                                <i class="fa-solid fa-eye text-info fa-xs"></i> <span style="font-size: 0.7rem;">View</span>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        var table = $('#requests-table').DataTable({
+            "order": [[ 0, "desc" ]],
+            "pageLength": 15,
+            "lengthMenu": [[10, 15, 25, 50, -1], [10, 15, 25, 50, "All"]],
+            "language": {
+                "search": "",
+                "searchPlaceholder": "Search requests..."
+            }
+        });
+        
+        // Add custom styling to datatables search
+        $('.dataTables_filter input').addClass('form-control-sm shadow-sm').css('border-radius', '20px');
+
+        // Apply filters
+        $('#statusFilter').on('change', function() {
+            table.columns('.status-col').search(this.value).draw();
+        });
+
+        $('#facilityFilter').on('change', function() {
+            table.columns('.facility-col').search(this.value).draw();
+        });
+    });
+</script>
+{% endblock %}

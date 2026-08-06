@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Helpdesk - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Support</li>
+<li class="breadcrumb-custom-item active">Helpdesk Tickets</li>
+{% endblock %}
+
+{% block page_title %}Helpdesk & Support{% endblock %}
+
+{% block content %}
+<div class="card glass-card">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-headset text-primary me-2"></i> Support Tickets</h5>
+            
+            <a href="{{ url_for('helpdesk.create_complaint') }}" class="btn btn-primary btn-sm px-3 shadow-sm" style="border-radius: 10px; background-color: var(--primary);">
+                <i class="fa-solid fa-plus me-1"></i> New Ticket
+            </a>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Ticket ID</th>
+                        {% if current_user.role != 'users' %}
+                        <th>Resident</th>
+                        {% endif %}
+                        <th>Category</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Created On</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in complaints %}
+                    <tr>
+                        <td class="fw-bold text-primary">#TKT-{{ '%04d' % ticket.id }}</td>
+                        {% if current_user.role != 'users' %}
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% set tkt_photo = ticket.resident.profile_photo or (ticket.resident.user.profile_picture if ticket.resident.user else None) %}
+                                {% if tkt_photo and tkt_photo not in ['', 'None', 'none', 'null', None] %}
+                                <img src="{{ url_for('static', filename='uploads/profile_pics/' + tkt_photo) }}" class="rounded-circle border me-2" style="width: 32px; height: 32px; object-fit: cover;" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.classList.replace('d-none', 'd-flex');">
+                                <div class="bg-light rounded-circle d-none align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <i class="fa-solid fa-user text-secondary"></i>
+                                </div>
+                                {% else %}
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                    <i class="fa-solid fa-user text-secondary"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ ticket.resident.name }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Flat {{ ticket.resident.flat.flat_number }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        {% endif %}
+                        <td><span class="badge bg-light text-dark border">{{ ticket.category }}</span></td>
+                        <td class="fw-semibold text-dark">{{ ticket.subject }}</td>
+                        <td>
+                            {% if ticket.status == 'Open' %}
+                                <span class="badge bg-danger rounded-pill px-3">Open</span>
+                            {% elif ticket.status == 'In Progress' %}
+                                <span class="badge bg-warning rounded-pill px-3">In Progress</span>
+                            {% elif ticket.status == 'Resolved' %}
+                                <span class="badge bg-success rounded-pill px-3">Resolved</span>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3">{{ ticket.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if ticket.priority == 'High' %}
+                                <span class="text-danger fw-bold"><i class="fa-solid fa-arrow-up"></i> High</span>
+                            {% elif ticket.priority == 'Low' %}
+                                <span class="text-info"><i class="fa-solid fa-arrow-down"></i> Low</span>
+                            {% else %}
+                                <span class="text-muted">Normal</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ticket.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                                <a href="{{ url_for('helpdesk.update_complaint', id=ticket.id) }}" class="btn btn-light btn-sm border" title="Update Ticket"><i class="fa-solid fa-pen text-primary"></i></a>
+                                {% endif %}
+                                {% if current_user.role == 'SUPER ADMIN' %}
+                                <form method="POST" action="{{ url_for('helpdesk.delete_complaint', id=ticket.id) }}" onsubmit="return confirm('Are you sure you want to delete this ticket?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-light btn-sm border" title="Delete Ticket"><i class="fa-solid fa-trash text-danger"></i></button>
+                                </form>
+                                {% endif %}
+                                
+                                {% if current_user.role == 'users' and ticket.resolution_notes %}
+                                <button type="button" class="btn btn-light btn-sm border view-resolution-btn" title="View Resolution" data-notes="{{ ticket.resolution_notes }}">
+                                    <i class="fa-solid fa-comment-dots text-info"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Resolution Notes Modal -->
+<div class="modal fade" id="resolutionModal" tabindex="-1" aria-labelledby="resolutionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+            <div class="modal-header bg-light border-bottom-0 py-3" style="border-radius: 16px 16px 0 0;">
+                <h6 class="modal-title fw-bold text-dark" id="resolutionModalLabel">
+                    <i class="fa-solid fa-circle-info text-info me-2"></i>Ticket Resolution Notes
+                </h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-0 text-dark" id="resolutionNotesContent" style="white-space: pre-wrap; font-size: 0.95rem;"></p>
+            </div>
+            <div class="modal-footer bg-light border-top-0 py-2 px-3" style="border-radius: 0 0 16px 16px;">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" style="border-radius: 8px;">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.view-resolution-btn').on('click', function() {
+        var notes = $(this).attr('data-notes');
+        $('#resolutionNotesContent').text(notes);
+        var myModal = new bootstrap.Modal(document.getElementById('resolutionModal'));
+        myModal.show();
+    });
+});
+</script>
+{% endblock %}

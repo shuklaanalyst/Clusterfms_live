@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Device Settings - Smart Attendance Integration{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active">Settings</li>
+{% endblock %}
+
+{% block page_title %}Global Device Configurations{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Tenant Selector for Developers -->
+        {% if is_developer %}
+        <div class="card glass-card p-3 mb-4">
+            <div class="d-flex align-items-center gap-3">
+                <label for="tenant_id_select" class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-1"></i> Manage Settings For Tenant:</label>
+                <select class="form-select form-select-custom" id="tenant_id_select" style="width: auto; min-width: 250px;" onchange="window.location.href = '{{ url_for('devices.settings') }}?tenant_id=' + this.value">
+                    {% for t in tenants %}
+                    <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.subdomain }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card glass-card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-sliders text-primary me-2"></i> Global Device Integration Rules</h5>
+            <p class="text-muted small mb-4">Manage threshold settings, notification alerts, and general communication rules for physical security desk attendance controllers.</p>
+            
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if is_developer %}
+                <input type="hidden" name="tenant_id" value="{{ selected_tenant_id }}">
+                {% endif %}
+                
+                <div class="row g-4">
+                    <!-- Network Defaults Section -->
+                    <div class="col-12">
+                        <span class="fw-bold text-dark d-block border-bottom pb-2 mb-3" style="font-size: 0.9rem;"><i class="fa-solid fa-network-wired text-primary me-1.5"></i> Network Threshold Defaults</span>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="biometric_default_timeout" class="form-label-custom">Default Request Timeout (Seconds)</label>
+                                <input type="number" class="form-control form-control-custom" id="biometric_default_timeout" name="biometric_default_timeout" value="{{ settings['biometric_default_timeout'] }}" min="1" max="120" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="biometric_default_retries" class="form-label-custom">Default Outbound Max Retry Attempts</label>
+                                <input type="number" class="form-control form-control-custom" id="biometric_default_retries" name="biometric_default_retries" value="{{ settings['biometric_default_retries'] }}" min="0" max="10" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alerts & Heartbeat Notifications Section -->
+                    <div class="col-12">
+                        <span class="fw-bold text-dark d-block border-bottom pb-2 mb-3" style="font-size: 0.9rem;"><i class="fa-solid fa-bell text-primary me-1.5"></i> Status Alerts &amp; Notifications</span>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" role="switch" id="biometric_offline_alert" name="biometric_offline_alert" value="enabled" {% if settings['biometric_offline_alert'] == 'enabled' %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold text-dark mb-1" for="biometric_offline_alert" style="font-size: 0.85rem;">Notify System Admins if device goes offline</label>
+                            <small class="text-muted d-block mt-0.5">Sends in-app notification alerts immediately when a ping check or sync fails.</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="biometric_offline_threshold" class="form-label-custom">Offline Grace Period (Minutes)</label>
+                            <input type="number" class="form-control form-control-custom" id="biometric_offline_threshold" name="biometric_offline_threshold" value="{{ settings['biometric_offline_threshold'] }}" min="1" max="60" required>
+                            <small class="text-muted">Wait time before tagging device status Offline if no heartbeat signals are received.</small>
+                        </div>
+                    </div>
+
+                    <!-- Enabled Authentication Methods -->
+                    <div class="col-12">
+                        <span class="fw-bold text-dark d-block border-bottom pb-2 mb-3" style="font-size: 0.9rem;"><i class="fa-solid fa-fingerprint text-primary me-1.5"></i> Enabled Authentication Methods</span>
+                        <div class="row g-3">
+                            {% for method in ['Fingerprint', 'Face Recognition', 'RFID Card', 'QR Code', 'PIN'] %}
+                            <div class="col-md-4 col-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="biometric_auth_methods" value="{{ method }}" id="auth_method_{{ method }}" {% if method in active_auth_methods %}checked{% endif %}>
+                                    <label class="form-check-label text-dark" for="auth_method_{{ method }}">
+                                        {{ method }}
+                                    </label>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Database Sync Configurations -->
+                    <div class="col-12">
+                        <span class="fw-bold text-dark d-block border-bottom pb-2 mb-3" style="font-size: 0.9rem;"><i class="fa-solid fa-database text-primary me-1.5"></i> Auto-Sync Database Rules</span>
+                        
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="biometric_auto_prune" name="biometric_auto_prune" value="enabled" {% if settings['biometric_auto_prune'] == 'enabled' %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold text-dark" for="biometric_auto_prune" style="font-size: 0.85rem;">Auto Prune Mapped payloads</label>
+                            <small class="text-muted d-block mt-0.5">Delete raw payload files and transaction log history after 90 days to conserve space.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2 justify-content-end">
+                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 8px; background-color: var(--primary);">Save Settings Configuration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

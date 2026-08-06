@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Bus Management Console - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Admin Navigation & Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+            <div class="nav nav-pills gap-2">
+                <a href="{{ url_for('bus.admin_dashboard') }}" class="nav-link active rounded-pill fw-bold">
+                    <i class="fa-solid fa-chart-line me-1"></i> Dashboard
+                </a>
+                <a href="{{ url_for('bus.admin_vendors') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-handshake text-primary me-1"></i> Vendor Master
+                </a>
+                <a href="{{ url_for('bus.admin_buses') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-bus text-success me-1"></i> Bus Fleet
+                </a>
+                <a href="{{ url_for('bus.admin_routes') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-route text-warning me-1"></i> Routes & Stops
+                </a>
+                <a href="{{ url_for('bus.admin_schedules') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-clock text-info me-1"></i> Schedules
+                </a>
+                <a href="{{ url_for('bus.admin_pass_packages') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-id-card text-danger me-1"></i> Pass Pricing
+                </a>
+                <a href="{{ url_for('bus.admin_reports') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-file-invoice-dollar text-purple me-1"></i> Reports & Manifest
+                </a>
+            </div>
+        </div>
+        <div>
+            <a href="{{ url_for('bus.index') }}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-bus-simple me-1"></i> Resident Bus View
+            </a>
+            <a href="{{ url_for('bus.scanner') }}" class="btn btn-primary btn-sm rounded-pill fw-bold ms-1" target="_blank">
+                <i class="fa-solid fa-qrcode me-1"></i> Boarding Scanner
+            </a>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800 fw-bold">
+                <i class="fa-solid fa-bus-simple text-primary me-2"></i>Bus Management Dashboard
+            </h1>
+            <p class="text-muted mb-0">Overview of bus operations, active routes, daily ticket sales, and subscriptions.</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 border-start border-primary border-4 rounded-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-uppercase text-muted fw-bold text-xs mb-1">Total Revenue</div>
+                            <div class="h3 mb-0 fw-bold text-success">₹{{ "%.2f"|format(total_revenue) }}</div>
+                        </div>
+                        <div class="p-3 bg-success-subtle text-success rounded-circle">
+                            <i class="fa-solid fa-indian-rupee-sign fa-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 small text-muted">
+                        Tickets: ₹{{ "%.2f"|format(ticket_revenue) }} | Passes: ₹{{ "%.2f"|format(pass_revenue) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 border-start border-info border-4 rounded-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-uppercase text-muted fw-bold text-xs mb-1">Active Routes & Fleet</div>
+                            <div class="h3 mb-0 fw-bold text-dark">{{ total_routes }} Routes</div>
+                        </div>
+                        <div class="p-3 bg-info-subtle text-info rounded-circle">
+                            <i class="fa-solid fa-route fa-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 small text-muted">
+                        Buses: {{ total_buses }} | Vendors: {{ total_vendors }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 border-start border-warning border-4 rounded-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-uppercase text-muted fw-bold text-xs mb-1">Active Passes</div>
+                            <div class="h3 mb-0 fw-bold text-warning">{{ active_passes }}</div>
+                        </div>
+                        <div class="p-3 bg-warning-subtle text-warning rounded-circle">
+                            <i class="fa-solid fa-address-card fa-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 small text-muted">Valid subscription bus passes</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 border-start border-purple border-4 rounded-3 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-uppercase text-muted fw-bold text-xs mb-1">Confirmed Tickets</div>
+                            <div class="h3 mb-0 fw-bold text-purple">{{ active_tickets }}</div>
+                        </div>
+                        <div class="p-3 bg-purple-subtle text-purple rounded-circle">
+                            <i class="fa-solid fa-ticket fa-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2 small text-muted">Single-use ride passes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2 Tabs: Recent Ticket Bookings & Recent Boarding QR Scans -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white py-3 border-0">
+            <ul class="nav nav-tabs card-header-tabs border-bottom-0" id="busDashTabs" role="tablist">
+                <li class="nav-item">
+                    <button class="nav-link active fw-bold" id="tickets-tab" data-bs-toggle="tab" data-bs-target="#tickets-pane" type="button">
+                        <i class="fa-solid fa-receipt text-primary me-2"></i>Recent Ticket Bookings
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link fw-bold" id="scans-tab" data-bs-toggle="tab" data-bs-target="#scans-pane" type="button">
+                        <i class="fa-solid fa-qrcode text-success me-2"></i>Recent Boarding QR Scans
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-3">
+            <div class="tab-content" id="busDashTabsContent">
+                <!-- Tab 1: Recent Ticket Bookings -->
+                <div class="tab-pane fade show active" id="tickets-pane">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0" id="dashTicketsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ref</th>
+                                    <th>Person Name (User ID)</th>
+                                    <th>Travel Date</th>
+                                    <th>Route</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_tickets %}
+                                    {% for t in recent_tickets %}
+                                    <tr>
+                                        <td class="fw-bold text-primary">{{ t.ticket_ref }}</td>
+                                        <td>{% if t.user %}{{ t.resident.name if t.resident else (t.user.full_name or t.user.username) }} ({{ t.user.username }}){% else %}Resident{% endif %}</td>
+                                        <td>{{ t.travel_date.strftime('%d %b %Y') if t.travel_date else '' }}</td>
+                                        <td>{{ t.schedule.route.route_name if t.schedule and t.schedule.route else 'Route' }}</td>
+                                        <td class="fw-bold text-success">₹{{ "%.2f"|format(t.total_amount) }}</td>
+                                        <td>
+                                            {% if t.booking_status == 'Confirmed' %}
+                                                <span class="badge bg-success">Confirmed</span>
+                                            {% elif t.booking_status == 'Used' %}
+                                                <span class="badge bg-secondary">Used</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ t.booking_status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">No ticket bookings logged yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Recent Boarding QR Scans -->
+                <div class="tab-pane fade" id="scans-pane">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0" id="dashScansTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Pass/Ticket Ref</th>
+                                    <th>Type</th>
+                                    <th>Scan Result</th>
+                                    <th>Operator Guard (User ID)</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if recent_scans %}
+                                    {% for s in recent_scans %}
+                                    <tr>
+                                        <td>{{ s.scanned_at.strftime('%d %b %Y %H:%M:%S') if s.scanned_at else '' }}</td>
+                                        <td class="fw-bold text-primary">{{ s.entity_reference }}</td>
+                                        <td><span class="badge bg-light text-dark border">{{ s.entity_type }}</span></td>
+                                        <td>
+                                            {% if s.scan_result == 'Valid' %}
+                                                <span class="badge bg-success">Valid</span>
+                                            {% elif s.scan_result == 'Already Used' %}
+                                                <span class="badge bg-warning text-dark">Already Used</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ s.scan_result }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{% if s.scanned_by %}{{ s.scanned_by.full_name or s.scanned_by.username }} ({{ s.scanned_by.username }}){% else %}Operator{% endif %}</td>
+                                        <td><small class="text-muted">{{ s.remarks or '-' }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">No QR boarding scans recorded yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    if ($('#dashTicketsTable tbody tr').first().find('td[colspan]').length === 0) {
+        $('#dashTicketsTable').DataTable({
+            "pageLength": 5,
+            "lengthMenu": [[5, 10, 25, -1], [5, 10, 25, "All"]],
+            "ordering": true,
+            "info": true,
+            "searching": true
+        });
+    }
+
+    if ($('#dashScansTable tbody tr').first().find('td[colspan]').length === 0) {
+        $('#dashScansTable').DataTable({
+            "pageLength": 5,
+            "lengthMenu": [[5, 10, 25, -1], [5, 10, 25, "All"]],
+            "ordering": true,
+            "info": true,
+            "searching": true
+        });
+    }
+
+    // Adjust table column widths when switching tabs
+    $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+    });
+});
+</script>
+{% endblock %}

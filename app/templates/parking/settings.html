@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Parking Settings - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('parking.dashboard') }}">Parking Management</a></li>
+<li class="breadcrumb-custom-item active">Parking Settings</li>
+{% endblock %}
+
+{% block page_title %}Parking Configurations & Operating Policies{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-6 mx-auto">
+        <div class="card border-0 shadow-sm" style="border-radius:16px;">
+            <div class="card-header bg-white p-3 border-bottom">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-sliders me-2 text-primary"></i>Global Parking Settings</h5>
+            </div>
+            <form class="card-body p-4 bg-light" method="POST" action="{{ url_for('parking.settings') }}" style="border-radius:0 0 16px 16px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-dark mb-1">Max Resident Vehicles Allowed per Flat</label>
+                    <input type="number" class="form-control border-2" name="vehicle_limit_per_flat" value="{{ settings.vehicle_limit_per_flat }}" min="1" max="10" required style="border-radius:8px;">
+                    <div class="form-text text-muted small">Defines maximum number of active vehicle registries allowed per flat.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-dark mb-1">Max Visitor Slots Limit</label>
+                    <input type="number" class="form-control border-2" name="visitor_slot_limit" value="{{ settings.visitor_slot_limit }}" min="1" max="100" required style="border-radius:8px;">
+                    <div class="form-text text-muted small">Max parking spaces assigned for guest vehicles.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-dark mb-1">Overnight Parking Policy</label>
+                    <select class="form-select border-2" name="overnight_parking_allowed" style="border-radius:8px;">
+                        <option value="Yes" {% if settings.overnight_parking_allowed == 'Yes' %}selected{% endif %}>Allowed</option>
+                        <option value="No" {% if settings.overnight_parking_allowed == 'No' %}selected{% endif %}>Not Allowed (Raises Alert)</option>
+                    </select>
+                    <div class="form-text text-muted small">Flag vehicles remaining in visitor slots past 11:00 PM.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-dark mb-1">Overnight Charging Fee ($ / Night)</label>
+                    <input type="number" class="form-control border-2" name="overnight_charge" value="{{ settings.overnight_charge }}" min="0" max="1000" style="border-radius:8px;">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold small text-dark mb-1">Visitor Slot Prefix List</label>
+                    <input type="text" class="form-control border-2" name="visitor_prefixes" value="{{ settings.visitor_prefixes }}" required style="border-radius:8px;" placeholder="e.g. V,VIS">
+                    <div class="form-text text-muted small">Comma-separated slot prefix identifiers for automatic slot allocation.</div>
+                </div>
+
+                <div class="border-top pt-3 mt-4 d-flex justify-content-end gap-2">
+                    <a href="{{ url_for('parking.dashboard') }}" class="btn btn-light border px-4" style="border-radius:10px;">Back to Dashboard</a>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold" style="border-radius:10px;">
+                        <i class="fa-solid fa-circle-check me-2"></i>Save Configuration
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

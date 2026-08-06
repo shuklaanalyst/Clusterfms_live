@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Master - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Master Data</li>
+<li class="breadcrumb-custom-item active">Staff Master</li>
+{% endblock %}
+
+{% block page_title %}Staff Master Management{% endblock %}
+
+{% block action_buttons %}
+<div class="d-flex flex-wrap gap-2 align-items-center">
+    <a href="{{ url_for('user_accounts.create_user') }}" class="btn btn-primary btn-sm px-3 shadow-sm" style="border-radius: 10px; background-color: var(--primary);" title="Add New User">
+        <i class="fa-solid fa-plus me-1.5"></i>Add User
+    </a>
+    {% if current_user.role == 'SUPER ADMIN' %}
+    <a href="{{ url_for('user_accounts.configure_permissions') }}" class="btn btn-outline-primary btn-sm px-3 shadow-sm" style="border-radius: 10px;" title="Role Permissions">
+        <i class="fa-solid fa-user-shield me-1.5"></i>Role Permissions
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.excel-table {
+    font-size: 11px !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    border-collapse: collapse !important;
+    width: 100% !important;
+}
+.excel-table th {
+    background-color: #f1f5f9 !important;
+    color: #334155 !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 3px 6px !important;
+    vertical-align: middle !important;
+    text-align: left !important;
+}
+.excel-table td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 3px 6px !important;
+    vertical-align: middle !important;
+    color: #0f172a !important;
+    height: 24px !important;
+    line-height: 1.2 !important;
+    background-color: #ffffff !important;
+}
+.excel-table tr:hover td {
+    background-color: #f8fafc !important;
+}
+/* Badges inside compact table */
+.excel-table .badge {
+    padding: 2px 4px !important;
+    font-size: 9px !important;
+    border-radius: 3px !important;
+}
+.excel-table .btn-sm {
+    padding: 1px 4px !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card glass-card">
+    <div class="card-body p-4">
+        <p class="text-muted small mb-4">Manage system operator accounts under Staff Master. Operator accounts are divided into Super Admin (singleton), Admins, and Security Guards.</p>
+        
+        <div class="table-responsive">
+            <table class="table align-middle excel-table" id="user-accounts-table">
+                <thead>
+                    <tr>
+                        <th>Person Name (User ID)</th>
+                        <th>Email</th>
+                        <th>Mobile Number</th>
+                        <th>Role</th>
+                        <th>Employee ID</th>
+                        <th>Full Name</th>
+                        <th>Date of Birth</th>
+                        <th>Staff Category</th>
+                        <th>Shift</th>
+                        <th>Joining Date</th>
+                        <th>Exit Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ u.full_name or u.username }} ({{ u.username }})</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.mobile_number or '-' }}</td>
+                        <td>
+                            {% if u.role == 'SUPER ADMIN' %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1" style="font-size:0.75rem;">Super Admin</span>
+                            {% elif u.role == 'admin' %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1" style="font-size:0.75rem;">Admin</span>
+                            {% elif u.role == 'Security Guard' %}
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1" style="font-size:0.75rem;">Security Guard</span>
+                            {% else %}
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-2 py-1" style="font-size:0.75rem;">{{ u.role }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.employee_id or '-' }}</td>
+                        <td>{{ u.full_name or '-' }}</td>
+                        <td>{{ u.date_of_birth.strftime('%d-%m-%Y') if u.date_of_birth else '-' }}</td>
+                        <td>{{ u.staff_category or '-' }}</td>
+                        <td>{{ u.shifts or '-' }}</td>
+                        <td>{{ u.joining_date.strftime('%d-%m-%Y') if u.joining_date else '-' }}</td>
+                        <td>{{ u.exit_date.strftime('%d-%m-%Y') if u.exit_date else '-' }}</td>
+                        <td>
+                            {% if u.status == 'Active' %}
+                            <span class="badge badge-custom badge-active"><i class="fa-solid fa-circle-check"></i> Active</span>
+                            {% else %}
+                            <span class="badge badge-custom badge-inactive"><i class="fa-solid fa-circle-xmark"></i> Suspended</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('user_accounts.edit_user', id=u.id) }}" class="btn btn-light btn-sm border" title="Edit User"><i class="fa-solid fa-pen text-primary"></i></a>
+                                
+                                <button type="button" class="btn btn-light btn-sm border" title="Reset &amp; Reveal Password" onclick="resetUserPassword('{{ u.id }}', '{{ u.username }}')">
+                                    <i class="fa-solid fa-key text-warning"></i>
+                                </button>
+                                
+                                {% if u.id != current_user.id %}
+                                <form method="POST" action="{{ url_for('user_accounts.toggle_status', id=u.id) }}" class="d-inline" onsubmit="return confirm('Change status for this user?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-light btn-sm border" title="{{ 'Suspend' if u.status == 'Active' else 'Activate' }} User">
+                                        {% if u.status == 'Active' %}
+                                        <i class="fa-solid fa-ban text-secondary"></i>
+                                        {% else %}
+                                        <i class="fa-solid fa-circle-check text-success"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('user_accounts.delete_user', id=u.id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this Staff Master permanently?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-light btn-sm border" title="Delete User"><i class="fa-solid fa-trash text-danger"></i></button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small align-self-center ms-2" style="font-size:0.75rem;"><i class="fa-solid fa-lock"></i> Current User</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Password Disclosure Modal -->
+<div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="passwordModalLabel"><i class="fa-solid fa-key text-warning me-2"></i> Password Reset Successful</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body pt-2 text-center">
+        <p class="text-muted small">The password for <strong id="modal-username"></strong> has been reset. Please record this temporary password now. It will not be shown again.</p>
+        
+        <div class="my-4 bg-light p-3 rounded border border-warning border-opacity-25 position-relative">
+            <h3 class="fw-bold mb-0 text-primary" id="modal-password" style="letter-spacing: 2px;"></h3>
+            <button type="button" class="btn btn-sm btn-link text-decoration-none text-primary position-absolute end-0 top-50 translate-middle-y me-3" onclick="copyPasswordToClipboard()" title="Copy to clipboard">
+                <i class="fa-solid fa-copy fs-5"></i>
+            </button>
+        </div>
+        
+        <div class="alert alert-info py-2 px-3 small border-0 text-start" style="border-radius:8px;">
+            <i class="fa-solid fa-circle-info me-1 text-info"></i> The user should change this password on their next sign-in.
+        </div>
+        
+        <button type="button" class="btn btn-primary px-4 fw-semibold w-100 mt-2" data-bs-dismiss="modal" style="border-radius:10px;">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let tempPasswordToCopy = '';
+
+function resetUserPassword(userId, username) {
+    if (!confirm(`Are you sure you want to reset the password for '${username}'?`)) {
+        return;
+    }
+    
+    $.ajax({
+        url: `/masters/users/reset-password/${userId}`,
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
+        success: function(response) {
+            if (response.success) {
+                $('#modal-username').text(response.username);
+                $('#modal-password').text(response.temp_password);
+                tempPasswordToCopy = response.temp_password;
+                
+                let myModal = new bootstrap.Modal(document.getElementById('passwordModal'));
+                myModal.show();
+            } else {
+                alert('Failed to reset password: ' + (response.message || 'Unknown error'));
+            }
+        },
+        error: function(err) {
+            alert('An error occurred while resetting the password.');
+        }
+    });
+}
+
+function copyPasswordToClipboard() {
+    navigator.clipboard.writeText(tempPasswordToCopy).then(function() {
+        alert('Temporary password copied to clipboard!');
+    }, function(err) {
+        alert('Could not copy text. Please select and copy manually.');
+    });
+}
+
+$(document).ready(function() {
+    $('#user-accounts-table').DataTable({
+        pageLength: 10,
+        ordering: true,
+        order: [[2, 'asc'], [0, 'asc']],
+        language: {
+            searchPlaceholder: "Search users..."
+        }
+    });
+});
+</script>
+{% endblock %}

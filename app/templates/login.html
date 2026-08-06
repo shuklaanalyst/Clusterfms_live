@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Secure Access Login - Cluster FMS">
+    <meta name="theme-color" content="#0f172a">
+    
+    <!-- Device Type & Viewport Resolution Detection Script -->
+    <script>
+        (function() {
+            // 1. Detect physical hardware category
+            function getDeviceType() {
+                var ua = navigator.userAgent;
+                var width = window.screen.width;
+                var height = window.screen.height;
+                var maxDim = Math.max(width, height);
+                var minDim = Math.min(width, height);
+                var hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+                if (/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+                    return 'mobile';
+                }
+                if (/Tablet|iPad|PlayBook|Silk/i.test(ua)) {
+                    return 'tablet';
+                }
+                if (hasTouch && maxDim <= 1024 && minDim >= 600) {
+                    return 'tablet';
+                }
+                if (maxDim >= 2000) {
+                    return 'large';
+                }
+                if (maxDim >= 1500) {
+                    return 'desktop';
+                }
+                return 'laptop';
+            }
+            var device = getDeviceType();
+            document.documentElement.classList.add('device-' + device);
+            document.documentElement.setAttribute('data-device-type', device);
+
+            // 2. Detect actual viewport / resolution class
+            function updateViewportRes() {
+                var width = window.innerWidth;
+                var resClass = 'res-desktop';
+                if (width <= 575.98) {
+                    resClass = 'res-mobile';
+                } else if (width <= 991.98) {
+                    resClass = 'res-tablet';
+                } else if (width <= 1440) {
+                    resClass = 'res-laptop';
+                } else if (width > 1920) {
+                    resClass = 'res-large';
+                }
+                
+                var currentClasses = document.documentElement.className.split(' ');
+                var filteredClasses = currentClasses.filter(function(c) {
+                    return !c.startsWith('res-');
+                });
+                document.documentElement.className = filteredClasses.join(' ') + ' ' + resClass;
+                document.documentElement.setAttribute('data-viewport-res', resClass);
+            }
+            updateViewportRes();
+            window.addEventListener('resize', updateViewportRes);
+            window.addEventListener('orientationchange', updateViewportRes);
+        })();
+    </script>
+    
+    <!-- PWA Meta and Links -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/x-icon" href="{% if platform_favicon %}{{ platform_favicon }}{% else %}{{ url_for('static', filename='favicon.ico') }}{% endif %}">
+    <link rel="apple-touch-icon" href="{% if platform_favicon %}{{ platform_favicon }}{% else %}{{ url_for('static', filename='icons/apple-touch-icon.png') }}{% endif %}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ app_name }}">
+    
+    <title>Login - {{ app_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <script>
+        (function() {
+            var theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    
+    <style>
+        /* ═══════════════════════════════════════════════════════════
+           GOLDEN RATIO LOGIN — Premium Glassmorphism Design
+           φ = 1.618 · Base unit: 8px · Scale: 8, 13, 21, 34, 55, 89
+           ═══════════════════════════════════════════════════════════ */
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            /* Golden Ratio spacing tokens */
+            --sp-xs: 8px;    /* base */
+            --sp-sm: 13px;   /* φ×8 ≈ 13 */
+            --sp-md: 21px;   /* φ×13 ≈ 21 */
+            --sp-lg: 34px;   /* φ×21 ≈ 34 */
+            --sp-xl: 55px;   /* φ×34 ≈ 55 */
+            --sp-2xl: 89px;  /* φ×55 ≈ 89 */
+
+            /* Color palette */
+            --surface-glass: rgba(255, 255, 255, 0.05);
+            --surface-glass-hover: rgba(255, 255, 255, 0.09);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-glass-focus: rgba(37, 99, 235, 0.5);
+            --text-white: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent-primary: #2563eb;
+            --accent-primary-hover: #1d4ed8;
+            --accent-glow: rgba(37, 99, 235, 0.35);
+            --error-color: #f87171;
+            --error-bg: rgba(248, 113, 113, 0.12);
+            --success-bg: rgba(52, 211, 153, 0.12);
+            --success-color: #34d399;
+            --info-bg: rgba(56, 189, 248, 0.12);
+            --info-color: #38bdf8;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overflow: hidden !important;
+        }
+
+        body {
+            background: #0a0e1a;
+            color: var(--text-white);
+        }
+
+        /* ── Full-screen split layout ────────────────────────────── */
+        .login-split {
+            display: flex;
+            min-height: 111.12vh;
+        }
+
+        /* Left: Hero image panel (61.8% — Golden Ratio) */
+        .login-hero {
+            flex: 0 0 61.8%;
+            position: relative;
+            overflow: hidden;
+            display: none; /* hidden on mobile, shown on lg+ */
+        }
+
+        .login-hero__img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: brightness(0.55) saturate(1.2);
+            transition: transform 20s ease-in-out;
+        }
+
+        .login-hero:hover .login-hero__img {
+            transform: scale(1.03);
+        }
+
+        /* Gradient overlay on hero */
+        .login-hero__overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(10, 14, 26, 0.85) 0%,
+                rgba(10, 14, 26, 0.4) 40%,
+                rgba(10, 14, 26, 0.2) 70%,
+                rgba(10, 14, 26, 0.65) 100%
+            );
+            z-index: 1;
+        }
+
+        /* Hero branding content */
+        .login-hero__content {
+            position: absolute;
+            bottom: var(--sp-2xl);
+            left: var(--sp-xl);
+            right: var(--sp-xl);
+            z-index: 2;
+        }
+
+        .hero-tagline {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: var(--sp-sm);
+            background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1rem;
+            color: #94a3b8;
+            line-height: 1.5;
+            max-width: 440px;
+            font-weight: 400;
+        }
+
+        /* Right: Form panel (38.2% — Golden Ratio) */
+        .login-form-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--sp-lg);
+            position: relative;
+            background: #0a0e1a;
+        }
+
+        /* Subtle animated gradient mesh on form panel */
+        .login-form-panel::before {
+            content: '';
+            position: absolute;
+            top: -30%;
+            right: -20%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse-glow 8s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        .login-form-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -20%;
+            left: -15%;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse-glow 12s ease-in-out infinite alternate-reverse;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-glow {
+            0% { opacity: 0.5; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* ── Glassmorphism Login Card ────────────────────────────── */
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+            z-index: 10;
+            animation: card-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes card-rise {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-card__inner {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            backdrop-filter: blur(40px) saturate(1.5);
+            -webkit-backdrop-filter: blur(40px) saturate(1.5);
+            box-shadow:
+                0 24px 48px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+                0 1px 0 rgba(255, 255, 255, 0.05) inset;
+            padding: var(--sp-xl) var(--sp-lg);
+            transition: box-shadow 0.4s ease, border-color 0.4s ease;
+        }
+
+        .login-card__inner:hover {
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow:
+                0 32px 64px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+                0 1px 0 rgba(255, 255, 255, 0.06) inset;
+        }
+
+        /* Progress bar at top */
+        .login-card__progress {
+            height: 3px;
+            border-radius: 24px 24px 0 0;
+            overflow: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+
+        /* ── Logo ─────────────────────────────────────────────────── */
+        .logo-container {
+            text-align: center;
+            margin-bottom: var(--sp-lg);
+        }
+
+        .logo-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--sp-md);
+            transition: transform 0.3s ease;
+        }
+
+        .logo-mark:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-mark img {
+            height: 64px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .login-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+            color: var(--text-white);
+        }
+
+        .login-title .brand-highlight {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #8b5cf6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        /* ── Form Elements ────────────────────────────────────────── */
+        .form-group {
+            margin-bottom: var(--sp-md);
+        }
+
+        .form-label-custom {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: var(--sp-xs);
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap__icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            pointer-events: none;
+            transition: color 0.25s ease;
+            z-index: 2;
+        }
+
+        .input-field {
+            width: 100%;
+            height: 50px;
+            background: var(--surface-glass) !important;
+            border: 1px solid var(--border-glass) !important;
+            border-radius: 14px !important;
+            color: var(--text-white) !important;
+            padding: 0 16px 0 46px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            outline: none !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-field::placeholder {
+            color: rgba(148, 163, 184, 0.5) !important;
+            font-weight: 400;
+        }
+
+        #tenant_id {
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+
+        #tenant_id:hover, #tenant_id:focus {
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+
+        #tenant_id::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        .input-field:hover {
+            background: var(--surface-glass-hover) !important;
+            border-color: rgba(255, 255, 255, 0.16) !important;
+        }
+
+        .input-field:focus {
+            background: rgba(255, 255, 255, 0.06) !important;
+            border-color: var(--border-glass-focus) !important;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12), 0 4px 16px rgba(0, 0, 0, 0.2) !important;
+        }
+
+        .input-wrap:focus-within .input-wrap__icon {
+            color: var(--accent-primary);
+        }
+
+        .toggle-password-btn {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            z-index: 2;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.25s ease;
+        }
+
+        .toggle-password-btn:hover {
+            color: var(--text-white) !important;
+        }
+
+        /* Error state */
+        .input-wrap.has-error .input-field {
+            border-color: rgba(248, 113, 113, 0.5) !important;
+            box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.1) !important;
+        }
+
+        .input-wrap.has-error .input-wrap__icon {
+            color: var(--error-color);
+        }
+
+        .field-error {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--error-color);
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-top: 6px;
+            animation: fade-in 0.3s ease;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Primary Action Button ───────────────────────────────── */
+        .btn-login {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #6366f1 100%);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--accent-glow);
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* ── Alert Messages ──────────────────────────────────────── */
+        .login-alert {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: var(--sp-sm) 16px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            margin-bottom: var(--sp-md);
+            animation: fade-in 0.3s ease;
+        }
+
+        .login-alert--danger {
+            background: var(--error-bg);
+            color: var(--error-color);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+        }
+
+        .login-alert--success {
+            background: var(--success-bg);
+            color: var(--success-color);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        .login-alert--info {
+            background: var(--info-bg);
+            color: var(--info-color);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .login-alert i {
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        /* ── Links ────────────────────────────────────────────────── */
+        .forgot-link {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--accent-primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: #93c5fd;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-decoration: none;
+            margin-top: var(--sp-md);
+            transition: color 0.2s, gap 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--text-white);
+            gap: 10px;
+        }
+
+        .back-link i {
+            transition: transform 0.2s;
+        }
+
+        .back-link:hover i {
+            transform: translateX(-3px);
+        }
+
+        /* ── PWA Install Button ───────────────────────────────────── */
+        .btn-pwa-install {
+            width: 100%;
+            height: 44px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 12px;
+            background: rgba(59, 130, 246, 0.06);
+            color: var(--accent-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.25s ease;
+            margin-top: var(--sp-sm);
+        }
+
+        .btn-pwa-install:hover {
+            background: rgba(59, 130, 246, 0.12);
+            border-color: rgba(59, 130, 246, 0.4);
+        }
+
+        .pwa-ios-tip {
+            margin-top: var(--sp-sm);
+            padding: var(--sp-sm) 16px;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 12px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ── Divider ──────────────────────────────────────────────── */
+        .form-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: var(--sp-md) 0;
+        }
+
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .form-divider span {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+
+        /* ── Responsive ───────────────────────────────────────────── */
+
+        /* Tablet: ≥768px — show hero at 50% */
+        @media (min-width: 768px) {
+            .login-hero {
+                display: block;
+                flex: 0 0 50%;
+            }
+        }
+
+        /* Desktop: ≥1200px — hero at golden ratio 61.8% */
+        @media (min-width: 1200px) {
+            .login-hero {
+                flex: 0 0 61.8%;
+            }
+
+            .login-card__inner {
+                padding: var(--sp-xl) 40px;
+            }
+        }
+
+        /* Small mobile: ≤480px */
+        @media (max-width: 480px) {
+            .login-form-panel {
+                padding: var(--sp-md) 16px;
+            }
+
+            .login-card__inner {
+                padding: var(--sp-lg) var(--sp-md);
+                border-radius: 20px;
+            }
+
+            .logo-mark {
+                width: 60px;
+                height: 60px;
+                border-radius: 16px;
+            }
+
+            .logo-mark img {
+                height: 38px;
+            }
+
+            .login-title {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* Mobile: full-screen background on form panel */
+        @media (max-width: 767px) {
+            .login-form-panel {
+                background-image: url("{{ url_for('static', filename='img/login-bg.png') }}");
+                background-size: cover;
+                background-position: center;
+                background-repeat: no-repeat;
+            }
+
+            .login-form-panel::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: rgba(10, 14, 26, 0.82);
+                z-index: 0;
+                width: 100%;
+                height: 100%;
+                border-radius: 0;
+                animation: none;
+            }
+
+            .login-form-panel::after {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-split">
+
+        <!-- ═══ LEFT: Hero Image Panel ═══ -->
+        <div class="login-hero">
+            <img
+                src="{{ url_for('static', filename='img/login-bg.png') }}"
+                alt="Modern residential complex"
+                class="login-hero__img"
+                loading="eager"
+            >
+            <div class="login-hero__overlay"></div>
+            <div class="login-hero__content">
+                <h1 class="hero-tagline">Smart Community<br>Management</h1>
+                <p class="hero-subtitle">
+                    {% if platform_login_branding %}{{ platform_login_branding }}{% else %}The unified portal for smart community governance, amenity bookings, and resident utilities.{% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- ═══ RIGHT: Form Panel ═══ -->
+        <div class="login-form-panel">
+            <div class="login-card">
+                <div class="login-card__inner">
+
+                    <!-- Progress bar -->
+                    <div class="login-card__progress">
+                        <div class="progress d-none" id="login-progress" style="height: 3px; border-radius: 0; background: transparent;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%; background: linear-gradient(90deg, var(--accent-primary), #8b5cf6);"></div>
+                        </div>
+                    </div>
+
+                    <!-- Logo & Title -->
+                    <div class="logo-container">
+                        <div class="logo-mark">
+                            <img src="{% if tenant and tenant.logo %}{{ tenant.logo }}{% elif platform_logo %}{{ platform_logo }}{% else %}{{ url_for('static', filename='img/logo.png') }}{% endif %}" alt="{{ app_name }}">
+                        </div>
+                        <h2 class="login-title">
+                            Welcome to <span class="brand-highlight">{% if tenant %}{{ tenant.society_name or tenant.name }}{% else %}{{ app_name }}{% endif %}</span>
+                        </h2>
+                        <p class="login-subtitle">
+                            {% if tenant %}
+                                Sign in to access your community portal
+                            {% else %}
+                                Sign in to access your community portal
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="login-alert {% if category == 'error' or category == 'danger' %}login-alert--danger{% elif category == 'success' %}login-alert--success{% else %}login-alert--info{% endif %}">
+                                    <i class="fa-solid {% if category == 'error' or category == 'danger' %}fa-circle-exclamation{% elif category == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+                                    <div>{{ message }}</div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- Login Form -->
+                    <form id="login-form" method="POST" action="{{ url_for('auth.login') }}">
+                        {{ form.csrf_token }}
+
+                        <!-- Tenant ID (Society ID) -->
+                        <div class="form-group">
+                            <label for="tenant_id" class="form-label-custom">Society ID</label>
+                            <div class="input-wrap {% if form.tenant_id.errors %}has-error{% endif %}">
+                                <i class="fa-solid fa-building input-wrap__icon"></i>
+                                {{ form.tenant_id(class="input-field", placeholder="Enter Society ID", id="tenant_id", autocomplete="off") }}
+                            </div>
+                            {% if form.tenant_id.errors %}
+                                {% for error in form.tenant_id.errors %}
+                                    <div class="field-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <!-- Username -->
+                        <div class="form-group">
+                            <label for="username" class="form-label-custom">Username</label>
+                            <div class="input-wrap {% if form.username.errors %}has-error{% endif %}">
+                                <i class="fa-solid fa-user input-wrap__icon"></i>
+                                {{ form.username(class="input-field", placeholder="Mobile / Email / User ID", id="username", autocomplete="username") }}
+                            </div>
+                            {% if form.username.errors %}
+                                {% for error in form.username.errors %}
+                                    <div class="field-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <!-- Password -->
+                        <div class="form-group">
+                            <div class="d-flex justify-content-between align-items-center" style="margin-bottom: var(--sp-xs);">
+                                <label for="password" class="form-label-custom mb-0">Password</label>
+                                <a href="{{ url_for('auth.forgot_password') }}" class="forgot-link">Forgot?</a>
+                            </div>
+                            <div class="input-wrap {% if form.password.errors %}has-error{% endif %}">
+                                <i class="fa-solid fa-lock input-wrap__icon"></i>
+                                {{ form.password(class="input-field", placeholder="Enter password", id="password", autocomplete="current-password", style="padding-right: 46px;") }}
+                                <button type="button" id="toggle-password" class="toggle-password-btn" title="Toggle password visibility">
+                                    <i class="fa-solid fa-eye" id="toggle-password-icon"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                                {% for error in form.password.errors %}
+                                    <div class="field-error"><i class="fa-solid fa-circle-exclamation"></i> {{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn-login" id="login-submit-btn">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            Sign In
+                        </button>
+                    </form>
+
+                    <!-- PWA Install -->
+                    <div>
+                        <button id="pwa-install-btn" class="btn-pwa-install d-none" style="display: none;">
+                            <i class="fa-solid fa-download"></i> Install App
+                        </button>
+                        
+                        <div id="pwa-ios-tooltip" class="pwa-ios-tip d-none" style="display: none;">
+                            <div class="fw-bold mb-1" style="color: var(--accent-primary);"><i class="fa-brands fa-apple me-1"></i>Install on iOS:</div>
+                            Tap <strong style="color: #ffffff;"><i class="fa-solid fa-share-nodes"></i> Share</strong> in Safari's toolbar, then tap <strong style="color: #ffffff;"><i class="fa-solid fa-plus-square"></i> Add to Home Screen</strong>.
+                        </div>
+                    </div>
+
+                    <!-- Back to Home -->
+                    <div class="text-center">
+                        <a href="https://clusterfms.com" class="back-link">
+                            <i class="fa-solid fa-arrow-left"></i> ClusterFMS
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Form Submit Processing Animation
+            var loginForm = document.getElementById('login-form');
+            if (loginForm) {
+                loginForm.addEventListener('submit', function() {
+                    var progressBar = document.getElementById('login-progress');
+                    if (progressBar) {
+                        progressBar.classList.remove('d-none');
+                    }
+                    var submitBtn = document.getElementById('login-submit-btn');
+                    if (submitBtn) {
+                        setTimeout(function() {
+                            submitBtn.disabled = true;
+                        }, 20);
+                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Signing in...';
+                    }
+                });
+            }
+
+            // Toggle Password Visibility
+            var togglePassword = document.getElementById('toggle-password');
+            var passwordField = document.getElementById('password');
+            var togglePasswordIcon = document.getElementById('toggle-password-icon');
+            
+            if (togglePassword && passwordField && togglePasswordIcon) {
+                togglePassword.addEventListener('click', function() {
+                    var type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordField.setAttribute('type', type);
+                    
+                    if (type === 'text') {
+                        togglePasswordIcon.classList.remove('fa-eye');
+                        togglePasswordIcon.classList.add('fa-eye-slash');
+                    } else {
+                        togglePasswordIcon.classList.remove('fa-eye-slash');
+                        togglePasswordIcon.classList.add('fa-eye');
+                    }
+                });
+            }
+            
+            // Developer Login-As: auto-fill fields from query params
+            var prefillTenantId = "{{ prefill_tenant_id|default('', true) }}";
+            var prefillUsername = "{{ prefill_username|default('', true) }}";
+            var devToken = "{{ dev_token|default('', true) }}";
+            
+            if (prefillTenantId) {
+                var tenantField = document.getElementById('tenant_id');
+                if (tenantField) tenantField.value = prefillTenantId;
+            }
+            if (prefillUsername) {
+                var usernameField = document.getElementById('username');
+                if (usernameField) usernameField.value = prefillUsername;
+            }
+            if (devToken) {
+                var passwordField = document.getElementById('password');
+                if (passwordField) passwordField.value = 'devtoken:' + devToken;
+                // Auto-submit after a brief visual delay so user sees the filled form
+                setTimeout(function() {
+                    if (loginForm) loginForm.submit();
+                }, 800);
+            }
+        });
+    </script>
+    
+    <!-- PWA Client Controller -->
+    <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+</body>
+</html>

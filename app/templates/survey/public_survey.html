@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ survey.name }} - Survey</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: {{ tenant.theme_color if tenant else '#0d6efd' }};
+            --secondary-color: {{ tenant.secondary_color if tenant else '#6c757d' }};
+        }
+        body {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .survey-card {
+            max-width: 600px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            overflow: hidden;
+            border: none;
+        }
+        .survey-header-accent {
+            height: 6px;
+            background-color: var(--primary-color);
+        }
+        .btn-primary-custom {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        .btn-primary-custom:hover {
+            opacity: 0.9;
+            color: white;
+        }
+        /* Star Rating Widget */
+        .rating-stars {
+            display: inline-flex;
+            flex-direction: row-reverse;
+            gap: 4px;
+        }
+        .rating-stars input { display: none; }
+        .rating-stars label {
+            font-size: 1.5rem;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.1s;
+        }
+        .rating-stars input:checked ~ label,
+        .rating-stars label:hover,
+        .rating-stars label:hover ~ label {
+            color: #f59e0b;
+        }
+        /* Signature Pad */
+        .signature-pad-container {
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            background: #fafafa;
+            position: relative;
+        }
+        canvas.sig-canvas {
+            width: 100%;
+            height: 110px;
+            cursor: crosshair;
+            display: block;
+        }
+        .sig-clear-btn {
+            position: absolute;
+            right: 8px;
+            bottom: 8px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            padding: 2px 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container px-3">
+    <div class="card survey-card">
+        <div class="survey-header-accent"></div>
+        <div class="card-body p-3.5 p-md-4">
+            <!-- Branding Header -->
+            <div class="text-center mb-3">
+                {% if tenant and tenant.logo %}
+                    <img src="{{ tenant.logo }}" alt="Logo" class="img-fluid mb-1.5" style="max-height: 45px; max-width: 150px;">
+                {% endif %}
+                <h5 class="fw-bold text-muted mb-0" style="font-size: 0.85rem;">{{ tenant.society_name or tenant.name if tenant else 'Cluster FMS' }}</h5>
+            </div>
+
+            <!-- Survey Title -->
+            <div class="mb-3 text-center">
+                <h4 class="fw-bold text-dark mb-1.5" style="font-size: 1.35rem;">{{ survey.name }}</h4>
+                {% if survey.description %}
+                    <p class="text-muted small mb-0" style="font-size: 0.78rem;">{{ survey.description }}</p>
+                {% endif %}
+            </div>
+
+            <hr class="my-3" style="opacity: 0.08;">
+
+            <!-- Main Form -->
+            <form id="public-survey-form" enctype="multipart/form-data" novalidate>
+                <!-- CSRF Protection (Jinja safe render) -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                
+                <div class="d-flex flex-column gap-2.5">
+                    {% for field in active_fields %}
+                        
+                        <!-- Section Header Field -->
+                        {% if field.field_type == 'section_header' %}
+                            <div class="mt-2 field-container" id="container_{{ field.id }}" data-field-id="{{ field.id }}">
+                                <h5 class="fw-bold text-primary mb-0.5" style="font-size: 1.05rem;">{{ field.label }}</h5>
+                                <hr class="mt-0.5 mb-0" style="opacity: 0.12;">
+                            </div>
+                            
+                        <!-- Hidden Field -->
+                        {% elif field.field_type == 'hidden' %}
+                            <input type="hidden" name="field_{{ field.id }}" id="field_{{ field.id }}" value="{{ field.default_value or '' }}" class="field-input">
+                            
+                        <!-- Visible Input Fields -->
+                        {% else %}
+                            <div class="mb-0 field-container" id="container_{{ field.id }}" data-field-id="{{ field.id }}"
+                                 {% if field.conditional_visibility %}
+                                     {% set cond = field.conditional_visibility | from_json_string_safe %}
+                                     {% if cond %}
+                                         {% set dep_field = active_fields[cond.depends_on_idx] %}
+                                         data-depends-on="field_{{ dep_field.id }}"
+                                         data-depends-value="{{ cond.value }}"
+                                     {% endif %}
+                                 {% endif %}>
+                                
+                                <label class="form-label fw-bold text-dark mb-0.5" style="font-size: 0.85rem;">
+                                    {{ field.label }}
+                                    {% if field.is_required %}
+                                        <span class="text-danger">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {% if field.placeholder %}
+                                    <div class="text-muted small mb-1.5" style="font-size: 0.72rem; margin-top: -4px;">{{ field.placeholder }}</div>
+                                {% endif %}
+
+                                <!-- TEXT -->
+                                {% if field.field_type == 'text' %}
+                                    <input type="text" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" value="{{ field.default_value or '' }}" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- TEXT AREA -->
+                                {% elif field.field_type == 'textarea' %}
+                                    <textarea name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" rows="2" {% if field.is_required %}required{% endif %}>{{ field.default_value or '' }}</textarea>
+                                
+                                <!-- NUMBER -->
+                                {% elif field.field_type == 'number' %}
+                                    <input type="number" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" value="{{ field.default_value or '' }}" {% if field.min_value %}min="{{ field.min_value }}"{% endif %} {% if field.max_value %}max="{{ field.max_value }}"{% endif %} {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- DECIMAL -->
+                                {% elif field.field_type == 'decimal' %}
+                                    <input type="number" step="0.01" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" value="{{ field.default_value or '' }}" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- EMAIL -->
+                                {% elif field.field_type == 'email' %}
+                                    <input type="email" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" value="{{ field.default_value or '' }}" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- MOBILE -->
+                                {% elif field.field_type == 'mobile' %}
+                                    <input type="tel" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" placeholder="10-digit number" value="{{ field.default_value or '' }}" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- DATE -->
+                                {% elif field.field_type == 'date' %}
+                                    <input type="date" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" value="{{ field.default_value or '' }}" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- TIME -->
+                                {% elif field.field_type == 'time' %}
+                                    <input type="time" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" value="{{ field.default_value or '' }}" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- DATE TIME -->
+                                {% elif field.field_type == 'datetime' %}
+                                    <input type="datetime-local" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" value="{{ field.default_value or '' }}" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- DROPDOWN -->
+                                {% elif field.field_type == 'dropdown' %}
+                                    <select name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-select form-select-sm field-input" {% if field.is_required %}required{% endif %}>
+                                        <option value="">-- Choose Option --</option>
+                                        {% for opt in field.options %}
+                                            <option value="{{ opt.option_value }}" {% if field.default_value == opt.option_value %}selected{% endif %}>{{ opt.option_value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                
+                                <!-- MULTI-SELECT -->
+                                {% elif field.field_type == 'multiselect' %}
+                                    <select name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-select form-select-sm field-input" multiple {% if field.is_required %}required{% endif %}>
+                                        {% for opt in field.options %}
+                                            <option value="{{ opt.option_value }}">{{ opt.option_value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                
+                                <!-- RADIO BUTTONS -->
+                                {% elif field.field_type == 'radio' %}
+                                    <div class="d-flex flex-column gap-1 mt-1">
+                                        {% for opt in field.options %}
+                                            <div class="form-check">
+                                                <input class="form-check-input field-input" type="radio" name="field_{{ field.id }}" id="opt_{{ field.id }}_{{ loop.index }}" value="{{ opt.option_value }}" {% if field.default_value == opt.option_value %}checked{% endif %}>
+                                                <label class="form-check-label small" for="opt_{{ field.id }}_{{ loop.index }}">{{ opt.option_value }}</label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                
+                                <!-- CHECKBOXES -->
+                                {% elif field.field_type == 'checkbox' %}
+                                    <div class="d-flex flex-column gap-1 mt-1">
+                                        {% for opt in field.options %}
+                                            <div class="form-check">
+                                                <input class="form-check-input field-input" type="checkbox" name="field_{{ field.id }}" id="opt_{{ field.id }}_{{ loop.index }}" value="{{ opt.option_value }}">
+                                                <label class="form-check-label small" for="opt_{{ field.id }}_{{ loop.index }}">{{ opt.option_value }}</label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                
+                                <!-- YES / NO -->
+                                {% elif field.field_type == 'yes_no' %}
+                                    <div class="d-flex gap-3 mt-1">
+                                        <div class="form-check">
+                                            <input class="form-check-input field-input" type="radio" name="field_{{ field.id }}" id="yn_{{ field.id }}_y" value="Yes" {% if field.default_value == 'Yes' %}checked{% endif %}>
+                                            <label class="form-check-label small" for="yn_{{ field.id }}_y">Yes</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input field-input" type="radio" name="field_{{ field.id }}" id="yn_{{ field.id }}_n" value="No" {% if field.default_value == 'No' %}checked{% endif %}>
+                                            <label class="form-check-label small" for="yn_{{ field.id }}_n">No</label>
+                                        </div>
+                                    </div>
+                                
+                                <!-- RATING -->
+                                {% elif field.field_type == 'rating' %}
+                                    <div class="mt-0.5">
+                                        <div class="rating-stars">
+                                            {% set max_stars = (field.max_value | int) if field.max_value else 5 %}
+                                            {% for i in range(max_stars, 0, -1) %}
+                                                <input type="radio" class="field-input" name="field_{{ field.id }}" id="star_{{ field.id }}_{{ i }}" value="{{ i }}">
+                                                <label for="star_{{ field.id }}_{{ i }}"><i class="fa-solid fa-star"></i></label>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                
+                                <!-- FILE UPLOAD -->
+                                {% elif field.field_type == 'file' %}
+                                    <input type="file" name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" {% if field.is_required %}required{% endif %}>
+                                
+                                <!-- SIGNATURE PAD -->
+                                {% elif field.field_type == 'signature' %}
+                                    <div class="signature-pad-container mt-1">
+                                        <canvas class="sig-canvas" id="canvas_{{ field.id }}"></canvas>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary sig-clear-btn" onclick="clearSignature({{ field.id }})">Clear</button>
+                                        <input type="hidden" name="field_{{ field.id }}" id="field_{{ field.id }}" class="field-input signature-hidden">
+                                    </div>
+                                
+                                <!-- ADDRESS -->
+                                {% elif field.field_type == 'address' %}
+                                    <textarea name="field_{{ field.id }}" id="field_{{ field.id }}" class="form-control form-control-sm field-input" rows="2" placeholder="Street, Apartment, City, State..." {% if field.is_required %}required{% endif %}>{{ field.default_value or '' }}</textarea>
+                                
+                                {% endif %}
+
+                                <!-- Custom Invalid Feedback Container -->
+                                <div class="invalid-feedback" id="feedback_{{ field.id }}"></div>
+                            </div>
+                        {% endif %}
+                        
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fs-6" id="submit-btn">Submit Survey</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Success Screen (Rendered over form on successful submit) -->
+<div class="container px-3 d-none" id="success-container">
+    <div class="card survey-card text-center">
+        <div class="survey-header-accent"></div>
+        <div class="card-body p-5">
+            <div class="text-success mb-4" style="font-size: 4rem;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 class="fw-bold mb-3">Response Submitted!</h3>
+            <p class="lead text-muted mb-0" id="success-thanks-msg"></p>
+        </div>
+    </div>
+</div>
+
+<!-- jQuery and Bootstrap -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const signaturePads = {};
+
+    $(document).ready(function() {
+        // Initialize HTML5 Canvas Signature Pads
+        $('canvas.sig-canvas').each(function() {
+            const canvas = this;
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+            
+            // Adjust canvas resolution for high-DPI displays
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#1e3a8a';
+
+            function getCoordinates(e) {
+                const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                const rect = canvas.getBoundingClientRect();
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function startDraw(e) {
+                isDrawing = true;
+                const coords = getCoordinates(e);
+                ctx.beginPath();
+                ctx.moveTo(coords.x, coords.y);
+                e.preventDefault();
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                const coords = getCoordinates(e);
+                ctx.lineTo(coords.x, coords.y);
+                ctx.stroke();
+                e.preventDefault();
+            }
+
+            function endDraw(e) {
+                isDrawing = false;
+                // Save signature image path to hidden field
+                const fieldId = canvas.id.split('_')[1];
+                const hiddenInput = document.getElementById('field_' + fieldId);
+                hiddenInput.value = canvas.toDataURL();
+            }
+
+            // Mouse Events
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', draw);
+            window.addEventListener('mouseup', endDraw);
+
+            // Touch Events
+            canvas.addEventListener('touchstart', startDraw);
+            canvas.addEventListener('touchmove', draw);
+            window.addEventListener('touchend', endDraw);
+
+            signaturePads[canvas.id] = { canvas, ctx };
+        });
+
+        // Trigger conditional visibility evaluation on load & inputs modification
+        evaluateConditionalVisibility();
+        $(document).on('input change', '.field-input', function() {
+            evaluateConditionalVisibility();
+        });
+
+        // AJAX Form Submission
+        $('#public-survey-form').submit(function(e) {
+            e.preventDefault();
+            const form = this;
+            
+            // Clean validation styles
+            $('.field-input').removeClass('is-invalid');
+            $('.invalid-feedback').text('');
+
+            // Build FormData
+            const formData = new FormData(form);
+
+            // Handle Multiselect arrays & Checkbox arrays explicitly in FormData
+            $('.field-container').each(function() {
+                const fieldId = $(this).data('field-id');
+                const select = $(this).find('select[multiple]');
+                if (select.length) {
+                    formData.delete('field_' + fieldId); // Clear defaults
+                    select.find('option:selected').each(function() {
+                        formData.append('field_' + fieldId, $(this).val());
+                    });
+                }
+            });
+
+            const btn = $('#submit-btn');
+            const originalText = btn.html();
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span> Submitting...');
+
+            $.ajax({
+                url: window.location.pathname,
+                method: "POST",
+                processData: false,
+                contentType: false,
+                data: formData,
+                success: function(data) {
+                    if (data.success) {
+                        // Display success screen
+                        $('.survey-card').parent().addClass('d-none');
+                        $('#success-thanks-msg').text(data.message);
+                        $('#success-container').removeClass('d-none');
+                    } else {
+                        btn.prop('disabled', false).html(originalText);
+                        alert('Submission error: ' + data.error);
+                    }
+                },
+                error: function(xhr) {
+                    btn.prop('disabled', false).html(originalText);
+                    const resp = xhr.responseJSON;
+                    if (resp && resp.error) {
+                        alert(resp.error);
+                    } else {
+                        alert('An unexpected error occurred during submission.');
+                    }
+                }
+            });
+        });
+    });
+
+    function clearSignature(fieldId) {
+        const pad = signaturePads['canvas_' + fieldId];
+        if (pad) {
+            pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
+            document.getElementById('field_' + fieldId).value = '';
+        }
+    }
+
+    function evaluateConditionalVisibility() {
+        $('.field-container[data-depends-on]').each(function() {
+            const container = $(this);
+            const depId = container.data('depends-on');
+            const depVal = String(container.data('depends-value')).trim().toLowerCase();
+
+            const depInput = $('#' + depId);
+            let activeVal = "";
+
+            if (depInput.is(':radio')) {
+                // Radio value
+                activeVal = $('input[name="' + depInput.attr('name') + '"]:checked').val() || "";
+            } else if (depInput.is(':checkbox')) {
+                // Checkbox value (combines active checked values)
+                const checked = [];
+                $('input[name="' + depInput.attr('name') + '"]:checked').each(function() {
+                    checked.push($(this).val().toLowerCase());
+                });
+                if (checked.includes(depVal)) {
+                    activeVal = depVal;
+                }
+            } else {
+                // Text/Select value
+                activeVal = depInput.val() || "";
+            }
+
+            activeVal = String(activeVal).trim().toLowerCase();
+
+            if (activeVal === depVal) {
+                container.slideDown(200);
+            } else {
+                container.slideUp(200);
+                // Clear input values inside hidden containers so they aren't validated as required
+                container.find('.field-input').each(function() {
+                    if ($(this).is(':radio') || $(this).is(':checkbox')) {
+                        $(this).prop('checked', false);
+                    } else if ($(this).hasClass('signature-hidden')) {
+                        $(this).val('');
+                        const fieldId = $(this).attr('id').split('_')[1];
+                        clearSignature(fieldId);
+                    } else {
+                        $(this).val('');
+                    }
+                });
+            }
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Visitor Reports - Society Management{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-custom-item active">Reports</li>
+{% endblock %}
+
+{% block page_title %}Visitor Entry &amp; Exit Reports{% endblock %}
+
+{% block content %}
+<!-- Filter Drawer (Offcanvas) -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filterDrawer" aria-labelledby="filterDrawerLabel" style="width:380px;">
+    <div class="offcanvas-header border-bottom py-3 px-4">
+        <h6 class="offcanvas-title fw-bold text-primary mb-0" id="filterDrawerLabel"><i class="fa-solid fa-filter me-2"></i>Filter Reports</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body px-4 pt-3">
+        <form method="GET" action="{{ url_for('visitor.reports') }}" id="filter-form">
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Start Date</label>
+                <input type="date" class="form-control" name="start_date" value="{{ request.args.get('start_date', '') }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted mb-1">End Date</label>
+                <input type="date" class="form-control" name="end_date" value="{{ request.args.get('end_date', '') }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Cluster</label>
+                <select class="form-select" name="cluster_id" id="filter_cluster_id">
+                    <option value="">All Clusters</option>
+                    {% for c in clusters %}
+                        <option value="{{ c.id }}" {% if request.args.get('cluster_id')|int == c.id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Tower</label>
+                <select class="form-select" name="tower_id" id="filter_tower_id">
+                    <option value="">All Towers</option>
+                    {% for t in towers %}
+                        <option value="{{ t.id }}" {% if request.args.get('tower_id')|int == t.id %}selected{% endif %}>{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted mb-1">Visitor Type</label>
+                <select class="form-select" name="visitor_type">
+                    <option value="">All Types</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if request.args.get('visitor_type') == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label small fw-semibold text-muted mb-1">Status</label>
+                <select class="form-select" name="status">
+                    <option value="">All Statuses</option>
+                    <option value="Awaiting Approval" {% if request.args.get('status') == 'Awaiting Approval' %}selected{% endif %}>Awaiting Approval</option>
+                    <option value="Checked In" {% if request.args.get('status') == 'Checked In' %}selected{% endif %}>Checked In</option>
+                    <option value="Checked Out" {% if request.args.get('status') == 'Checked Out' %}selected{% endif %}>Checked Out</option>
+                    <option value="Denied" {% if request.args.get('status') == 'Denied' %}selected{% endif %}>Denied</option>
+                </select>
+            </div>
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary fw-semibold" style="border-radius:10px;">
+                    <i class="fa-solid fa-magnifying-glass me-1"></i> Apply Filters
+                </button>
+                <a href="{{ url_for('visitor.reports') }}" class="btn btn-light border fw-semibold" style="border-radius:10px;">Reset Filters</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Reports Table Card -->
+    <div class="col-12">
+        <div class="card shadow-sm border-0" style="border-radius:16px; overflow:hidden;">
+            <div class="card-header bg-white p-4 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-list-check me-2 text-primary"></i>Visitor Transaction Log</h5>
+                <div class="d-flex gap-2 align-items-center">
+                    {% if current_user.role == 'SUPER ADMIN' %}
+                    <button type="button" id="bulk-delete-btn" class="btn btn-danger btn-sm d-flex align-items-center gap-1 px-3" style="border-radius:8px;" disabled>
+                        <i class="fa-solid fa-trash"></i> Delete Selected
+                    </button>
+                    {% endif %}
+                    <button type="button" class="btn btn-outline-success d-flex align-items-center gap-2 fw-semibold btn-sm px-3" onclick="exportReport('csv')" style="border-radius:8px;">
+                        <i class="fa-solid fa-file-csv fs-5"></i> Export CSV
+                    </button>
+                    <button type="button" class="btn btn-outline-dark d-flex align-items-center gap-2 fw-semibold btn-sm px-3" onclick="printReport()" style="border-radius:8px;">
+                        <i class="fa-solid fa-print fs-5"></i> Print
+                    </button>
+                    <button class="btn btn-primary btn-sm d-flex align-items-center gap-1 px-3" data-bs-toggle="offcanvas" data-bs-target="#filterDrawer" style="border-radius:8px;">
+                        <i class="fa-solid fa-sliders"></i> Filters
+                    </button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="reports-table" style="font-size:0.88rem;">
+                        <thead class="table-light text-secondary fw-semibold">
+                            <tr>
+                                {% if current_user.role == 'SUPER ADMIN' %}
+                                <th class="ps-4 text-center" style="width: 40px;">
+                                    <input type="checkbox" id="select-all-visitors" class="form-check-input">
+                                </th>
+                                {% endif %}
+                                <th class="{% if current_user.role != 'SUPER ADMIN' %}ps-4{% endif %}">Visitor</th>
+                                <th>Vehicle Number</th>
+                                <th>Category</th>
+                                <th>Purpose</th>
+                                <th>Tower-Flat</th>
+                                <th>Resident</th>
+                                <th>Check-In Time</th>
+                                <th>Check-Out Time</th>
+                                <th>Duration</th>
+                                <th class="pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function exportReport(format) {
+        const form = document.getElementById('filter-form');
+        const formData = new FormData(form);
+        const params = new URLSearchParams(formData).toString();
+        window.location.href = `/visitors/reports/export/${format}?` + params;
+    }
+
+    function printReport() {
+        const printWindow = window.open('', '_blank');
+        const tableHtml = document.getElementById('reports-table').outerHTML;
+        
+        printWindow.document.write(`
+            <html>
+            <head>
+                <title>Visitor Logs Report</title>
+                <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                <style>
+                    body { font-family: sans-serif; padding: 20px; }
+                    .badge { border: 1px solid #ddd; padding: 4px 8px; border-radius: 20px; font-size: 11px; }
+                    .bg-success { background-color: #d1e7dd !important; color: #0f5132 !important; }
+                    .bg-secondary { background-color: #e2e3e5 !important; color: #41464b !important; }
+                    .bg-warning { background-color: #fff3cd !important; color: #664d03 !important; }
+                    .bg-danger { background-color: #f8d7da !important; color: #842029 !important; }
+                </style>
+            </head>
+            <body onload="window.print(); window.close();">
+                <h3 class="mb-3">Clubhouse Society - Visitor Transaction Log</h3>
+                <p class="text-muted small">Generated on: ${new Date().toLocaleString()}</p>
+                ${tableHtml}
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+    }
+</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleBulkDeleteButton() {
+        const checkedCount = $('.row-select:checked').length;
+        const btn = $('#bulk-delete-btn');
+        if (checkedCount > 0) {
+            btn.prop('disabled', false).html('<i class="fa-solid fa-trash me-1"></i> Delete Selected (' + checkedCount + ')');
+        } else {
+            btn.prop('disabled', true).html('<i class="fa-solid fa-trash me-1"></i> Delete Selected');
+        }
+    }
+
+    $(document).ready(function() {
+        const isSuperAdmin = {% if current_user.role == 'SUPER ADMIN' %}true{% else %}false{% endif %};
+
+        const table = $('#reports-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ url_for('visitor.reports_api_data') }}",
+                data: function(d) {
+                    d.start_date = $('input[name="start_date"]').val();
+                    d.end_date = $('input[name="end_date"]').val();
+                    d.cluster_id = $('#filter_cluster_id').val();
+                    d.tower_id = $('#filter_tower_id').val();
+                    d.visitor_type = $('select[name="visitor_type"]').val();
+                    d.status = $('select[name="status"]').val();
+                }
+            },
+            pageLength: 10,
+            lengthMenu: [10, 25, 50, 100],
+            order: [isSuperAdmin ? [7, 'desc'] : [6, 'desc']],
+            columns: [
+                {% if current_user.role == 'SUPER ADMIN' %}
+                {
+                    data: null,
+                    orderable: false,
+                    searchable: false,
+                    className: 'text-center ps-4',
+                    render: function(data, type, row, meta) {
+                        return '<input type="checkbox" class="form-check-input row-select" value="' + row[10] + '">';
+                    }
+                },
+                { data: 0 },
+                { data: 1 },
+                { data: 2 },
+                { data: 3 },
+                { data: 4, orderable: false },
+                { data: 5, orderable: false },
+                { data: 6 },
+                { data: 7, orderable: false },
+                { data: 8, orderable: false },
+                { data: 9 }
+                {% else %}
+                { data: 0 },
+                { data: 1 },
+                { data: 2 },
+                { data: 3 },
+                { data: 4, orderable: false },
+                { data: 5, orderable: false },
+                { data: 6 },
+                { data: 7, orderable: false },
+                { data: 8, orderable: false },
+                { data: 9 }
+                {% endif %}
+            ],
+            language: { emptyTable: "No visitor logs match the specified filter conditions." }
+        });
+
+        // Reset select-all checkbox on draw
+        table.on('draw.dt', function() {
+            $('#select-all-visitors').prop('checked', false);
+            toggleBulkDeleteButton();
+        });
+
+        // Select All Handler
+        $(document).on('change', '#select-all-visitors', function() {
+            $('.row-select').prop('checked', this.checked);
+            toggleBulkDeleteButton();
+        });
+
+        // Individual Select Handler
+        $(document).on('change', '.row-select', function() {
+            if (!this.checked) {
+                $('#select-all-visitors').prop('checked', false);
+            } else if ($('.row-select:checked').length === $('.row-select').length) {
+                $('#select-all-visitors').prop('checked', true);
+            }
+            toggleBulkDeleteButton();
+        });
+
+        // Bulk Delete Button Action
+        $('#bulk-delete-btn').click(function() {
+            const checkedIds = [];
+            $('.row-select:checked').each(function() {
+                checkedIds.push(parseInt($(this).val()));
+            });
+
+            if (checkedIds.length === 0) return;
+
+            if (confirm('Are you sure you want to delete ' + checkedIds.length + ' selected visitor log(s)? This action cannot be undone.')) {
+                $.ajax({
+                    url: "{{ url_for('visitor.reports_bulk_delete') }}",
+                    method: 'POST',
+                    contentType: 'application/json',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token() }}'
+                    },
+                    data: JSON.stringify({ entry_ids: checkedIds }),
+                    success: function(response) {
+                        alert(response.message || 'Successfully deleted visitor logs.');
+                        table.ajax.reload(null, false);
+                    },
+                    error: function(xhr) {
+                        const errMsg = xhr.responseJSON ? xhr.responseJSON.message : 'Failed to delete entries.';
+                        alert('Error: ' + errMsg);
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

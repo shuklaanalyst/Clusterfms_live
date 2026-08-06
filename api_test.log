@@ -1,0 +1,9 @@
+--- API TEST ---
+Login status: 200
+Post JSON status: 302
+Post JSON headers: {'Content-Type': 'text/html; charset=utf-8', 'Content-Length': '215', 'Location': '/visitors/gate', 'Access-Control-Allow-Origin': '*', 'Vary': 'Cookie', 'Set-Cookie': 'session=.eJw9zjFuwzAMAMCvGJyNghJlyfIfmrFLEBiUSDZGE6eV7SnI3zsU6L3gnjDbjberbjCdn9DtMJ1BeP3UBj18LNuyP1p34rt2vEr3_ijLTbvTcS_aOm7aNf05lqbyBpfXpYfZmm5XmPZ2aA_zIjBBHL2RM40YMXAMwWGymkmVXHCSsCKVHKqkipx9xsSmMdKYuIxiaqEyIpETHWLymUcS9CKeQ86YKAwYfC3oMhaKNQxkNbtqmLwOpRr0MH9ru_Oq6_5fOzZtfz9HHtEP0EPdms3740tXmCChi84Mk_PekmYvwrkEHdXJIDFpIRGiDK9fkhJhDw.alvGPQ.A12lN_yAdhnITyQcBO5C5AWWFoI; Expires=Sat, 18 Jul 2026 18:50:21 GMT; HttpOnly; Path=/'}
+Post JSON body: b'<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href="/visitors/gate">/visitors/gate</a>. If not, click the link.\n'
+
+Post Form status: 302
+Post Form headers: {'Content-Type': 'text/html; charset=utf-8', 'Content-Length': '215', 'Location': '/visitors/gate', 'Access-Control-Allow-Origin': '*', 'Vary': 'Cookie', 'Set-Cookie': 'session=.eJxlzj1OxDAQQOGrWFNHaPwTO84B6ECIggahaOwZsxHZLNhemtXeHQESDRf43rvAUjZqB2kwP19AdZifgWl_lQoDPK1t7aeq7ukoinZWd6e0bqLuz8ckVVEVVeXjvFbhG3i5Dv-Ah02oiWqySe6KVKf6Kl3dbtR_vEdpK8veVTlV1Q9rU5-_yW_uZYClVGkHmHs9ywDLyjCDn0yxuohHj468cxpDydGKWO00B8xoU3SZQ0aKJmKgIt7bKVCauEhxmRCt1SyjDybSZBkNsyEXIwbrRnQmJ9QRk_XZjbbkqHPBYGRMucAAy7vUI-2y97-1c5P6-6etQTQjDJBbLUs_vckOMwTUXpeCQRtTgkTDTDE5mUTzyD5IsszWRrh-ARwqfDk.alvGPQ.oiRP_h_v2XHln_JssR70mdpq-Y0; Expires=Sat, 18 Jul 2026 18:50:21 GMT; HttpOnly; Path=/'}
+Post Form body: b'<!doctype html>\n<html lang=en>\n<title>Redirecting...</title>\n<h1>Redirecting...</h1>\n<p>You should be redirected automatically to the target URL: <a href="/visitors/gate">/visitors/gate</a>. If not, click the link.\n'

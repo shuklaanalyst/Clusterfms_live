@@ -1,0 +1,12 @@
+DIAGNOSTIC - now_utc: 2026-07-08 22:30:54.316435
+User: clusterfms_4, Role: SUPER ADMIN
+get_system_timezone(): Asia/Kolkata
+VisitorSetting system_timezone: None
+AppSetting system_timezone: Asia/Kolkata
+Total QR passes in DB: 6
+Pass ID: 690001, Visitor: Rana, Resident ID: 450001, Visit Date: 2026-07-08, Expiry: 2026-07-07 22:59:00, Status: Pending, Expiry>=Now: False
+Pass ID: 690002, Visitor: Rana Kumar Jha, Resident ID: 450001, Visit Date: 2026-07-08, Expiry: 2026-07-07 23:05:00, Status: Pending, Expiry>=Now: False
+Pass ID: 690003, Visitor: Rana Kumar Jha, Resident ID: 450001, Visit Date: 2026-07-08, Expiry: 2026-07-08 01:13:00, Status: Pending, Expiry>=Now: False
+Pass ID: 690004, Visitor: Radha Pandey, Resident ID: 450001, Visit Date: 2026-07-10, Expiry: 2026-07-10 00:13:00, Status: Pending, Expiry>=Now: True
+Pass ID: 690005, Visitor: rajesh kumar sharma, Resident ID: 450001, Visit Date: 2026-07-08, Expiry: 2026-07-08 01:23:00, Status: Pending, Expiry>=Now: False
+Pass ID: 690006, Visitor: RaMA kRISHNA, Resident ID: 450001, Visit Date: 2026-07-09, Expiry: 2026-07-09 00:26:00, Status: Pending, Expiry>=Now: True

@@ -1,0 +1,705 @@
+{% extends "base.html" %}
+
+{% block title %}API Hub - Smart Attendance Integration{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active">API Hub</li>
+{% endblock %}
+
+{% block page_title %}API Hub{% endblock %}
+
+{% block action_buttons %}
+<div id="api-integration-actions" style="display: none;">
+    <a href="/static/docs/Custom_API_Profiles_User_Guide.pdf" target="_blank" class="btn btn-sm btn-outline-secondary fw-semibold me-2" style="border-radius: 6px; height: 30px; line-height: 18px;">
+        <i class="fa-solid fa-file-pdf me-1"></i> User Guide
+    </a>
+    <a href="{{ url_for('devices.add_integration') }}" class="btn btn-sm btn-primary fw-semibold" style="border-radius: 6px; height: 30px; line-height: 18px;">
+        <i class="fa-solid fa-plus me-1"></i> Add API Profile
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ─── Top-level page tabs ─── */
+    .page-tabs .nav-link {
+        color: #57606a;
+        border: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+        padding: 10px 22px;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        transition: all 0.2s ease;
+    }
+    .page-tabs .nav-link.active {
+        color: var(--primary, #4361ee);
+        background-color: transparent;
+        border-bottom: 3px solid var(--primary, #4361ee);
+    }
+    .page-tabs .nav-link:hover {
+        color: #24292f;
+        background-color: rgba(0,0,0,0.03);
+    }
+
+    /* ─── Postman-style Test API CSS ─── */
+    .postman-wrapper {
+        background-color: #ffffff;
+        color: #24292f;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #d0d7de;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .postman-sidebar {
+        background-color: #f6f8fa;
+        border-right: 1px solid #d0d7de;
+        min-height: 700px;
+    }
+    .postman-header-title {
+        color: #24292f;
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+    }
+    .postman-main { background-color: #ffffff; }
+    .postman-input-group {
+        background-color: #ffffff;
+        border: 1px solid #d0d7de;
+        border-radius: 6px;
+    }
+    .postman-method-select {
+        background-color: transparent;
+        color: #ff6c37;
+        font-weight: 700;
+        border: none;
+        outline: none;
+        padding-left: 10px;
+        border-right: 1px solid #d0d7de;
+    }
+    .postman-method-select option { background-color: #ffffff; color: #24292f; }
+    .postman-url-input {
+        background-color: transparent;
+        color: #24292f;
+        border: none;
+        outline: none;
+        font-size: 0.85rem;
+    }
+    .postman-url-input::placeholder { color: #57606a; }
+    .postman-send-btn {
+        background-color: #ff6c37;
+        color: #ffffff;
+        font-weight: 600;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        border: none;
+        padding: 8px 24px;
+        transition: all 0.2s ease;
+    }
+    .postman-send-btn:hover { background-color: #e05220; color: #ffffff; }
+    .postman-tabs .nav-link {
+        color: #57606a;
+        border: none;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-bottom: 2px solid transparent;
+    }
+    .postman-tabs .nav-link.active {
+        color: #ff6c37;
+        background-color: transparent;
+        border-bottom: 2px solid #ff6c37;
+    }
+    .postman-tabs .nav-link:hover { color: #24292f; }
+    .postman-tbl { color: #24292f; font-size: 0.8rem; border-color: #d0d7de; }
+    .postman-tbl input {
+        background-color: transparent;
+        color: #24292f;
+        border: none;
+        outline: none;
+        font-size: 0.8rem;
+        padding: 4px 8px;
+    }
+    .postman-tbl input::placeholder { color: #8b949e; }
+    .postman-body-editor {
+        background-color: #f6f8fa;
+        color: #24292f;
+        border: 1px solid #d0d7de;
+        border-radius: 8px;
+        font-family: var(--bs-font-monospace);
+        font-size: 0.82rem;
+        resize: vertical;
+        outline: none;
+    }
+    .postman-response-pane {
+        padding: 16px;
+        background-color: #ffffff;
+    }
+    .history-item {
+        padding: 10px 12px;
+        border-bottom: 1px solid #d8dee4;
+        cursor: pointer;
+        font-size: 0.78rem;
+        transition: background-color 0.15s ease;
+    }
+    .history-item:hover { background-color: #eaeef2; }
+    .badge-method {
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 3px 6px;
+        border-radius: 4px;
+        margin-right: 6px;
+    }
+    .badge-GET { background-color: #2d8cff; color: #ffffff; }
+    .badge-POST { background-color: #49cc90; color: #ffffff; }
+    .badge-PUT { background-color: #fca130; color: #ffffff; }
+    .badge-DELETE { background-color: #f93e3e; color: #ffffff; }
+    .response-meta {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #57606a;
+    }
+    .btn-action-postman {
+        color: #ff6c37;
+        background: transparent;
+        border: none;
+        font-size: 0.8rem;
+        padding: 6px 12px;
+        border-radius: 4px;
+    }
+    .btn-action-postman:hover { background-color: #eaeef2; color: #24292f; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ═══════════════ TOP-LEVEL PAGE TABS ═══════════════ -->
+<ul class="nav nav-tabs page-tabs mb-4 border-bottom" id="apiHubTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'test-api' %}active{% endif %}" id="tab-test-api" data-bs-toggle="tab" data-bs-target="#pane-test-api" type="button" role="tab" onclick="toggleActionButtons('test-api')">
+            <i class="fa-solid fa-paper-plane me-1"></i> Test API
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'api-integration' %}active{% endif %}" id="tab-api-integration" data-bs-toggle="tab" data-bs-target="#pane-api-integration" type="button" role="tab" onclick="toggleActionButtons('api-integration')">
+            <i class="fa-solid fa-link me-1"></i> API Integration
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="apiHubTabContent">
+    <!-- ═══════════════ TAB 1: TEST API (Postman) ═══════════════ -->
+    <div class="tab-pane fade {% if active_tab == 'test-api' %}show active{% endif %}" id="pane-test-api" role="tabpanel">
+        <div class="container-fluid py-0">
+            <div class="row postman-wrapper shadow-sm g-0">
+                <!-- Sidebar Workspace History -->
+                <div class="col-md-3 postman-sidebar d-flex flex-column">
+                    <div class="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center">
+                        <span class="postman-header-title"><i class="fa-solid fa-clock-rotate-left text-warning me-2"></i>History</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.7rem;" onclick="clearHistory()">Clear</button>
+                    </div>
+                    <div class="flex-grow-1 overflow-auto" id="history-list" style="max-height: 600px;">
+                        <div class="text-muted text-center p-4 small" id="no-history-text">No request history yet</div>
+                    </div>
+                </div>
+
+                <!-- Main Workspace Builder -->
+                <div class="col-md-9 postman-main p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <!-- Method & URL Input Bar -->
+                        <div class="d-flex align-items-center mb-4 gap-2">
+                            <div class="input-group postman-input-group flex-grow-1 p-1">
+                                <select class="form-select postman-method-select border-0" id="request_method" style="width: auto; max-width: 100px;" onchange="updateMethodColor()">
+                                    <option value="GET">GET</option>
+                                    <option value="POST" selected>POST</option>
+                                    <option value="PUT">PUT</option>
+                                    <option value="PATCH">PATCH</option>
+                                    <option value="DELETE">DELETE</option>
+                                </select>
+                                <input type="text" class="form-control postman-url-input border-0" id="request_url" placeholder="Enter request URL" oninput="parseUrlParams()">
+                            </div>
+                            <button type="button" class="postman-send-btn d-flex align-items-center" id="send-request-btn" onclick="sendPostmanRequest()">
+                                <i class="fa-solid fa-paper-plane me-2"></i>Send
+                            </button>
+                        </div>
+
+                        <!-- Tabs navigation -->
+                        <ul class="nav nav-tabs postman-tabs border-bottom border-secondary mb-3" id="postmanRequestTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="params-tab" data-bs-toggle="tab" data-bs-target="#params-pane" type="button" role="tab">Params</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="auth-tab" data-bs-toggle="tab" data-bs-target="#auth-pane" type="button" role="tab">Authorization</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="headers-tab" data-bs-toggle="tab" data-bs-target="#headers-pane" type="button" role="tab">Headers</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="body-tab" data-bs-toggle="tab" data-bs-target="#body-pane" type="button" role="tab">Body</button>
+                            </li>
+                        </ul>
+
+                        <!-- Tabs content -->
+                        <div class="tab-content mb-4" id="postmanRequestTabContent">
+                            <!-- Params Pane -->
+                            <div class="tab-pane fade show active" id="params-pane" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered postman-tbl" id="params-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 35%;">Key</th>
+                                                <th style="width: 45%;">Value</th>
+                                                <th style="width: 20%; text-align: center;">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="params-rows"></tbody>
+                                    </table>
+                                </div>
+                                <button type="button" class="btn-action-postman" onclick="addParamRow()"><i class="fa-solid fa-plus me-1.5"></i>Add Row</button>
+                            </div>
+
+                            <!-- Authorization Pane -->
+                            <div class="tab-pane fade" id="auth-pane" role="tabpanel">
+                                <div class="row g-3" style="max-width: 500px;">
+                                    <div class="col-md-12">
+                                        <label for="auth_type" class="small fw-semibold text-secondary mb-1">Auth Type</label>
+                                        <select class="form-select form-control-custom bg-white text-dark border-secondary" id="auth_type" onchange="toggleAuthFields()" style="font-size: 0.82rem;">
+                                            <option value="none">No Auth</option>
+                                            <option value="bearer">Bearer Token</option>
+                                            <option value="basic">Basic Auth</option>
+                                            <option value="apikey">API Key</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-12 auth-field d-none" id="auth-bearer-group">
+                                        <label for="auth_token" class="small fw-semibold text-secondary mb-1">Token</label>
+                                        <input type="text" class="form-control bg-white text-dark border-secondary" id="auth_token" placeholder="Bearer Token Value" style="font-size: 0.82rem;">
+                                    </div>
+                                    <div class="col-md-6 auth-field d-none" id="auth-basic-username-group">
+                                        <label for="auth_username" class="small fw-semibold text-secondary mb-1">Username</label>
+                                        <input type="text" class="form-control bg-white text-dark border-secondary" id="auth_username" placeholder="Username" style="font-size: 0.82rem;">
+                                    </div>
+                                    <div class="col-md-6 auth-field d-none" id="auth-basic-password-group">
+                                        <label for="auth_password" class="small fw-semibold text-secondary mb-1">Password</label>
+                                        <input type="password" class="form-control bg-white text-dark border-secondary" id="auth_password" placeholder="Password" style="font-size: 0.82rem;">
+                                    </div>
+                                    <div class="col-md-6 auth-field d-none" id="auth-apikey-key-group">
+                                        <label for="auth_apikey_key" class="small fw-semibold text-secondary mb-1">Key Name</label>
+                                        <input type="text" class="form-control bg-white text-dark border-secondary" id="auth_apikey_key" placeholder="e.g. x-api-key" style="font-size: 0.82rem;">
+                                    </div>
+                                    <div class="col-md-6 auth-field d-none" id="auth-apikey-val-group">
+                                        <label for="auth_apikey_val" class="small fw-semibold text-secondary mb-1">Key Value</label>
+                                        <input type="text" class="form-control bg-white text-dark border-secondary" id="auth_apikey_val" placeholder="Value" style="font-size: 0.82rem;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Headers Pane -->
+                            <div class="tab-pane fade" id="headers-pane" role="tabpanel">
+                                <div class="table-responsive">
+                                    <table class="table table-bordered postman-tbl" id="headers-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 35%;">Key</th>
+                                                <th style="width: 45%;">Value</th>
+                                                <th style="width: 20%; text-align: center;">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="headers-rows"></tbody>
+                                    </table>
+                                </div>
+                                <button type="button" class="btn-action-postman" onclick="addHeaderRow()"><i class="fa-solid fa-plus me-1.5"></i>Add Row</button>
+                            </div>
+
+                            <!-- Body Pane -->
+                            <div class="tab-pane fade" id="body-pane" role="tabpanel">
+                                <textarea class="form-control postman-body-editor w-100" id="request_body" rows="8" placeholder='{
+  "key": "value"
+}'></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Response Pane -->
+                    <div class="postman-response-pane rounded border border-secondary mt-2">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="fw-bold text-dark small"><i class="fa-solid fa-reply me-1.5 text-success"></i>Response</span>
+                            <div class="d-flex gap-4">
+                                <span class="response-meta">Status: <span id="resp-status" class="text-secondary">-</span></span>
+                                <span class="response-meta">Time: <span id="resp-time" class="text-secondary">-</span></span>
+                                <span class="response-meta">Size: <span id="resp-size" class="text-secondary">-</span></span>
+                            </div>
+                        </div>
+
+                        <ul class="nav nav-tabs postman-tabs border-bottom border-secondary mb-3" id="postmanResponseTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="resp-body-tab" data-bs-toggle="tab" data-bs-target="#resp-body-pane" type="button" role="tab">Body</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="resp-headers-tab" data-bs-toggle="tab" data-bs-target="#resp-headers-pane" type="button" role="tab">Headers</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="postmanResponseTabContent">
+                            <div class="tab-pane fade show active" id="resp-body-pane" role="tabpanel">
+                                <div class="p-3 rounded font-monospace" style="background-color: #f6f8fa; max-height: 350px; overflow-y: auto;">
+                                    <pre class="mb-0 text-wrap" id="resp-body-out" style="color: #24292f; font-size: 0.8rem; white-space: pre-wrap; word-break: break-all;"></pre>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="resp-headers-pane" role="tabpanel">
+                                <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                                    <table class="table table-bordered postman-tbl" id="resp-headers-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Header Key</th>
+                                                <th>Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="resp-headers-rows">
+                                            <tr><td colspan="2" class="text-center text-muted py-3">No headers loaded</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: API INTEGRATION ═══════════════ -->
+    <div class="tab-pane fade {% if active_tab == 'api-integration' %}show active{% endif %}" id="pane-api-integration" role="tabpanel">
+        <div class="card glass-card">
+            <div class="card-header bg-transparent border-0 pt-3 px-4 pb-0">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-link text-primary me-2"></i> Custom Connection Profiles</h6>
+            </div>
+
+            <div class="card-body px-4 py-3">
+                {% if tenants %}
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <label for="filter-tenant" class="form-label mb-0 fw-semibold text-secondary">Filter by Tenant:</label>
+                    <select class="form-select form-select-sm" id="filter-tenant" style="width: 250px;" onchange="window.location.href = '{{ url_for('devices.api_integration') }}?tab=api-integration&tenant_id=' + this.value">
+                        <option value="">-- All Tenants --</option>
+                        {% for t in tenants %}
+                        <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-xls align-middle" id="integrations-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                {% if tenants %}
+                                <th>Tenant</th>
+                                {% endif %}
+                                <th>Profile Name</th>
+                                <th>Protocol</th>
+                                <th>Base URL</th>
+                                <th>Method</th>
+                                <th>Timeout (s)</th>
+                                <th>Retries</th>
+                                <th>Env</th>
+                                <th class="no-sort">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in integrations %}
+                            <tr>
+                                <td class="fw-semibold text-primary">{{ i.id }}</td>
+                                {% if tenants %}
+                                <td><span class="badge bg-secondary text-white">{{ i.tenant.name if i.tenant else 'Global' }}</span></td>
+                                {% endif %}
+                                <td class="fw-bold text-dark">{{ i.name }}</td>
+                                <td><span class="badge bg-light text-dark border fw-semibold">{{ i.protocol }}</span></td>
+                                <td class="small text-secondary">{{ i.base_url or '-' }}</td>
+                                <td><span class="badge bg-primary text-white">{{ i.http_method }}</span></td>
+                                <td>{{ i.timeout_secs }}s</td>
+                                <td>{{ i.retry_limit }}</td>
+                                <td>
+                                    <span class="badge {% if i.environment == 'Production' %}bg-success{% elif i.environment == 'UAT' %}bg-warning{% else %}bg-secondary{% endif %} text-white">{{ i.environment }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-1.5">
+                                        <a href="{{ url_for('devices.edit_integration', id=i.id) }}" class="btn btn-sm btn-outline-primary px-1.5 py-0.5" style="border-radius: 4px; font-size: 0.7rem; line-height: 1.2;" title="Edit Mappings">
+                                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                                        </a>
+                                        <form method="POST" action="{{ url_for('devices.delete_integration', id=i.id) }}" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete profile {{ i.name }}?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-1.5 py-0.5" style="border-radius: 4px; font-size: 0.7rem; line-height: 1.2;" title="Delete Profile">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ─── Toggle action buttons based on active tab ───
+    function toggleActionButtons(tab) {
+        const el = document.getElementById('api-integration-actions');
+        if (tab === 'api-integration') {
+            el.style.display = 'inline-flex';
+        } else {
+            el.style.display = 'none';
+        }
+    }
+    // Initialize on page load
+    toggleActionButtons('{{ active_tab }}');
+
+    // ─── DataTable for API Integration tab ───
+    $(document).ready(function() {
+        $('#integrations-table').DataTable({
+            "order": [[ 0, "asc" ]],
+            "pageLength": 15,
+            "columnDefs": [
+                { "targets": 'no-sort', "orderable": false }
+            ]
+        });
+    });
+
+    // ═══════════════════════════════════════════
+    //  POSTMAN TEST API LOGIC
+    // ═══════════════════════════════════════════
+
+    let requestHistory = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        addParamRow();
+        addHeaderRow();
+        updateMethodColor();
+        loadHistoryFromStorage();
+    });
+
+    function updateMethodColor() {
+        const select = document.getElementById('request_method');
+        const colors = { 'GET': '#2d8cff', 'POST': '#49cc90', 'PUT': '#fca130', 'PATCH': '#fca130', 'DELETE': '#f93e3e' };
+        select.style.color = colors[select.value] || '#24292f';
+    }
+
+    function addParamRow(key = '', val = '') {
+        const tbody = document.getElementById('params-rows');
+        const tr = document.createElement('tr');
+        tr.className = 'param-row-item';
+        tr.innerHTML = `
+            <td><input type="text" class="w-100 param-key-input" placeholder="Key" value="${key}" oninput="syncParamsToUrl()"></td>
+            <td><input type="text" class="w-100 param-val-input" placeholder="Value" value="${val}" oninput="syncParamsToUrl()"></td>
+            <td class="text-center py-1">
+                <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1" onclick="removeParamRow(this)"><i class="fa-solid fa-xmark"></i></button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removeParamRow(btn) {
+        btn.closest('tr').remove();
+        syncParamsToUrl();
+    }
+
+    function syncParamsToUrl() {
+        const urlInput = document.getElementById('request_url');
+        let baseUrl = urlInput.value.split('?')[0] || '';
+        const params = [];
+        document.querySelectorAll('.param-row-item').forEach(tr => {
+            const key = tr.querySelector('.param-key-input').value.trim();
+            const val = tr.querySelector('.param-val-input').value.trim();
+            if (key) params.push(`${encodeURIComponent(key)}=${encodeURIComponent(val)}`);
+        });
+        urlInput.value = params.length > 0 ? baseUrl + '?' + params.join('&') : baseUrl;
+    }
+
+    function parseUrlParams() {
+        const urlInput = document.getElementById('request_url').value;
+        const qIndex = urlInput.indexOf('?');
+        if (qIndex === -1) return;
+        const qString = urlInput.substring(qIndex + 1);
+        const searchParams = new URLSearchParams(qString);
+        const tbody = document.getElementById('params-rows');
+        tbody.innerHTML = '';
+        let count = 0;
+        searchParams.forEach((value, key) => { addParamRow(key, value); count++; });
+        if (count === 0) addParamRow();
+    }
+
+    function addHeaderRow(key = '', val = '') {
+        const tbody = document.getElementById('headers-rows');
+        const tr = document.createElement('tr');
+        tr.className = 'header-row-item';
+        tr.innerHTML = `
+            <td><input type="text" class="w-100 header-key-input" placeholder="Key" value="${key}"></td>
+            <td><input type="text" class="w-100 header-val-input" placeholder="Value" value="${val}"></td>
+            <td class="text-center py-1">
+                <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1" onclick="removeHeaderRow(this)"><i class="fa-solid fa-xmark"></i></button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function removeHeaderRow(btn) { btn.closest('tr').remove(); }
+
+    function toggleAuthFields() {
+        const type = document.getElementById('auth_type').value;
+        document.querySelectorAll('.auth-field').forEach(el => el.classList.add('d-none'));
+        if (type === 'bearer') { document.getElementById('auth-bearer-group').classList.remove('d-none'); }
+        else if (type === 'basic') { document.getElementById('auth-basic-username-group').classList.remove('d-none'); document.getElementById('auth-basic-password-group').classList.remove('d-none'); }
+        else if (type === 'apikey') { document.getElementById('auth-apikey-key-group').classList.remove('d-none'); document.getElementById('auth-apikey-val-group').classList.remove('d-none'); }
+    }
+
+    function sendPostmanRequest() {
+        const url = document.getElementById('request_url').value.trim();
+        if (!url) { alert('Please enter a Request URL.'); return; }
+
+        const btn = document.getElementById('send-request-btn');
+        const originalHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Sending...';
+
+        const headers = {};
+        document.querySelectorAll('.header-row-item').forEach(tr => {
+            const key = tr.querySelector('.header-key-input').value.trim();
+            const val = tr.querySelector('.header-val-input').value.trim();
+            if (key) headers[key] = val;
+        });
+
+        const authType = document.getElementById('auth_type').value;
+        if (authType === 'bearer') {
+            const token = document.getElementById('auth_token').value.trim();
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+        } else if (authType === 'basic') {
+            const user = document.getElementById('auth_username').value.trim();
+            const pass = document.getElementById('auth_password').value.trim();
+            if (user || pass) headers['Authorization'] = `Basic ${btoa(`${user}:${pass}`)}`;
+        } else if (authType === 'apikey') {
+            const key = document.getElementById('auth_apikey_key').value.trim();
+            const val = document.getElementById('auth_apikey_val').value.trim();
+            if (key) headers[key] = val;
+        }
+
+        const body = document.getElementById('request_body').value.trim();
+        const payload = { method: document.getElementById('request_method').value, url: url, headers: JSON.stringify(headers), body: body };
+
+        fetch("{{ url_for('devices.api_tester_send') }}", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token() }}' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+
+            const statusEl = document.getElementById('resp-status');
+            const timeEl = document.getElementById('resp-time');
+            const sizeEl = document.getElementById('resp-size');
+            const bodyEl = document.getElementById('resp-body-out');
+            const headerTbody = document.getElementById('resp-headers-rows');
+
+            if (data.success) {
+                statusEl.innerText = `${data.status_code} ${data.status_text}`;
+                statusEl.className = data.is_ok ? 'text-success fw-bold' : 'text-danger fw-bold';
+                timeEl.innerText = `${data.elapsed_ms} ms`;
+                timeEl.className = 'text-success fw-bold';
+                sizeEl.innerText = data.size_formatted;
+                sizeEl.className = 'text-success fw-bold';
+                try { bodyEl.innerText = JSON.stringify(JSON.parse(data.response), null, 2); } catch(e) { bodyEl.innerText = data.response; }
+
+                headerTbody.innerHTML = '';
+                if (data.headers && Object.keys(data.headers).length > 0) {
+                    for (const [key, value] of Object.entries(data.headers)) {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<td class="fw-bold text-secondary">${key}</td><td class="text-dark">${value}</td>`;
+                        headerTbody.appendChild(tr);
+                    }
+                } else {
+                    headerTbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">No headers returned</td></tr>';
+                }
+                saveToHistory(payload.method, payload.url, headers, body);
+            } else {
+                statusEl.innerText = 'Failed';
+                statusEl.className = 'text-danger fw-bold';
+                timeEl.innerText = '-';
+                sizeEl.innerText = '-';
+                bodyEl.innerText = data.message || 'Request execution failed';
+                headerTbody.innerHTML = '<tr><td colspan="2" class="text-center text-muted">No headers returned</td></tr>';
+            }
+        })
+        .catch(err => { btn.disabled = false; btn.innerHTML = originalHtml; alert('Request Error: ' + err); });
+    }
+
+    function saveToHistory(method, url, headers, body) {
+        const item = { method, url, headers, body, timestamp: new Date().toLocaleTimeString() };
+        if (requestHistory.length === 0 || requestHistory[0].url !== url || requestHistory[0].method !== method) {
+            requestHistory.unshift(item);
+            if (requestHistory.length > 25) requestHistory.pop();
+            localStorage.setItem('postman_history', JSON.stringify(requestHistory));
+            renderHistoryList();
+        }
+    }
+
+    function loadHistoryFromStorage() {
+        const saved = localStorage.getItem('postman_history');
+        if (saved) requestHistory = JSON.parse(saved);
+        renderHistoryList();
+    }
+
+    function renderHistoryList() {
+        const list = document.getElementById('history-list');
+        const noHist = document.getElementById('no-history-text');
+        if (requestHistory.length === 0) { noHist.classList.remove('d-none'); list.querySelectorAll('.history-item').forEach(el => el.remove()); return; }
+        noHist.classList.add('d-none');
+        list.querySelectorAll('.history-item').forEach(el => el.remove());
+        requestHistory.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'history-item';
+            div.onclick = () => loadHistoryItem(idx);
+            div.innerHTML = `<span class="badge-method badge-${item.method}">${item.method}</span><span class="text-dark text-truncate d-inline-block" style="max-width: 150px; vertical-align: middle;" title="${item.url}">${item.url}</span><div class="text-muted small" style="font-size: 0.65rem;">${item.timestamp}</div>`;
+            list.appendChild(div);
+        });
+    }
+
+    function clearHistory() { requestHistory = []; localStorage.removeItem('postman_history'); renderHistoryList(); }
+
+    function loadHistoryItem(idx) {
+        const item = requestHistory[idx];
+        if (!item) return;
+        document.getElementById('request_method').value = item.method;
+        updateMethodColor();
+        document.getElementById('request_url').value = item.url;
+        document.getElementById('request_body').value = item.body || '';
+        parseUrlParams();
+        const headersTbody = document.getElementById('headers-rows');
+        headersTbody.innerHTML = '';
+        let headerCount = 0;
+        if (item.headers) {
+            let authType = 'none', tokenVal = '', basicUser = '', basicPass = '', apiKeyName = '', apiKeyValue = '';
+            for (const [key, value] of Object.entries(item.headers)) {
+                if (key.toLowerCase() === 'authorization') {
+                    if (value.startsWith('Bearer ')) { authType = 'bearer'; tokenVal = value.substring(7); }
+                    else if (value.startsWith('Basic ')) { authType = 'basic'; try { const decoded = atob(value.substring(6)).split(':'); basicUser = decoded[0] || ''; basicPass = decoded[1] || ''; } catch(e){} }
+                } else if (['x-api-key', 'api-key', 'apikey'].includes(key.toLowerCase())) {
+                    authType = 'apikey'; apiKeyName = key; apiKeyValue = value;
+                } else { addHeaderRow(key, value); headerCount++; }
+            }
+            document.getElementById('auth_type').value = authType;
+            document.getElementById('auth_token').value = tokenVal;
+            document.getElementById('auth_username').value = basicUser;
+            document.getElementById('auth_password').value = basicPass;
+            document.getElementById('auth_apikey_key').value = apiKeyName;
+            document.getElementById('auth_apikey_val').value = apiKeyValue;
+            toggleAuthFields();
+        }
+        if (headerCount === 0) addHeaderRow();
+    }
+</script>
+{% endblock %}

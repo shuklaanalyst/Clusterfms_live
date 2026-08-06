@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Smart Attendance Integration{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active"><a href="{{ url_for('devices.list_devices') }}">Device Management</a></li>
+<li class="breadcrumb-custom-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card glass-card p-4">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-square-poll-horizontal text-primary me-2"></i> Device Configuration</h5>
+            
+            <form method="POST">
+                <!-- CSRF Token -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="row g-3">
+                    <!-- Tenant Choice (Developer Only) -->
+                    {% if is_developer %}
+                    <div class="col-12">
+                        <label for="tenant_id" class="form-label-custom">Target Tenant <span class="text-danger">*</span></label>
+                        <select class="form-select form-control-custom" id="tenant_id" name="tenant_id" required>
+                            <option value="">-- Choose Tenant --</option>
+                            {% for t in tenants %}
+                            <option value="{{ t.id }}" {% if device and device.tenant_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.company_name or t.subdomain }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Device Name -->
+                    <div class="col-md-6">
+                        <label for="name" class="form-label-custom">Device Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-custom" id="name" name="name" value="{{ device.name if device else '' }}" required placeholder="e.g. Main Gate Turnstile A">
+                    </div>
+                    
+                    <!-- Vendor Company -->
+                    <div class="col-md-6">
+                        <label for="company" class="form-label-custom">Company / Vendor <span class="text-danger">*</span></label>
+                        <select class="form-select form-control-custom" id="company" name="company" required>
+                            <option value="">-- Choose Vendor --</option>
+                            {% for v in vendors %}
+                            <option value="{{ v }}" {% if device and device.company == v %}selected{% endif %}>{{ v }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Model Name -->
+                    <div class="col-md-6">
+                        <label for="model" class="form-label-custom">Device Model</label>
+                        <input type="text" class="form-control form-control-custom" id="model" name="model" value="{{ device.model if device else '' }}" placeholder="e.g. SpeedFace-V5L">
+                    </div>
+
+                    <!-- Serial Number -->
+                    <div class="col-md-6">
+                        <label for="serial_no" class="form-label-custom">Serial Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-custom" id="serial_no" name="serial_no" value="{{ device.serial_no if device else '' }}" required placeholder="e.g. ZK9500A-88127">
+                    </div>
+
+                    <!-- Device Type -->
+                    <div class="col-md-6">
+                        <label for="device_type" class="form-label-custom">Device Capture Type <span class="text-danger">*</span></label>
+                        <select class="form-select form-control-custom" id="device_type" name="device_type" required>
+                            <option value="">-- Choose Type --</option>
+                            {% for t in device_types %}
+                            <option value="{{ t }}" {% if device and device.device_type == t %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- API Integration Profile Link -->
+                    <div class="col-md-6">
+                        <label for="integration_id" class="form-label-custom">API Integration Profile</label>
+                        <select class="form-select form-control-custom" id="integration_id" name="integration_id">
+                            <option value="">-- No Profile linked (Manual Offline) --</option>
+                            {% for i in integrations %}
+                            <option value="{{ i.id }}" {% if device and device.integration_id == i.id %}selected{% endif %}>{{ i.name }} ({{ i.protocol }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Location Cluster -->
+                    <div class="col-md-6">
+                        <label for="cluster_id" class="form-label-custom">Location Cluster</label>
+                        <select class="form-select form-control-custom" id="cluster_id" name="cluster_id" onchange="filterTowers()">
+                            <option value="">-- Choose Cluster --</option>
+                            {% for c in clusters %}
+                            <option value="{{ c.id }}" {% if device and device.cluster_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Location Tower -->
+                    <div class="col-md-6">
+                        <label for="tower_id" class="form-label-custom">Location Tower</label>
+                        <select class="form-select form-control-custom" id="tower_id" name="tower_id">
+                            <option value="">-- Choose Tower --</option>
+                            {% for t in towers %}
+                            <option value="{{ t.id }}" data-cluster="{{ t.cluster_id }}" {% if device and device.tower_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Detailed Location -->
+                    <div class="col-12">
+                        <label for="location_details" class="form-label-custom">Specific Location details</label>
+                        <input type="text" class="form-control form-control-custom" id="location_details" name="location_details" value="{{ device.location_details if device else '' }}" placeholder="e.g. North Wing Entry Lane 2">
+                    </div>
+
+                    <!-- Environment (Development / UAT / Production) -->
+                    <div class="col-md-6">
+                        <label for="environment" class="form-label-custom">Operational Environment</label>
+                        <select class="form-select form-control-custom" id="environment" name="environment">
+                            <option value="Production" {% if device and device.environment == 'Production' %}selected{% endif %}>Production</option>
+                            <option value="UAT" {% if device and device.environment == 'UAT' %}selected{% endif %}>UAT (Testing)</option>
+                            <option value="Development" {% if device and device.environment == 'Development' %}selected{% endif %}>Development</option>
+                        </select>
+                    </div>
+
+                    <!-- Default Status -->
+                    <div class="col-md-6">
+                        <label for="status" class="form-label-custom">Initial Status</label>
+                        <select class="form-select form-control-custom" id="status" name="status">
+                            <option value="Offline" {% if device and device.status == 'Offline' %}selected{% endif %}>Offline</option>
+                            <option value="Online" {% if device and device.status == 'Online' %}selected{% endif %}>Online</option>
+                            <option value="Maintenance" {% if device and device.status == 'Maintenance' %}selected{% endif %}>Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex gap-2 justify-content-end">
+                    <a href="{{ url_for('devices.list_devices') }}" class="btn btn-light border px-4 py-2 fw-semibold" style="border-radius: 8px;">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 8px; background-color: var(--primary);">Save Device Details</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function filterTowers() {
+        const clusterId = document.getElementById('cluster_id').value;
+        const towerSelect = document.getElementById('tower_id');
+        const towers = towerSelect.querySelectorAll('option');
+
+        towerSelect.value = "";
+        
+        towers.forEach(opt => {
+            if (opt.value === "") {
+                opt.style.display = "";
+                return;
+            }
+            const parentCluster = opt.getAttribute('data-cluster');
+            if (!clusterId || parentCluster === clusterId) {
+                opt.style.display = "";
+            } else {
+                opt.style.display = "none";
+            }
+        });
+    }
+
+    // Run once on load
+    document.addEventListener('DOMContentLoaded', filterTowers);
+</script>
+{% endblock %}

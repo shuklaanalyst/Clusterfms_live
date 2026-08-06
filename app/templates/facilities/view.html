@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}View Facility - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('masters.list_facilities') }}">Facilities</a></li>
+<li class="breadcrumb-custom-item active">View Facility</li>
+{% endblock %}
+
+{% block page_title %}Facility Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card glass-card border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                    <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-eye text-info me-2"></i> {{ facility.name }}</h5>
+                    <span class="badge {% if facility.status == 'Active' %}bg-success{% elif facility.status == 'Maintenance' %}bg-warning{% else %}bg-danger{% endif %} rounded-pill px-3">{{ facility.status }}</span>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1">Facility Code</p>
+                        <p class="fs-5 fw-semibold">{{ facility.code }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1">Capacity</p>
+                        <p class="fs-5 fw-semibold">{{ facility.capacity }} Residents</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1">Operating Hours</p>
+                        <p class="fs-5 fw-semibold">
+                            {% if facility.opening_hour and facility.closing_hour %}
+                                {{ facility.opening_hour.strftime('%H:%M') }} to {{ facility.closing_hour.strftime('%H:%M') }}
+                            {% else %}
+                                Flexible / 24 Hours
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted small fw-bold mb-1">Booking Enabled</p>
+                        <p class="fs-5 fw-semibold">{% if facility.is_bookable %}Yes{% else %}No{% endif %}</p>
+                    </div>
+                    <div class="col-md-12">
+                        <p class="text-muted small fw-bold mb-1">Booking Slots</p>
+                        {% if facility.is_bookable %}
+                        <table class="table table-sm table-bordered mt-2">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Slot</th>
+                                    <th>Timing</th>
+                                    <th>Charge (INR)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>First Half</td>
+                                    <td>{{ facility.first_half_start.strftime('%H:%M') if facility.first_half_start else 'N/A' }} to {{ facility.first_half_end.strftime('%H:%M') if facility.first_half_end else 'N/A' }}</td>
+                                    <td>{{ facility.first_half_charge }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Second Half</td>
+                                    <td>{{ facility.second_half_start.strftime('%H:%M') if facility.second_half_start else 'N/A' }} to {{ facility.second_half_end.strftime('%H:%M') if facility.second_half_end else 'N/A' }}</td>
+                                    <td>{{ facility.second_half_charge }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Full Day</td>
+                                    <td>{{ facility.full_day_start.strftime('%H:%M') if facility.full_day_start else 'N/A' }} to {{ facility.full_day_end.strftime('%H:%M') if facility.full_day_end else 'N/A' }}</td>
+                                    <td>{{ facility.full_day_charge }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p class="text-secondary small mt-1"><i class="fa-solid fa-circle-info me-1"></i> Booking is not enabled for this facility.</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-12">
+                        <p class="text-muted small fw-bold mb-1">Booking Rules</p>
+                        <div class="p-3 bg-light rounded border border-light-subtle">
+                            {{ facility.booking_rules | replace('\n', '<br>') | safe }}
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <p class="text-muted small fw-bold mb-1">Maintenance Schedule</p>
+                        <div class="p-3 bg-light rounded border border-light-subtle">
+                            {{ facility.maintenance_schedule | replace('\n', '<br>') | safe }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end mt-4 pt-3 border-top gap-2">
+                    <a href="{{ url_for('masters.list_facilities') }}" class="btn btn-light border px-4 fw-semibold">Back to List</a>
+                    {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                    <a href="{{ url_for('masters.edit_facility', id=facility.id) }}" class="btn btn-primary px-4 fw-semibold"><i class="fa-solid fa-pen me-2"></i>Edit</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

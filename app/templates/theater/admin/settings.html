@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Theater Module Settings - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Admin Navigation Bar & Back Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+            <div class="nav nav-pills gap-2">
+                <a href="{{ url_for('theater.admin_dashboard') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-gauge me-1"></i> Dashboard
+                </a>
+                <a href="{{ url_for('theater.admin_movies') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-clapperboard text-warning me-1"></i> Movie Master
+                </a>
+                <a href="{{ url_for('theater.admin_theaters') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-building-columns text-primary me-1"></i> Theaters & Screens
+                </a>
+                <a href="{{ url_for('theater.admin_schedules') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-calendar-days text-success me-1"></i> Show Schedules
+                </a>
+                <a href="{{ url_for('theater.admin_bookings') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-receipt text-danger me-1"></i> Bookings Ledger
+                </a>
+                <a href="{{ url_for('theater.admin_settings') }}" class="nav-link active rounded-pill fw-bold">
+                    <i class="fa-solid fa-gears me-1"></i> Settings & Rules
+                </a>
+            </div>
+        </div>
+        <div>
+            <a href="{{ url_for('theater.index') }}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-film me-1"></i> Resident View (Theater)
+            </a>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800 fw-bold">
+                <i class="fa-solid fa-gears text-primary me-2"></i>Theater Booking Settings & Rules
+            </h1>
+            <p class="text-muted mb-0">Configure pricing tiers, tax percentages, convenience fees, and seat lock timeouts.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Module Rules & Taxes Form -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3 fw-bold">
+                    <i class="fa-solid fa-sliders text-primary me-2"></i>Booking & Cancellation Rules
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('theater.admin_settings') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">GST Tax (%)</label>
+                                <input type="number" step="0.1" name="tax_percent" class="form-control" value="{{ settings.get('tax_percent', '18.0') }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Convenience Fee (%)</label>
+                                <input type="number" step="0.1" name="convenience_fee_percent" class="form-control" value="{{ settings.get('convenience_fee_percent', '5.0') }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Seat Lock Timeout (Minutes)</label>
+                                <input type="number" name="seat_lock_duration_mins" class="form-control" value="{{ settings.get('seat_lock_duration_mins', '10') }}" required>
+                                <small class="text-muted">Real-time lock window during checkout.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Cancellation Deadline (Hours before show)</label>
+                                <input type="number" step="0.5" name="cancellation_allowed_hours_before" class="form-control" value="{{ settings.get('cancellation_allowed_hours_before', '2.0') }}" required>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold">Cancellation Penalty Fee (%)</label>
+                                <input type="number" step="1" name="cancellation_fee_percent" class="form-control" value="{{ settings.get('cancellation_fee_percent', '20') }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save Rules & Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seat Pricing Categories Manager -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="fa-solid fa-layer-group text-warning me-2"></i>Seat Pricing Tiers
+                    </h5>
+                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                        <i class="fa-solid fa-plus me-1"></i> Add Tier
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for cat in categories %}
+                        <div class="list-group-item p-3 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="rounded-2 d-inline-block shadow-sm border" style="width: 26px; height: 26px; background-color: {{ cat.color_code }};"></span>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ cat.name }}</div>
+                                    <div class="small text-muted">Default Price: ₹{{ "%.2f"|format(cat.default_price) }}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button class="btn btn-sm btn-outline-secondary px-2 py-1" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ cat.id }}" title="Edit Category">
+                                    <i class="fa-solid fa-pen"></i> Edit
+                                </button>
+                                <form action="{{ url_for('theater.delete_seat_category', category_id=cat.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete seat category \'{{ cat.name }}\'?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger px-2 py-1" title="Delete Category">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Edit Modal for Category -->
+                        <div class="modal fade" id="editCategoryModal{{ cat.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form action="{{ url_for('theater.save_seat_category') }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="category_id" value="{{ cat.id }}">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title fw-bold">Edit Seat Category Tier</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body text-start">
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">Category Name *</label>
+                                                <input type="text" name="name" class="form-control" value="{{ cat.name }}" required>
+                                            </div>
+                                            
+                                            <!-- Square Box Color Palette -->
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold d-block">UI Badge Color Code</label>
+                                                <div class="d-flex align-items-center gap-2 mb-2">
+                                                    <input type="color" name="color_code" class="form-control form-control-color color-picker-input" style="width: 48px; height: 38px; cursor: pointer;" value="{{ cat.color_code }}">
+                                                    <input type="text" class="form-control font-monospace color-text-input" value="{{ cat.color_code }}" placeholder="#0d6efd">
+                                                </div>
+                                                
+                                                <label class="form-label text-muted small fw-semibold mb-1">Square Box Color Palette Swatches:</label>
+                                                <div class="d-flex flex-wrap gap-2 color-palette-swatches p-2 bg-light rounded-3 border">
+                                                    <div class="square-color-swatch" style="background-color: #0d6efd;" data-color="#0d6efd" title="Primary Blue"></div>
+                                                    <div class="square-color-swatch" style="background-color: #6f42c1;" data-color="#6f42c1" title="Purple"></div>
+                                                    <div class="square-color-swatch" style="background-color: #d63384;" data-color="#d63384" title="Pink"></div>
+                                                    <div class="square-color-swatch" style="background-color: #fd7e14;" data-color="#fd7e14" title="Orange"></div>
+                                                    <div class="square-color-swatch" style="background-color: #ffc107;" data-color="#ffc107" title="Gold"></div>
+                                                    <div class="square-color-swatch" style="background-color: #0dcaf0;" data-color="#0dcaf0" title="Cyan"></div>
+                                                    <div class="square-color-swatch" style="background-color: #198754;" data-color="#198754" title="Emerald Green"></div>
+                                                    <div class="square-color-swatch" style="background-color: #dc3545;" data-color="#dc3545" title="Ruby Red"></div>
+                                                    <div class="square-color-swatch" style="background-color: #475569;" data-color="#475569" title="Slate"></div>
+                                                    <div class="square-color-swatch" style="background-color: #0f172a;" data-color="#0f172a" title="Dark Slate"></div>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold">Default Price (₹)</label>
+                                                <input type="number" step="0.01" name="default_price" class="form-control" value="{{ cat.default_price }}" required>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-primary">Update Category</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal to add Seat Category -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('theater.save_seat_category') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Seat Category Tier</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Category Name *</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g. VIP / Recliner / Executive" required>
+                    </div>
+
+                    <!-- Square Box Color Palette -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold d-block">UI Badge Color Code</label>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <input type="color" name="color_code" class="form-control form-control-color color-picker-input" style="width: 48px; height: 38px; cursor: pointer;" value="#0d6efd">
+                            <input type="text" class="form-control font-monospace color-text-input" value="#0d6efd" placeholder="#0d6efd">
+                        </div>
+                        
+                        <label class="form-label text-muted small fw-semibold mb-1">Square Box Color Palette Swatches:</label>
+                        <div class="d-flex flex-wrap gap-2 color-palette-swatches p-2 bg-light rounded-3 border">
+                            <div class="square-color-swatch" style="background-color: #0d6efd;" data-color="#0d6efd" title="Primary Blue"></div>
+                            <div class="square-color-swatch" style="background-color: #6f42c1;" data-color="#6f42c1" title="Purple"></div>
+                            <div class="square-color-swatch" style="background-color: #d63384;" data-color="#d63384" title="Pink"></div>
+                            <div class="square-color-swatch" style="background-color: #fd7e14;" data-color="#fd7e14" title="Orange"></div>
+                            <div class="square-color-swatch" style="background-color: #ffc107;" data-color="#ffc107" title="Gold"></div>
+                            <div class="square-color-swatch" style="background-color: #0dcaf0;" data-color="#0dcaf0" title="Cyan"></div>
+                            <div class="square-color-swatch" style="background-color: #198754;" data-color="#198754" title="Emerald Green"></div>
+                            <div class="square-color-swatch" style="background-color: #dc3545;" data-color="#dc3545" title="Ruby Red"></div>
+                            <div class="square-color-swatch" style="background-color: #475569;" data-color="#475569" title="Slate"></div>
+                            <div class="square-color-swatch" style="background-color: #0f172a;" data-color="#0f172a" title="Dark Slate"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Default Price (₹)</label>
+                        <input type="number" step="0.01" name="default_price" class="form-control" value="200.00" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.square-color-swatch {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.square-color-swatch:hover {
+    transform: scale(1.2);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    z-index: 2;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Square palette swatch click handler
+    $(document).on('click', '.square-color-swatch', function() {
+        const color = $(this).attr('data-color');
+        const modalBody = $(this).closest('.modal-body');
+        modalBody.find('.color-picker-input').val(color);
+        modalBody.find('.color-text-input').val(color);
+    });
+
+    // Sync hex text input with color picker
+    $(document).on('input change', '.color-picker-input', function() {
+        const modalBody = $(this).closest('.modal-body');
+        modalBody.find('.color-text-input').val($(this).val());
+    });
+
+    $(document).on('input change', '.color-text-input', function() {
+        const val = $(this).val();
+        if (/^#[0-9A-F]{6}$/i.test(val)) {
+            const modalBody = $(this).closest('.modal-body');
+            modalBody.find('.color-picker-input').val(val);
+        }
+    });
+});
+</script>
+{% endblock %}

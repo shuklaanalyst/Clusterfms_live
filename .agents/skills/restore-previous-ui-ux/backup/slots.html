@@ -1,0 +1,667 @@
+{% extends "base.html" %}
+
+{% block title %}Parking Slot Master - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('parking.dashboard') }}">Parking Management</a></li>
+<li class="breadcrumb-custom-item active">Parking Slot Master</li>
+{% endblock %}
+
+{% block page_title %}Parking Slot Configuration & Resident Assignments{% endblock %}
+
+{% block content %}
+<style>
+    .slot-form .form-label { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #495057; }
+    .slot-form .form-control, .slot-form .form-select { font-size: 0.9rem; padding: 0.475rem 0.75rem; border-radius: 8px; }
+    .slots-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: #495057; font-weight: 700; padding: 0.75rem 1rem !important; white-space: nowrap; }
+    .slots-table td { font-size: 0.88rem; padding: 0.75rem 1rem !important; vertical-align: middle; }
+    .slots-table .badge { font-size: 0.72rem; font-weight: 600; padding: 0.35em 0.7em; border-radius: 6px; }
+    .nav-pills .nav-link { color: #4b5563; border-radius: 10px !important; font-size: 0.9rem; }
+    .nav-pills .nav-link.active { background-color: #1e3a8a !important; color: #fff !important; }
+    .nav-pills .nav-link:hover:not(.active) { color: #1e3a8a; background-color: #f3f4f6; }
+</style>
+
+<div class="row g-3">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px; overflow: hidden;">
+            <div class="card-header bg-white border-bottom p-3">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <ul class="nav nav-pills gap-2" id="parkingTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active px-4 py-2 fw-semibold d-flex align-items-center gap-2" id="slots-list-tab" data-bs-toggle="tab" data-bs-target="#slots-list" type="button" role="tab" aria-controls="slots-list" aria-selected="true">
+                                <i class="fa-solid fa-list-check"></i> All Configured Slots
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link px-4 py-2 fw-semibold d-flex align-items-center gap-2" id="create-slot-tab" data-bs-toggle="tab" data-bs-target="#create-slot" type="button" role="tab" aria-controls="create-slot" aria-selected="false">
+                                <i class="fa-solid fa-square-plus"></i> Create Parking Slot
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="input-group input-group-sm border" style="border-radius: 8px; max-width: 220px; overflow: hidden; background-color: #fff;">
+                            <span class="input-group-text bg-white border-0 text-muted px-2"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" class="form-control border-0 px-1" id="custom-search-input" placeholder="Search slots..." style="font-size: 0.85rem; outline: none; box-shadow: none; height: 36px;">
+                        </div>
+                        <button class="btn btn-outline-success btn-sm fw-bold px-3 py-2 d-flex align-items-center gap-2" style="border-radius:8px; font-size: 0.85rem; height: 36px;" type="button" data-bs-toggle="collapse" data-bs-target="#bulkImportCollapse" aria-expanded="false" aria-controls="bulkImportCollapse">
+                            <i class="fa-solid fa-file-excel"></i> Bulk Import
+                        </button>
+                        <span class="badge bg-secondary rounded-pill px-3 py-2 d-flex align-items-center justify-content-center" style="font-size:0.8rem; background-color: #6b7280 !important; height: 36px;">{{ slots|length }} Configured</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapsible Excel Bulk Import Drawer -->
+            <div class="collapse border-bottom" id="bulkImportCollapse">
+                <div class="p-4 bg-light slot-form">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-file-excel text-success me-2"></i>Bulk Import Parking Slots (Excel)</h6>
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary fw-semibold mb-1">Step 1: Download Template</label>
+                            <a href="{{ url_for('parking.download_slot_template') }}" class="btn btn-outline-success w-100 fw-bold py-2" style="border-radius:8px;">
+                                <i class="fa-solid fa-download me-1"></i> Download Template
+                            </a>
+                        </div>
+                        <div class="col-md-8">
+                            <form method="POST" action="{{ url_for('parking.upload_slots_excel') }}" enctype="multipart/form-data" class="row g-2 align-items-end">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="col-sm-8">
+                                    <label class="form-label text-secondary fw-semibold mb-1">Step 2: Upload Excel File</label>
+                                    <input type="file" class="form-control border bg-white py-2" name="excel_file" accept=".xlsx, .xls" required style="border-radius:8px;">
+                                </div>
+                                <div class="col-sm-4">
+                                    <button type="submit" class="btn btn-success w-100 fw-bold py-2" style="border-radius:8px;">
+                                        <i class="fa-solid fa-upload me-1"></i> Upload Slots
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="parkingTabContent">
+                <!-- Tab 1: All Configured Slots -->
+                <div class="tab-pane fade show active" id="slots-list" role="tabpanel" aria-labelledby="slots-list-tab">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 slots-table" id="slots-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Parking number</th>
+                                    <th>Cluster</th>
+                                    <th>Floor / Zone</th>
+                                    <th>Category</th>
+                                    <th>Assigned Resident</th>
+                                    <th>Flat Number</th>
+                                    <th>Assigned Vehicle</th>
+                                    <th>Type of Parking</th>
+                                    <th>Monthly Rent (INR)</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Create Parking Slot -->
+                <div class="tab-pane fade" id="create-slot" role="tabpanel" aria-labelledby="create-slot-tab">
+                    <form method="POST" action="{{ url_for('parking.slots') }}" class="p-4 bg-white slot-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        <div class="row g-4">
+                            <!-- Left Side: Basic Slot Configuration -->
+                            <div class="col-md-6 border-end pe-md-4">
+                                <h5 class="fw-bold mb-4 text-primary"><i class="fa-solid fa-gears me-2"></i>Slot Details</h5>
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label text-secondary fw-semibold">Parking number <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control border" name="slot_number" required placeholder="e.g. P1-001">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label text-secondary fw-semibold">Floor Level <span class="text-danger">*</span></label>
+                                        <select class="form-select border" name="floor" id="create-floor" required>
+                                            <option value="Open" title="Open Area Parking">Open</option>
+                                            <option value="LG" title="Lower Ground">LG</option>
+                                            <option value="UG" title="Upper Ground">UG</option>
+                                            <option value="P1" title="Parking Floor 1">P1</option>
+                                            {% for i in range(2, 21) %}
+                                            <option value="P{{ i }}" title="Parking Floor {{ i }}">P{{ i }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label text-secondary fw-semibold">Zone</label>
+                                        <select class="form-select border" name="zone" id="create-zone">
+                                            <option value="">-- No Zone --</option>
+                                            {% for z in zones %}
+                                            <option value="{{ z.name }}" data-floor="{{ z.floor }}">{{ z.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label text-secondary fw-semibold">Category <span class="text-danger">*</span></label>
+                                        <select class="form-select border" name="parking_type">
+                                            <option value="Resident">Resident</option>
+                                            <option value="Visitor">Visitor</option>
+                                            <option value="EV">EV Charging</option>
+                                            <option value="Reserved">Reserved</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label text-secondary fw-semibold">Cluster</label>
+                                        <select class="form-select border" name="cluster_id" id="create-cluster-id">
+                                            <option value="">-- None --</option>
+                                            {% for c in clusters %}
+                                            <option value="{{ c.id }}">{{ c.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label text-secondary fw-semibold">Status</label>
+                                        <select class="form-select border" name="status">
+                                            <option value="Available">Available</option>
+                                            <option value="Reserved">Reserved</option>
+                                            <option value="Blocked">Blocked</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Side: Ownership & Assignments -->
+                            <div class="col-md-6 ps-md-4">
+                                <h5 class="fw-bold mb-4 text-primary"><i class="fa-solid fa-user-pen me-2"></i>Ownership & Assignment</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label text-secondary fw-semibold">Type of Parking <span class="text-danger">*</span></label>
+                                    <select class="form-select border" name="ownership_type" id="create-ownership-type" required>
+                                        <option value="Own" selected>Owner</option>
+                                        <option value="Rent from Resident">Rent from Resident</option>
+                                        <option value="Rent from Apex">Rent from Apex</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3" id="create-monthly-rent-container" style="display: none;">
+                                    <label class="form-label text-secondary fw-semibold">Parking Monthly Rent (INR)</label>
+                                    <input type="number" step="0.01" class="form-control border" name="monthly_rent" id="create-monthly-rent" placeholder="Optional monthly rent amount">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label text-secondary fw-semibold">Target Resident</label>
+                                    <select class="form-select border" name="resident_id" id="create-resident-id">
+                                        <option value="" data-vehicle="">-- None --</option>
+                                        {% for r in residents %}
+                                        {% set vehs = r.get_vehicle_details_list() %}
+                                        {% set v_num = 'NA' %}
+                                        {% if vehs %}
+                                            {% set primary = vehs[0] %}
+                                            {% set num = primary.get('number', '') | string | trim %}
+                                            {% set t = primary.get('type', '') | string | trim %}
+                                            {% set std_types = ['CAR', 'SUV', 'SEDAN', 'HATCHBACK', 'BIKE', 'SCOOTER', '2 WHEELER', '4 WHEELER', 'EV', 'NA', 'NONE', ''] %}
+                                            {% if num and num.upper() not in ['NA', 'NONE', ''] %}
+                                                {% set v_num = num %}
+                                            {% elif t and t.upper() not in std_types %}
+                                                {% set v_num = t %}
+                                            {% else %}
+                                                {% set v_num = num if num else (t if t else 'NA') %}
+                                            {% endif %}
+                                        {% endif %}
+                                        <option value="{{ r.id }}" data-vehicle="{{ v_num }}">{{ r.name }} - Flat {{ r.flat.flat_number }} ({{ r.tower.name }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label text-secondary fw-semibold">Vehicle Number <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control border" name="assigned_vehicle_number" id="create-assigned-vehicle" required placeholder="e.g. MH12AB1234">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="border-top pt-3 d-flex justify-content-end gap-2">
+                            <button type="reset" class="btn btn-light border px-4 fw-semibold" style="border-radius: 8px;">Reset Form</button>
+                            <button type="submit" class="btn btn-primary px-5 fw-bold" style="border-radius: 8px;">
+                                <i class="fa-solid fa-circle-check me-2"></i>Create Parking Slot
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+</div>
+
+<!-- Edit Slot Modal (Compact) -->
+<div class="modal fade" id="editSlotModal" tabindex="-1" aria-labelledby="editSlotModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" id="edit-form" method="POST" action="">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header py-2 px-3">
+                <h6 class="modal-title fw-bold" id="editSlotModalLabel"><i class="fa-solid fa-pen-to-square me-2 text-primary"></i>Edit Parking Slot</h6>
+                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body bg-light slot-form px-3 py-2">
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label">Parking number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control border" name="slot_number" id="edit-slot-number" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Floor Level <span class="text-danger">*</span></label>
+                        <select class="form-select border" name="floor" id="edit-floor" required>
+                            <option value="Open" title="Open Area Parking">Open</option>
+                            <option value="LG" title="Lower Ground">LG</option>
+                            <option value="UG" title="Upper Ground">UG</option>
+                            <option value="P1" title="Parking Floor 1">P1</option>
+                            {% for i in range(2, 21) %}
+                            <option value="P{{ i }}" title="Parking Floor {{ i }}">P{{ i }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label">Zone</label>
+                        <select class="form-select border" name="zone" id="edit-zone">
+                            <option value="">-- No Zone --</option>
+                            {% for z in zones %}
+                            <option value="{{ z.name }}" data-floor="{{ z.floor }}">{{ z.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Category <span class="text-danger">*</span></label>
+                        <select class="form-select border" name="parking_type" id="edit-parking-type">
+                            <option value="Resident">Resident</option>
+                            <option value="Visitor">Visitor</option>
+                            <option value="EV">EV Charging</option>
+                            <option value="Reserved">Reserved</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Cluster</label>
+                    <select class="form-select border" name="cluster_id" id="edit-cluster-id">
+                        <option value="">-- None --</option>
+                        {% for c in clusters %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Status</label>
+                    <select class="form-select border" name="status" id="edit-status">
+                        <option value="Available">Available</option>
+                        <option value="Occupied">Occupied</option>
+                        <option value="Reserved">Reserved</option>
+                        <option value="Blocked">Blocked</option>
+                    </select>
+                </div>
+
+                <div class="mb-2">
+                    <label class="form-label">Type of Parking <span class="text-danger">*</span></label>
+                    <select class="form-select border" name="ownership_type" id="edit-ownership-type" required>
+                        <option value="Own">Owner</option>
+                        <option value="Rent from Resident">Rent from Resident</option>
+                        <option value="Rent from Apex">Rent from Apex</option>
+                    </select>
+                </div>
+
+                <div class="mb-2" id="edit-monthly-rent-container" style="display: none;">
+                    <label class="form-label">Parking Monthly Rent (INR)</label>
+                    <input type="number" step="0.01" class="form-control border" name="monthly_rent" id="edit-monthly-rent" placeholder="Optional monthly rent amount">
+                </div>
+
+                <div class="section-divider">
+                    <div class="section-title"><i class="fa-solid fa-link me-1"></i>Resident & Vehicle</div>
+                    
+                    <div class="mb-2">
+                        <label class="form-label">Target Resident</label>
+                        <select class="form-select border" name="resident_id" id="edit-resident-id">
+                            <option value="" data-vehicle="">-- None --</option>
+                            {% for r in residents %}
+                            {% set vehs = r.get_vehicle_details_list() %}
+                            {% set v_num = 'NA' %}
+                            {% if vehs %}
+                                {% set primary = vehs[0] %}
+                                {% set num = primary.get('number', '') | string | trim %}
+                                {% set t = primary.get('type', '') | string | trim %}
+                                {% set std_types = ['CAR', 'SUV', 'SEDAN', 'HATCHBACK', 'BIKE', 'SCOOTER', '2 WHEELER', '4 WHEELER', 'EV', 'NA', 'NONE', ''] %}
+                                {% if num and num.upper() not in ['NA', 'NONE', ''] %}
+                                    {% set v_num = num %}
+                                {% elif t and t.upper() not in std_types %}
+                                    {% set v_num = t %}
+                                {% else %}
+                                    {% set v_num = num if num else (t if t else 'NA') %}
+                                {% endif %}
+                            {% endif %}
+                            <option value="{{ r.id }}" data-vehicle="{{ v_num }}">{{ r.name }} - Flat {{ r.flat.flat_number }} ({{ r.tower.name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Vehicle Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control border" name="assigned_vehicle_number" id="edit-assigned-vehicle" required placeholder="e.g. MH12AB1234">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-white border-top py-2 px-3">
+                <button type="button" class="btn btn-light border btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary fw-bold btn-sm px-3">Save Changes</button>
+            </div>
+        </form>
+</div>
+</div>
+
+<!-- View Slot Modal (Compact) -->
+<div class="modal fade" id="viewSlotModal" tabindex="-1" aria-labelledby="viewSlotModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+            <div class="modal-header bg-light border-bottom-0 py-3" style="border-radius: 16px 16px 0 0;">
+                <h6 class="modal-title fw-bold text-dark" id="viewSlotModalLabel">
+                    <i class="fa-solid fa-square-parking me-2 text-primary"></i>Parking Slot Details
+                </h6>
+                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 bg-light slot-form">
+                <div class="card border-0 shadow-sm mb-3" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="small text-muted mb-1 d-block">Parking number</label>
+                                <div class="fw-bold text-dark fs-5" id="view-slot-number"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted mb-1 d-block">Status</label>
+                                <div id="view-status-badge"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted mb-1 d-block">Floor Level</label>
+                                <div class="fw-semibold text-dark" id="view-floor"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted mb-1 d-block">Zone</label>
+                                <div class="fw-semibold text-dark" id="view-zone"></div>
+                            </div>
+                            <div class="col-6">
+                                <label class="small text-muted mb-1 d-block">Cluster</label>
+                                <div class="fw-semibold text-dark" id="view-cluster"></div>
+                            </div>
+                            <div class="col-12 pt-1">
+                                <label class="small text-muted mb-1 d-block">Category</label>
+                                <span class="badge bg-light text-dark border px-3 py-1" id="view-parking-type"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-header bg-white border-bottom-0 py-2 px-3 fw-bold small text-muted">
+                        <i class="fa-solid fa-link me-1"></i>Resident & Vehicle Assignment
+                    </div>
+                    <div class="card-body p-3 pt-0">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="small text-muted mb-1 d-block">Assigned Resident</label>
+                                <div class="fw-bold text-primary fs-6" id="view-resident-name"></div>
+                                <div class="small text-muted" id="view-resident-flat"></div>
+                            </div>
+                            <div class="col-12">
+                                <label class="small text-muted mb-1 d-block">Vehicle Number</label>
+                                <div class="fw-bold text-dark fs-6" id="view-assigned-vehicle"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-top-0 py-2 px-3" style="border-radius: 0 0 16px 16px;">
+                <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal" style="border-radius: 8px;">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Keep reference to all original zone options
+    const originalZones = [
+        {% for z in zones %}
+        { value: "{{ z.name }}", text: "{{ z.name }}", floor: "{{ z.floor }}" },
+        {% endfor %}
+    ];
+
+    function filterZonesDropdown(selectedFloor, dropdownElement, selectedValue) {
+        if (!dropdownElement) return;
+        
+        // Clear options
+        dropdownElement.innerHTML = '';
+        
+        // Add back '-- No Zone --' option
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = '-- No Zone --';
+        dropdownElement.appendChild(emptyOpt);
+        
+        // Add matching options
+        originalZones.forEach(zone => {
+            if (zone.value && zone.floor === selectedFloor) {
+                const opt = document.createElement('option');
+                opt.value = zone.value;
+                opt.textContent = zone.text;
+                opt.setAttribute('data-floor', zone.floor);
+                dropdownElement.appendChild(opt);
+            }
+        });
+        
+        if (selectedValue) {
+            dropdownElement.value = selectedValue;
+        } else {
+            dropdownElement.value = '';
+        }
+    }
+
+    function openViewModal(slotNumber, floor, zone, parkingType, status, residentName, residentFlat, assignedVehicle, clusterName) {
+        document.getElementById('view-slot-number').textContent = slotNumber;
+        document.getElementById('view-floor').textContent = floor;
+        document.getElementById('view-zone').textContent = zone || 'N/A';
+        document.getElementById('view-cluster').textContent = clusterName || '-';
+        document.getElementById('view-parking-type').textContent = parkingType;
+        
+        // Status Badge
+        const statusContainer = document.getElementById('view-status-badge');
+        statusContainer.innerHTML = '';
+        const badge = document.createElement('span');
+        badge.className = 'badge px-3 py-1 border-0';
+        if (status === 'Available') {
+            badge.classList.add('bg-success-subtle', 'text-success');
+            badge.textContent = 'Available';
+        } else if (status === 'Occupied') {
+            badge.classList.add('bg-danger-subtle', 'text-danger');
+            badge.textContent = 'Occupied';
+        } else if (status === 'Reserved') {
+            badge.classList.add('bg-primary-subtle', 'text-primary');
+            badge.textContent = 'Reserved';
+        } else {
+            badge.classList.add('bg-secondary-subtle', 'text-secondary');
+            badge.textContent = 'Blocked';
+        }
+        statusContainer.appendChild(badge);
+
+        // Resident Details
+        if (residentName && residentName !== 'None') {
+            document.getElementById('view-resident-name').textContent = residentName;
+            document.getElementById('view-resident-flat').textContent = residentFlat;
+            document.getElementById('view-resident-flat').style.display = 'block';
+        } else {
+            document.getElementById('view-resident-name').textContent = 'No Assigned Resident';
+            document.getElementById('view-resident-flat').style.display = 'none';
+        }
+
+        document.getElementById('view-assigned-vehicle').textContent = assignedVehicle || 'N/A';
+
+        // Show Modal
+        const viewModal = new bootstrap.Modal(document.getElementById('viewSlotModal'));
+        viewModal.show();
+    }
+
+    function toggleMonthlyRentField(selectId, containerId) {
+        const select = document.getElementById(selectId);
+        const container = document.getElementById(containerId);
+        if (select && container) {
+            const val = select.value;
+            if (val === 'Rent from Apex' || val === 'Rent from Resident') {
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+                const input = container.querySelector('input');
+                if (input) input.value = '';
+            }
+        }
+    }
+
+    function openEditModal(id, slotNumber, floor, zone, parkingType, status, residentId, assignedVehicle, ownershipType, clusterId, monthlyRent) {
+        // Set action URL
+        document.getElementById('edit-form').action = `/parking/slot/edit/${id}`;
+        
+        // Fill fields
+        document.getElementById('edit-slot-number').value = slotNumber;
+        document.getElementById('edit-floor').value = floor;
+        
+        // Filter edit zone options first and select current zone value
+        const eZone = document.getElementById('edit-zone');
+        filterZonesDropdown(floor, eZone, zone);
+        
+        document.getElementById('edit-parking-type').value = parkingType;
+        document.getElementById('edit-status').value = status;
+        document.getElementById('edit-ownership-type').value = ownershipType || 'Own';
+        document.getElementById('edit-monthly-rent').value = monthlyRent || '';
+        document.getElementById('edit-cluster-id').value = clusterId || '';
+        document.getElementById('edit-resident-id').value = residentId;
+        document.getElementById('edit-assigned-vehicle').value = assignedVehicle;
+        
+        // Dynamic visibility check
+        toggleMonthlyRentField('edit-ownership-type', 'edit-monthly-rent-container');
+
+        // Show Modal
+        const editModal = new bootstrap.Modal(document.getElementById('editSlotModal'));
+        editModal.show();
+    }
+
+    $(document).ready(function() {
+        // Setup dynamic zone filtering for Create form
+        const cFloor = document.getElementById('create-floor');
+        const cZone = document.getElementById('create-zone');
+        if (cFloor && cZone) {
+            cFloor.addEventListener('change', function() {
+                filterZonesDropdown(cFloor.value, cZone, null);
+            });
+            // Initial filter
+            filterZonesDropdown(cFloor.value, cZone, null);
+        }
+
+        // Setup dynamic zone filtering for Edit form
+        const eFloor = document.getElementById('edit-floor');
+        const eZone = document.getElementById('edit-zone');
+        if (eFloor && eZone) {
+            eFloor.addEventListener('change', function() {
+                filterZonesDropdown(eFloor.value, eZone, null);
+            });
+        }
+        // Setup dynamic monthly rent display
+        const cOwnership = document.getElementById('create-ownership-type');
+        if (cOwnership) {
+            cOwnership.addEventListener('change', function() {
+                toggleMonthlyRentField('create-ownership-type', 'create-monthly-rent-container');
+            });
+            // Initial trigger
+            toggleMonthlyRentField('create-ownership-type', 'create-monthly-rent-container');
+        }
+        const eOwnership = document.getElementById('edit-ownership-type');
+        if (eOwnership) {
+            eOwnership.addEventListener('change', function() {
+                toggleMonthlyRentField('edit-ownership-type', 'edit-monthly-rent-container');
+            });
+        }
+
+
+        const table = $('#slots-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ url_for('parking.slots_api_data') }}"
+            },
+            pageLength: 10,
+            lengthMenu: [ [10, 25, 50, -1], [10, 25, 50, "All"] ],
+            ordering: true,
+            info: true,
+            searching: true,
+            dom: 'rt<"d-flex justify-content-between align-items-center mt-2"ip>',
+            columns: [
+                { data: 0 },
+                { data: 1, orderable: false },
+                { data: 2 },
+                { data: 3 },
+                { data: 4, orderable: false },
+                { data: 5, orderable: false },
+                { data: 6, orderable: false },
+                { data: 7 },
+                { data: 8 },
+                { data: 9 },
+                { data: 10, orderable: false }
+            ]
+        });
+
+        // Link custom search input
+        $('#custom-search-input').on('keyup input', function() {
+            table.search($(this).val()).draw();
+        });
+
+        // Auto-populate vehicle number for Create form — live API call for fresh data
+        $('#create-resident-id').on('change', function() {
+            const residentId = $(this).val();
+            if (!residentId) {
+                $('#create-assigned-vehicle').val('');
+                return;
+            }
+            $.getJSON(`/parking/api/resident-vehicle/${residentId}`, function(data) {
+                $('#create-assigned-vehicle').val(data.vehicle_number || 'NA');
+            }).fail(function() {
+                // Fallback to data-vehicle attribute if API fails
+                const vehicle = $('#create-resident-id option:selected').attr('data-vehicle');
+                $('#create-assigned-vehicle').val(vehicle || 'NA');
+            });
+        });
+
+        // Auto-populate vehicle number for Edit modal — live API call for fresh data
+        $('#edit-resident-id').on('change', function() {
+            const residentId = $(this).val();
+            if (!residentId) {
+                $('#edit-assigned-vehicle').val('');
+                return;
+            }
+            $.getJSON(`/parking/api/resident-vehicle/${residentId}`, function(data) {
+                $('#edit-assigned-vehicle').val(data.vehicle_number || 'NA');
+            }).fail(function() {
+                // Fallback to data-vehicle attribute if API fails
+                const vehicle = $('#edit-resident-id option:selected').attr('data-vehicle');
+                $('#edit-assigned-vehicle').val(vehicle || 'NA');
+            });
+        });
+    });
+</script>
+{% endblock %}

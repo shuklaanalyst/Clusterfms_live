@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}My Ticket History - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Sub-navigation Pills -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="nav nav-pills gap-2">
+            <a href="{{ url_for('theater.index') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                <i class="fa-solid fa-clapperboard me-1"></i> Browse Movies
+            </a>
+            <a href="{{ url_for('theater.my_tickets') }}" class="nav-link active rounded-pill fw-bold">
+                <i class="fa-solid fa-ticket me-1"></i> My Tickets / Passes
+            </a>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800 fw-bold">
+                <i class="fa-solid fa-ticket-simple text-danger me-2"></i>My Movie Tickets & Passes
+            </h1>
+            <p class="text-muted mb-0">View active tickets, download digital QR passes, or request ticket cancellations.</p>
+        </div>
+        <a href="{{ url_for('theater.index') }}" class="btn btn-danger rounded-pill">
+            <i class="fa-solid fa-plus me-1"></i> Book New Movie
+        </a>
+    </div>
+
+    <!-- Tickets List -->
+    <div class="row g-4 mb-4">
+        {% if bookings %}
+            {% for b in bookings %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-sm border-0 h-100 rounded-4 overflow-hidden">
+                    <div class="card-header p-3 bg-light d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-primary">{{ b.booking_reference }}</span>
+                        <span class="badge {% if b.booking_status == 'Confirmed' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ b.booking_status }}
+                        </span>
+                    </div>
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-dark mb-1">{{ b.schedule.movie.title }}</h5>
+                        <div class="small text-muted mb-2">{{ b.schedule.theater.name }} • {{ b.schedule.screen.screen_name }}</div>
+                        
+                        <div class="p-3 bg-light rounded-3 mb-3">
+                            <div class="d-flex justify-content-between small text-dark mb-1">
+                                <span>Show Date & Time:</span>
+                                <strong>{{ b.schedule.show_date.strftime('%d %b %Y') }} @ {{ b.schedule.start_time.strftime('%I:%M %p') }}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small text-dark">
+                                <span>Seats:</span>
+                                <strong class="text-primary">
+                                    {% for item in b.items %}{{ item.seat_number }}{% if not loop.last %}, {% endif %}{% endfor %}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="small text-muted d-block">Total Amount</span>
+                                <strong class="text-success fs-5">₹{{ "%.2f"|format(b.total_amount) }}</strong>
+                            </div>
+                            <div class="d-flex gap-2">
+                                {% if b.booking_status == 'Confirmed' %}
+                                <a href="{{ url_for('theater.view_ticket', booking_ref=b.booking_reference) }}" class="btn btn-primary btn-sm rounded-pill">
+                                    <i class="fa-solid fa-qrcode me-1"></i> View Ticket
+                                </a>
+                                <button type="button" class="btn btn-outline-success btn-sm rounded-pill btn-email-ticket" data-booking-id="{{ b.id }}" title="Email ticket to registered email">
+                                    <i class="fa-solid fa-envelope me-1"></i> Email Ticket
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm rounded-pill btnCancelTicket" data-id="{{ b.id }}" data-ref="{{ b.booking_reference }}">
+                                    Cancel
+                                </button>
+                                {% else %}
+                                <span class="badge bg-secondary p-2">Refunded ₹{{ "%.2f"|format(b.refund_amount) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-ticket-simple fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No tickets booked yet.</h5>
+                <a href="{{ url_for('theater.index') }}" class="btn btn-primary mt-2">Browse Movies</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.btnCancelTicket').click(function() {
+        const bId = $(this).attr('data-id');
+        const bRef = $(this).attr('data-ref');
+
+        if (confirm(`Are you sure you want to cancel ticket booking ${bRef}? Cancellation rules will apply.`)) {
+            const reason = prompt('Please specify a reason for cancellation:', 'Schedule change');
+            if (reason === null) return;
+
+            $.ajax({
+                url: `/theater/api/cancel-booking/${bId}`,
+                type: "POST",
+                headers: { "X-CSRFToken": "{{ csrf_token() }}" },
+                data: { reason: reason },
+                success: function(resp) {
+                    if (resp.success) {
+                        alert(resp.message);
+                        location.reload();
+                    } else {
+                        alert(resp.message || 'Failed to cancel booking.');
+                    }
+                },
+                error: function(xhr) {
+                    const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Error processing cancellation.';
+                    alert(msg);
+                }
+            });
+        }
+    });
+
+    $('.btn-email-ticket').click(function() {
+        const btn = $(this);
+        const bookingId = btn.attr('data-booking-id');
+        
+        btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i> Sending...');
+
+        $.ajax({
+            url: "/theater/api/email-ticket/" + bookingId,
+            type: "POST",
+            contentType: "application/json",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token() }}"
+            },
+            data: JSON.stringify({}),
+            success: function(res) {
+                btn.removeClass('btn-outline-success').addClass('btn-success')
+                   .html('<i class="fa-solid fa-circle-check me-1"></i> Sent!');
+                alert(res.message);
+                setTimeout(function() {
+                    btn.prop('disabled', false).removeClass('btn-success').addClass('btn-outline-success')
+                       .html('<i class="fa-solid fa-envelope me-1"></i> Email Ticket');
+                }, 3000);
+            },
+            error: function(xhr) {
+                const err = xhr.responseJSON ? xhr.responseJSON.message : 'Error sending email.';
+                alert(err);
+                btn.prop('disabled', false).html('<i class="fa-solid fa-envelope me-1"></i> Email Ticket');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

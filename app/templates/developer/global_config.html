@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Global Platform Configuration — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="max-width: 850px;">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 mb-0 text-slate-800 fw-bold">Global Platform Configuration</h1>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">Define default trial settings, default limits, and module configurations for newly created societies.</p>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('developer.global_config') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-clock text-primary me-2"></i>Default Subscription Behavior</h6>
+                <div class="row g-3 mb-4">
+                    <!-- Default Trial Days -->
+                    <div class="col-md-6">
+                        <label for="platform_default_trial_days" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Default Trial Period (Days)</label>
+                        <input type="number" class="form-control form-control-sm" id="platform_default_trial_days" name="platform_default_trial_days" 
+                               value="{{ settings.get('platform_default_trial_days') or '14' }}" min="1" required placeholder="e.g. 14">
+                        <div class="form-text" style="font-size: 0.7rem;">Trial subscription duration for fresh tenant registrations.</div>
+                    </div>
+                </div>
+
+                <hr class="text-slate-200 my-4">
+
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-list-numeric text-primary me-2"></i>Default Onboarding Account Limits</h6>
+                <div class="row g-3 mb-4">
+                    <!-- Default Users Limit -->
+                    <div class="col-md-6">
+                        <label for="platform_default_user_limit" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Default Max Users</label>
+                        <input type="number" class="form-control form-control-sm" id="platform_default_user_limit" name="platform_default_user_limit" 
+                               value="{{ settings.get('platform_default_user_limit') or '1000' }}" min="1" required>
+                    </div>
+
+                    <!-- Default Tower Limit -->
+                    <div class="col-md-6">
+                        <label for="platform_default_tower_limit" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Default Max Towers</label>
+                        <input type="number" class="form-control form-control-sm" id="platform_default_tower_limit" name="platform_default_tower_limit" 
+                               value="{{ settings.get('platform_default_tower_limit') or '12' }}" min="1" required>
+                    </div>
+
+                    <!-- Default Visitor Entries Limit -->
+                    <div class="col-md-6">
+                        <label for="platform_default_visitor_limit" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Default Max Monthly Visitors</label>
+                        <input type="number" class="form-control form-control-sm" id="platform_default_visitor_limit" name="platform_default_visitor_limit" 
+                               value="{{ settings.get('platform_default_visitor_limit') or '5000' }}" min="1" required>
+                    </div>
+
+                    <!-- Default Bookable Facilities Limit -->
+                    <div class="col-md-6">
+                        <label for="platform_default_facility_limit" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Default Max Bookable Facilities</label>
+                        <input type="number" class="form-control form-control-sm" id="platform_default_facility_limit" name="platform_default_facility_limit" 
+                               value="{{ settings.get('platform_default_facility_limit') or '20' }}" min="1" required>
+                    </div>
+                </div>
+
+                <hr class="text-slate-200 my-4">
+
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-cubes text-primary me-2"></i>Default Active Modules</h6>
+                <p class="text-muted" style="font-size: 0.75rem;">Check the default active module packages pre-enabled for newly registered tenant societies:</p>
+                <div class="row g-3 mb-4">
+                    {% for feat in all_features %}
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="features" value="{{ feat.code }}" id="feat_{{ feat.code }}"
+                                   {% if feat.code in enabled_defaults %}checked{% endif %}>
+                            <label class="form-check-label text-slate-800 fw-semibold" for="feat_{{ feat.code }}" style="font-size: 0.8rem;">
+                                {{ feat.name }}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-sm btn-primary px-4"><i class="fa-solid fa-save me-1"></i>Save System Configurations</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,879 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Master Data</li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('masters.list_residents') }}">Residents</a></li>
+<li class="breadcrumb-custom-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .glass-card {
+        border: 1px solid rgba(226, 232, 240, 0.8) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05) !important;
+        background: #ffffff !important;
+    }
+    .form-card {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        background: #ffffff !important;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01) !important;
+        overflow: hidden;
+    }
+    .form-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02) !important;
+        border-color: #6366f1 !important;
+    }
+    .card-header-custom {
+        background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%) !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        padding: 12px 18px !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+    }
+    .card-header-custom .section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+    .icon-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+    .badge-personal { background: rgba(99, 102, 241, 0.1); color: #6366f1; }
+    .badge-owners { background: rgba(13, 148, 136, 0.1); color: #0d9488; }
+    .badge-location { background: rgba(2, 132, 199, 0.1); color: #0284c7; }
+    .badge-vehicles { background: rgba(217, 119, 6, 0.1); color: #d97706; }
+    .badge-additional { background: rgba(219, 39, 119, 0.1); color: #db2777; }
+    .badge-mortgage { background: rgba(225, 29, 72, 0.1); color: #e11d48; }
+
+    .toggle-icon-badge {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+    .card-header-custom:hover .toggle-icon-badge {
+        background: #e2e8f0;
+    }
+    .card-header-custom .fa-plus {
+        display: none;
+    }
+    .card-header-custom .fa-minus {
+        display: inline-block;
+        color: #64748b;
+        font-size: 0.75rem;
+    }
+    .card-header-custom.collapsed .fa-plus {
+        display: inline-block;
+        color: #6366f1;
+        font-size: 0.75rem;
+    }
+    .card-header-custom.collapsed .fa-minus {
+        display: none;
+    }
+    .form-control-custom, .form-select {
+        border-radius: 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 8px 14px !important;
+        font-size: 0.85rem !important;
+        transition: all 0.25s ease-in-out !important;
+        background-color: #f8fafc;
+    }
+    .form-control-custom:hover, .form-select:hover {
+        border-color: #94a3b8 !important;
+        background-color: #ffffff;
+    }
+    .form-control-custom:focus, .form-select:focus {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15) !important;
+        outline: none !important;
+        background-color: #ffffff !important;
+    }
+    .form-label-custom {
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        color: #475569 !important;
+        margin-bottom: 5px !important;
+        display: inline-block;
+    }
+    .location-summary-box {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(79, 70, 229, 0.03));
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 10px;
+        padding: 10px 14px;
+    }
+    .loc-label {
+        font-size: 0.62rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        display: block;
+        margin-bottom: 2px;
+    }
+    .loc-value {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    .location-edit-zone {
+        border: 1px dashed rgba(99, 102, 241, 0.3);
+        border-radius: 10px;
+        padding: 12px;
+        background: rgba(99, 102, 241, 0.01);
+        margin-top: 4px;
+    }
+    .btn-animate {
+        transition: all 0.25s ease-in-out !important;
+        border-radius: 10px !important;
+    }
+    .btn-animate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08) !important;
+    }
+    .btn-animate:active {
+        transform: translateY(0);
+    }
+    .sticky-action-bar {
+        position: sticky;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.85) !important;
+        backdrop-filter: blur(14px) !important;
+        -webkit-backdrop-filter: blur(14px) !important;
+        border-top: 1px solid #e2e8f0;
+        padding: 14px 24px;
+        z-index: 1020;
+        box-shadow: 0 -10px 30px -5px rgba(0, 0, 0, 0.06) !important;
+        margin-left: -1rem;
+        margin-right: -1rem;
+        margin-bottom: -1rem;
+        border-bottom-left-radius: 20px;
+        border-bottom-right-radius: 20px;
+    }
+    .invalid-feedback-realtime {
+        animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-3px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-11 col-lg-12">
+        <div class="card glass-card shadow-sm border-0">
+            <div class="card-body p-3">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0" style="font-size: 1.15rem; letter-spacing: -0.02em;">
+                        <i class="fa-solid fa-address-card text-primary me-2"></i> Resident Profile Portal
+                    </h5>
+                    {% if resident is defined and resident %}
+                        {% set res_photo = resident.profile_photo or (resident.user.profile_picture if resident.user else None) %}
+                        {% if res_photo and res_photo not in ['', 'None', 'none', 'null', None] %}
+                        <img src="{{ url_for('static', filename='uploads/profile_pics/' + res_photo) }}" class="rounded-circle border" style="width: 44px; height: 44px; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.08);" alt="Profile Picture" onerror="this.style.display='none';">
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <form method="POST" id="resident-form">
+                    {{ form.csrf_token }}
+
+                    <div class="row g-3">
+                        <!-- ═══ LEFT COLUMN ═══ -->
+                        <div class="col-lg-6">
+                            
+                            <!-- Card 1: Personal Information -->
+                            <div class="card form-card">
+                                <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#collapsePersonal" aria-expanded="true">
+                                    <span class="section-title">
+                                        <span class="icon-badge badge-personal"><i class="fa-solid fa-user"></i></span>Personal Information
+                                    </span>
+                                    <div class="toggle-icon-badge">
+                                        <i class="fa-solid fa-minus"></i>
+                                        <i class="fa-solid fa-plus"></i>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="collapsePersonal">
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Resident Name <span class="text-danger">*</span></label>
+                                                {{ form.name(class="form-control form-control-custom", id="name", placeholder="e.g. Amit Kumar") }}
+                                                {% for error in form.name.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Occupancy Type <span class="text-danger">*</span></label>
+                                                {{ form.type(class="form-select form-control-custom", id="type") }}
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Mobile Number <span class="text-danger">*</span></label>
+                                                {{ form.mobile(class="form-control form-control-custom", id="mobile", placeholder="e.g. 9876543210") }}
+                                                {% for error in form.mobile.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Email Address <span class="text-danger">*</span></label>
+                                                {{ form.email(class="form-control form-control-custom", id="email", placeholder="e.g. amit@gmail.com") }}
+                                                {% for error in form.email.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">User Role <span class="text-danger">*</span></label>
+                                                {{ form.role(class="form-select form-control-custom", id="role") }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Login ID Option <span class="text-danger">*</span></label>
+                                                {{ form.login_id_type(class="form-select form-control-custom", id="login_id_type") }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <!-- Card 3: Property Location -->
+                            <div class="card form-card">
+                                <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#collapseLocation" aria-expanded="true">
+                                    <span class="section-title">
+                                        <span class="icon-badge badge-location"><i class="fa-solid fa-map-location-dot"></i></span>Property Location
+                                    </span>
+                                    <div class="toggle-icon-badge">
+                                        <i class="fa-solid fa-minus"></i>
+                                        <i class="fa-solid fa-plus"></i>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="collapseLocation">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="small fw-bold text-secondary text-uppercase" style="font-size:0.65rem; letter-spacing:0.04em;">Flat Unit Details</span>
+                                            {% if form.tower_id.data %}
+                                            <button type="button" id="edit-location-btn" class="btn btn-outline-primary btn-sm px-2.5 py-1 btn-animate" style="border-radius:8px; font-size:0.7rem; font-weight:600;" onclick="showLocationEdit()">
+                                                <i class="fa-solid fa-pen-to-square me-1"></i>Edit Location
+                                            </button>
+                                            {% endif %}
+                                        </div>
+
+                                        {% if form.tower_id.data %}
+                                        <div id="location-summary" class="location-summary-box mb-2 shadow-sm">
+                                            <div class="row g-2">
+                                                <div class="col-4">
+                                                    <span class="loc-label">Cluster</span>
+                                                    <span class="loc-value" id="disp-cluster">
+                                                        {% for val, label in form.cluster_id.choices %}
+                                                            {% if val == form.cluster_id.data %}{{ label }}{% endif %}
+                                                        {% endfor %}
+                                                    </span>
+                                                </div>
+                                                <div class="col-4">
+                                                    <span class="loc-label">Tower</span>
+                                                    <span class="loc-value" id="disp-tower">
+                                                        {% for val, label in form.tower_id.choices %}
+                                                            {% if val == form.tower_id.data %}{{ label }}{% endif %}
+                                                        {% endfor %}
+                                                    </span>
+                                                </div>
+                                                <div class="col-4">
+                                                    <span class="loc-label">Flat</span>
+                                                    <span class="loc-value" id="disp-flat">
+                                                        {% for val, label in form.flat_id.choices %}
+                                                            {% if val == form.flat_id.data %}{{ label }}{% endif %}
+                                                        {% endfor %}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+
+                                        <div id="location-dropdowns" class="location-edit-zone" {% if form.tower_id.data %}style="display:none;"{% endif %}>
+                                            <div class="row g-2">
+                                                <div class="col-md-4">
+                                                    <label class="form-label-custom">Cluster <span class="text-danger">*</span></label>
+                                                    {{ form.cluster_id(class="form-select form-control-custom", id="cluster_id") }}
+                                                    {% for error in form.cluster_id.errors %}
+                                                        <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label-custom">Tower <span class="text-danger">*</span></label>
+                                                    {{ form.tower_id(class="form-select form-control-custom", id="tower_id") }}
+                                                    {% for error in form.tower_id.errors %}
+                                                        <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                    {% endfor %}
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label-custom">Flat <span class="text-danger">*</span></label>
+                                                    {{ form.flat_id(class="form-select form-control-custom", id="flat_id") }}
+                                                    {% for error in form.flat_id.errors %}
+                                                        <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            {% if form.tower_id.data %}
+                                            <div class="d-flex justify-content-end mt-2">
+                                                <button type="button" class="btn btn-light btn-sm border px-2.5 py-1 btn-animate" style="border-radius:8px; font-size:0.7rem;" onclick="cancelLocationEdit()">
+                                                    <i class="fa-solid fa-xmark me-1"></i>Cancel
+                                                </button>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+
+                                        <!-- Agreement Dates -->
+                                        <div class="row g-2 mt-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Start date of Agreement <span class="text-muted fw-normal">(Optional)</span></label>
+                                                <div class="input-group shadow-sm" style="border-radius:10px; overflow:hidden;">
+                                                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-top-left-radius:10px; border-bottom-left-radius:10px;"><i class="fa-regular fa-calendar-days"></i></span>
+                                                    {{ form.agreement_start_date(class="form-control form-control-custom border-start-0 ps-0", id="agreement_start_date", placeholder="dd-mm-yyyy or NA", style="border-top-right-radius:10px; border-bottom-right-radius:10px;") }}
+                                                </div>
+                                                {% for error in form.agreement_start_date.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">End date of agreement <span class="text-muted fw-normal">(Optional)</span></label>
+                                                <div class="input-group shadow-sm" style="border-radius:10px; overflow:hidden;">
+                                                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-top-left-radius:10px; border-bottom-left-radius:10px;"><i class="fa-regular fa-calendar-days"></i></span>
+                                                    {{ form.agreement_end_date(class="form-control form-control-custom border-start-0 ps-0", id="agreement_end_date", placeholder="dd-mm-yyyy or NA", style="border-top-right-radius:10px; border-bottom-right-radius:10px;") }}
+                                                </div>
+                                                {% for error in form.agreement_end_date.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- ═══ RIGHT COLUMN ═══ -->
+                        <div class="col-lg-6">
+                            
+                            <!-- Card 4: Vehicle Information -->
+                            <div class="card form-card">
+                                <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#collapseVehicles" aria-expanded="true">
+                                    <span class="section-title">
+                                        <span class="icon-badge badge-vehicles"><i class="fa-solid fa-car"></i></span>Vehicle Information
+                                    </span>
+                                    <div class="toggle-icon-badge">
+                                        <i class="fa-solid fa-minus"></i>
+                                        <i class="fa-solid fa-plus"></i>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="collapseVehicles">
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">No of Vehicle ( 4W+2W) <span class="text-danger">*</span></label>
+                                                {{ form.vehicle_type(class="form-select form-control-custom", id="vehicle_type") }}
+                                                {% for error in form.vehicle_type.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Parking Number <span class="text-danger">*</span></label>
+                                                <div class="input-group shadow-sm" style="border-radius:10px; overflow:hidden;">
+                                                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-top-left-radius:10px; border-bottom-left-radius:10px;"><i class="fa-solid fa-square-parking"></i></span>
+                                                    {{ form.parking_no(class="form-control form-control-custom border-start-0 ps-0", id="parking_no", placeholder="Parking slot number or NA") }}
+                                                    <button type="button" class="btn btn-outline-secondary btn-sm btn-animate" id="parking_na_btn" style="font-size: 0.75rem; border-top-right-radius:10px; border-bottom-right-radius:10px;">Set NA</button>
+                                                </div>
+                                                {% for error in form.parking_no.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <input type="text" name="vehicle_details_raw" id="vehicle_details_raw" value="{{ form.vehicle_details_raw.data or '' }}" style="display: none;">
+                                        <div class="row g-2">
+                                            <div class="col-md-12">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <label class="form-label-custom mb-0">Vehicle Details <span class="text-danger">*</span></label>
+                                                    <button type="button" class="btn btn-sm btn-primary px-3 py-1 btn-animate" id="btn-add-vehicle" style="border-radius: 8px; font-size: 0.8rem; height: 32px;">
+                                                        <i class="fa-solid fa-plus me-1"></i> Add Vehicle
+                                                    </button>
+                                                </div>
+                                                <div id="vehicle-list-container" class="d-flex flex-column gap-2 mb-2">
+                                                    <!-- Dynamic rows will be rendered here by JS -->
+                                                </div>
+                                                {% for error in form.vehicle_details_raw.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card 5: Additional Details -->
+                            <div class="card form-card">
+                                <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#collapseAdditional" aria-expanded="true">
+                                    <span class="section-title">
+                                        <span class="icon-badge badge-additional"><i class="fa-solid fa-circle-info"></i></span>Additional Details
+                                    </span>
+                                    <div class="toggle-icon-badge">
+                                        <i class="fa-solid fa-minus"></i>
+                                        <i class="fa-solid fa-plus"></i>
+                                    </div>
+                                </div>
+                                <div class="collapse show" id="collapseAdditional">
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-12">
+                                                <label class="form-label-custom">Family Members <span class="text-muted fw-normal">(Name-Age-Relation, comma separated)</span></label>
+                                                <input type="text" name="family_members_raw" id="family_members_raw" class="form-control form-control-custom" placeholder="e.g. Sunita Devi-40-Wife, Rahul-12-Son" value="{{ form.family_members_raw.data or '' }}">
+                                            </div>
+                                        </div>
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Emergency Contact</label>
+                                                {{ form.emergency_contact(class="form-control form-control-custom", id="emergency_contact", placeholder="e.g. Brother: Ramesh (9876543211)") }}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label-custom">Profile Status</label>
+                                                {{ form.status(class="form-select form-control-custom", id="status") }}
+                                            </div>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-12">
+                                                <label class="form-label-custom">Pet <span class="text-danger">*</span></label>
+                                                {{ form.pet(class="form-select form-control-custom", id="pet") }}
+                                                {% for error in form.pet.errors %}
+                                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+                    <!-- ── STICKY FORM ACTIONS ── -->
+                    <div class="sticky-action-bar d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('masters.list_residents') }}" class="btn btn-light px-3.5 py-2 border btn-sm btn-animate" style="font-weight:600;">
+                            Cancel
+                        </a>
+                        <button type="reset" class="btn btn-light px-3.5 py-2 border btn-sm btn-animate" style="font-weight:600;">
+                            <i class="fa-solid fa-arrows-rotate me-1.5 text-secondary"></i>Reset
+                        </button>
+                        <button type="submit" id="save-btn" class="btn btn-primary px-4 py-2 fw-bold btn-sm btn-animate" style="background:linear-gradient(135deg,var(--primary),#4f46e5); border:none; box-shadow:0 4px 10px rgba(79,70,229,0.2);">
+                            <i class="fa-solid fa-circle-check me-2"></i>Save Profile
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+// ── Current saved values (used to pre-select after cascade fetch on Edit) ──
+const SAVED_TOWER_ID   = {{ form.tower_id.data   | int if form.tower_id.data   else 0 }};
+const SAVED_FLAT_ID    = {{ form.flat_id.data    | int if form.flat_id.data    else 0 }};
+
+// ── Helper: populate a <select> from an array and optionally pre-select a value ──
+function populateSelect(selectEl, items, valueKey, textKey, preselect) {
+    selectEl.innerHTML = '<option value="">— Select —</option>';
+    items.forEach(function(item) {
+        const opt = document.createElement('option');
+        opt.value = item[valueKey];
+        opt.textContent = item[textKey];
+        if (preselect && String(item[valueKey]) === String(preselect)) {
+            opt.selected = true;
+        }
+        selectEl.appendChild(opt);
+    });
+}
+
+// ── Cascade: Cluster → Towers ──
+function loadTowers(clusterId, preselectTowerId) {
+    const towerSel = document.getElementById('tower_id');
+    const flatSel  = document.getElementById('flat_id');
+    towerSel.innerHTML = '<option value="">Loading...</option>';
+    flatSel.innerHTML  = '<option value="">— Select Tower first —</option>';
+
+    if (!clusterId) {
+        towerSel.innerHTML = '<option value="">— Select Cluster first —</option>';
+        return;
+    }
+
+    fetch('/api/towers/' + clusterId, { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(towers => {
+            populateSelect(towerSel, towers, 'id', 'name', preselectTowerId);
+            // If a tower is pre-selected, load its flats
+            if (preselectTowerId && towerSel.value) {
+                loadFlats(towerSel.value, SAVED_FLAT_ID);
+            }
+        })
+        .catch(() => { towerSel.innerHTML = '<option value="">Error loading towers</option>'; });
+}
+
+// ── Cascade: Tower → Flats ──
+function loadFlats(towerId, preselectFlatId) {
+    const flatSel = document.getElementById('flat_id');
+    if (!flatSel) { console.error('[Cascade] flat_id element not found!'); return; }
+
+    flatSel.innerHTML = '<option value="">Loading...</option>';
+
+    if (!towerId) {
+        flatSel.innerHTML = '<option value="">— Select Tower first —</option>';
+        return;
+    }
+
+    const url = '/api/flats/' + towerId;
+    fetch(url, { credentials: 'same-origin' })
+        .then(function(r) {
+            if (!r.ok) {
+                flatSel.innerHTML = '<option value="">Error loading flats (' + r.status + ')</option>';
+                return null;
+            }
+            return r.json();
+        })
+        .then(function(flats) {
+            if (!flats) return;
+            if (flats.length === 0) {
+                flatSel.innerHTML = '<option value="">No flats in this tower</option>';
+            } else {
+                populateSelect(flatSel, flats, 'id', 'flat_number', preselectFlatId);
+            }
+        })
+        .catch(function(err) {
+            flatSel.innerHTML = '<option value="">Error loading flats</option>';
+        });
+}
+
+// ── Location edit toggle ──
+function showLocationEdit() {
+    const summary = document.getElementById('location-summary');
+    const dropdowns = document.getElementById('location-dropdowns');
+    const editBtn = document.getElementById('edit-location-btn');
+    if (summary)   summary.style.display   = 'none';
+    if (dropdowns) dropdowns.style.display = 'block';
+    if (editBtn)   editBtn.style.display   = 'none';
+    // Trigger cascade load from the currently selected cluster
+    const clusterSel = document.getElementById('cluster_id');
+    if (clusterSel && clusterSel.value) {
+        loadTowers(clusterSel.value, SAVED_TOWER_ID);
+    }
+}
+
+// ── Location cancel edit toggle ──
+function cancelLocationEdit() {
+    const summary = document.getElementById('location-summary');
+    const dropdowns = document.getElementById('location-dropdowns');
+    const editBtn = document.getElementById('edit-location-btn');
+    if (dropdowns) dropdowns.style.display = 'none';
+    if (summary)   summary.style.display   = 'block';
+    if (editBtn)   editBtn.style.display   = '';
+}
+
+// ── Inline Real-time Validations ──
+function setupRealtimeValidation() {
+    const validations = {
+        name: function(val) { return val.trim().length > 0 ? "" : "Resident Name is required."; },
+        mobile: function(val) { return /^\d{10}$/.test(val.trim()) ? "" : "Mobile Number must be exactly 10 digits."; },
+        email: function(val) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim()) ? "" : "Invalid email address format."; },
+        parking_no: function(val) { return val.trim().length > 0 ? "" : "Parking Number is required. Enter NA if none."; },
+        vehicle_details_raw: function(val) { return val.trim().length > 0 ? "" : "Vehicle Details are required. Enter NA if none."; }
+    };
+
+    Object.keys(validations).forEach(id => {
+        const input = document.getElementById(id);
+        if (!input) return;
+
+        const validate = () => {
+            const errorMsg = validations[id](input.value);
+            let container = input.closest('.input-group') || input;
+            let parent = container.parentNode;
+            let feedback = parent.querySelector('.invalid-feedback-realtime');
+            
+            if (errorMsg) {
+                input.classList.add('is-invalid');
+                input.classList.remove('is-valid');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.className = 'text-danger small mt-1 invalid-feedback-realtime';
+                    feedback.style.fontSize = '0.7rem';
+                    parent.appendChild(feedback);
+                }
+                feedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation me-1"></i>${errorMsg}`;
+            } else {
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+                if (feedback) {
+                    feedback.remove();
+                }
+            }
+        };
+
+        input.addEventListener('input', validate);
+        input.addEventListener('blur', validate);
+    });
+}
+
+// ── Event listeners ──
+document.addEventListener('DOMContentLoaded', function () {
+    const clusterSel = document.getElementById('cluster_id');
+    const towerSel   = document.getElementById('tower_id');
+
+    if (clusterSel) {
+        clusterSel.addEventListener('change', function () {
+            loadTowers(this.value, null);
+        });
+    }
+
+    if (towerSel) {
+        towerSel.addEventListener('change', function () {
+            loadFlats(this.value, null);
+        });
+    }
+
+    // Auto-expand if there are location validation errors on POST
+    const hasLocErrors = {{ 'true' if (form.cluster_id.errors or form.tower_id.errors or form.flat_id.errors) else 'false' }};
+    if (hasLocErrors) {
+        const dropdowns = document.getElementById('location-dropdowns');
+        const summary   = document.getElementById('location-summary');
+        const editBtn   = document.getElementById('edit-location-btn');
+        if (dropdowns) dropdowns.style.display = 'block';
+        if (summary)   summary.style.display   = 'none';
+        if (editBtn)   editBtn.style.display   = 'none';
+    }
+
+    // On CREATE page: dropdowns visible immediately, load towers from default cluster
+    const isCreate = !SAVED_TOWER_ID;
+    if (isCreate && clusterSel && clusterSel.value) {
+        loadTowers(clusterSel.value, null);
+    }
+
+    // Initialize Flatpickr for agreement dates
+    const fpStart = flatpickr("#agreement_start_date", {
+        dateFormat: "d-m-Y",
+        allowInput: true
+    });
+    const fpEnd = flatpickr("#agreement_end_date", {
+        dateFormat: "d-m-Y",
+        allowInput: true
+    });
+
+
+
+    // Helper button: Set NA for Parking Number
+    const parkingNaBtn = document.getElementById('parking_na_btn');
+    if (parkingNaBtn) {
+        parkingNaBtn.addEventListener('click', function() {
+            const field = document.getElementById('parking_no');
+            if (field) {
+                field.value = 'NA';
+                field.dispatchEvent(new Event('input')); // trigger validation check
+            }
+        });
+    }
+
+    // ── Dynamic Vehicle Details List Management ──
+    function serializeVehicles() {
+        let vehicles = [];
+        $('#vehicle-list-container .vehicle-row').each(function() {
+            let typeSelect = $(this).find('.vehicle-type-select').val();
+            let customType = $(this).find('.vehicle-custom-type-input').val().trim();
+            let number = $(this).find('.vehicle-number-input').val().trim();
+            
+            let finalType = typeSelect;
+            if (typeSelect === 'Other') {
+                finalType = customType || 'Other';
+            }
+            
+            if (typeSelect === 'NA') {
+                vehicles.push('NA');
+            } else if (finalType || number) {
+                if (finalType && number) {
+                    vehicles.push(finalType + '-' + number);
+                } else if (number) {
+                    vehicles.push(number);
+                } else if (finalType) {
+                    vehicles.push(finalType);
+                }
+            }
+        });
+        
+        let serialized = vehicles.filter(v => v).join(', ');
+        if (!serialized) {
+            serialized = 'NA';
+        }
+        $('#vehicle_details_raw').val(serialized);
+        // Trigger validation check on the hidden field
+        const rawInput = document.getElementById('vehicle_details_raw');
+        if (rawInput) {
+            rawInput.dispatchEvent(new Event('input'));
+        }
+    }
+
+    function addVehicleRow(type = 'Car', number = '') {
+        if (!number) {
+            number = 'NA';
+        }
+        
+        let selectVal = 'Other';
+        let customVal = '';
+        
+        let normalizedType = type.trim();
+        if (normalizedType.toUpperCase() === 'CAR') {
+            selectVal = 'Car';
+        } else if (normalizedType.toUpperCase() === 'TWO WHEELER' || normalizedType.toUpperCase() === 'BIKE') {
+            selectVal = 'Two Wheeler';
+        } else if (normalizedType.toUpperCase() === 'NA') {
+            selectVal = 'NA';
+            number = 'NA';
+        } else {
+            selectVal = 'Other';
+            customVal = type;
+        }
+        
+        let rowId = 'veh-row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+        
+        let rowHtml = `
+        <div class="row g-2 align-items-center vehicle-row mb-1" id="${rowId}">
+            <div class="col-sm-4">
+                <select class="form-select form-control-custom vehicle-type-select" style="height: 38px;">
+                    <option value="Car" ${selectVal === 'Car' ? 'selected' : ''}>Car</option>
+                    <option value="Two Wheeler" ${selectVal === 'Two Wheeler' ? 'selected' : ''}>Two Wheeler</option>
+                    <option value="Other" ${selectVal === 'Other' ? 'selected' : ''}>Other</option>
+                    <option value="NA" ${selectVal === 'NA' ? 'selected' : ''}>NA</option>
+                </select>
+                <input type="text" class="form-control form-control-custom vehicle-custom-type-input mt-1" placeholder="Specify type..." value="${customVal}" style="display: ${selectVal === 'Other' ? 'block' : 'none'}; height: 38px;">
+            </div>
+            <div class="col-sm-6">
+                <input type="text" class="form-control form-control-custom vehicle-number-input" placeholder="e.g. MH12AB1234" value="${number}" ${selectVal === 'NA' ? 'disabled' : ''} style="height: 38px;">
+            </div>
+            <div class="col-sm-2 text-end">
+                <button type="button" class="btn btn-outline-danger btn-sm btn-remove-vehicle w-100 d-flex align-items-center justify-content-center" style="border-radius: 8px; height: 38px;">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+        </div>
+        `;
+        
+        $('#vehicle-list-container').append(rowHtml);
+        
+        let $row = $('#' + rowId);
+        $row.find('.vehicle-type-select').on('change', function() {
+            let val = $(this).val();
+            let $customInput = $row.find('.vehicle-custom-type-input');
+            let $numInput = $row.find('.vehicle-number-input');
+            
+            if (val === 'Other') {
+                $customInput.show().focus();
+            } else {
+                $customInput.hide().val('');
+            }
+            
+            if (val === 'NA') {
+                $numInput.val('').prop('disabled', true);
+            } else {
+                $numInput.prop('disabled', false);
+            }
+            serializeVehicles();
+        });
+        
+        $row.find('.vehicle-custom-type-input, .vehicle-number-input').on('input', function() {
+            serializeVehicles();
+        });
+        
+        $row.find('.btn-remove-vehicle').on('click', function() {
+            $row.remove();
+            serializeVehicles();
+        });
+        
+        serializeVehicles();
+    }
+
+    function loadInitialVehicles() {
+        let rawVal = $('#vehicle_details_raw').val().trim();
+        if (!rawVal || rawVal.toUpperCase() === 'NA') {
+            addVehicleRow('NA', '');
+            return;
+        }
+        
+        let items = rawVal.split(',');
+        let added = false;
+        items.forEach(item => {
+            item = item.trim();
+            if (!item) return;
+            
+            if (item.toUpperCase() === 'NA') {
+                addVehicleRow('NA', '');
+                added = true;
+            } else {
+                let parts = item.split('-');
+                let type = parts[0].trim();
+                let number = parts.length > 1 ? parts[1].trim() : '';
+                addVehicleRow(type, number);
+                added = true;
+            }
+        });
+        
+        if (!added) {
+            addVehicleRow('Car', '');
+        }
+    }
+
+    $('#btn-add-vehicle').on('click', function() {
+        addVehicleRow('Car', '');
+    });
+
+    loadInitialVehicles();
+
+    // Initialize Real-time Validation
+    setupRealtimeValidation();
+});
+</script>
+{% endblock %}

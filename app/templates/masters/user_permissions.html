@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Role Permissions - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Master Data</li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('user_accounts.list_users') }}">Staff Master</a></li>
+<li class="breadcrumb-custom-item active">Role Permissions</li>
+{% endblock %}
+
+{% block page_title %}Role-Based Menu & Permission Management{% endblock %}
+
+{% block extra_css %}
+<style>
+    .role-tabs {
+        display: flex;
+        gap: 6px;
+        border-bottom: 2px solid var(--border-color);
+        margin-bottom: 24px;
+    }
+    .role-tab-btn {
+        background: none;
+        border: none;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.2s ease;
+    }
+    .role-tab-btn:hover {
+        color: var(--primary);
+    }
+    .role-tab-btn.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+        background: rgba(2, 132, 199, 0.05);
+    }
+    .menu-group-card {
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        margin-bottom: 16px;
+        overflow: hidden;
+        background: #fff;
+        transition: box-shadow 0.2s ease;
+    }
+    .menu-group-card:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .menu-group-header {
+        background: rgba(0, 0, 0, 0.01);
+        padding: 14px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .menu-group-body {
+        padding: 16px 24px;
+    }
+    .sub-menu-row {
+        padding: 10px 0;
+        border-bottom: 1px dashed rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+    }
+    .sub-menu-row:last-child {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set unavailable_map = {
+    'Staff': [
+        'master_data', 'master_clusters', 'master_towers', 'master_flats', 'master_residents', 'master_user_accounts', 'master_parking_zones',
+        'facility_hub', 'facility_list', 'facility_bookings', 'facility_calendar', 'facility_membership', 'facility_qr', 'facility_attendance',
+        'visitor_mgmt', 'visitor_dashboard', 'visitor_gate', 'visitor_resident', 'visitor_blacklist', 'visitor_reports', 'visitor_settings',
+        'operations', 'ops_check_in', 'ops_qr_scanner', 'ops_qr_manager', 'ops_id_cards', 'ops_attendance',
+        'survey_mgmt', 'survey_list', 'survey_dashboard',
+        'parking', 'parking_dashboard', 'resident_parking_dashboard', 'parking_slots', 'parking_settings', 'parking_reports', 'parking_analytics',
+        'directory', 'dir_directory', 'dir_approvals',
+        'analysis', 'analysis_revenue', 'analysis_reports',
+        'staff_attendance_report', 'staff_attendance_log'
+    ],
+    'Security Guard': [
+        'master_data', 'master_clusters', 'master_towers', 'master_flats', 'master_residents', 'master_user_accounts', 'master_parking_zones',
+        'facility_hub', 'facility_list', 'facility_bookings', 'facility_calendar', 'facility_membership', 'facility_qr', 'facility_attendance',
+        'operations', 'ops_check_in', 'ops_qr_scanner', 'ops_qr_manager', 'ops_id_cards', 'ops_attendance',
+        'survey_mgmt', 'survey_list', 'survey_dashboard',
+        'parking', 'parking_dashboard', 'resident_parking_dashboard', 'parking_slots', 'parking_settings', 'parking_reports', 'parking_analytics',
+        'directory', 'dir_directory', 'dir_approvals',
+        'analysis', 'analysis_revenue', 'analysis_reports',
+        'staff_attendance_report', 'staff_attendance_log',
+        'visitor_dashboard', 'visitor_resident', 'visitor_blacklist', 'visitor_reports', 'visitor_settings'
+    ],
+    'users': [
+        'master_data', 'master_clusters', 'master_towers', 'master_flats', 'master_residents', 'master_user_accounts', 'master_parking_zones',
+        'operations', 'ops_check_in', 'ops_qr_scanner', 'ops_qr_manager', 'ops_id_cards', 'ops_attendance',
+        'analysis', 'analysis_revenue', 'analysis_reports',
+        'staff_attendance', 'staff_check_in_out', 'staff_attendance_report', 'staff_attendance_log',
+        'visitor_dashboard', 'visitor_gate', 'visitor_blacklist', 'visitor_reports', 'visitor_settings',
+        'parking_dashboard', 'parking_slots', 'parking_settings', 'parking_reports', 'parking_analytics',
+        'dir_approvals',
+        'facility_list', 'facility_attendance'
+    ]
+} %}
+<div class="row">
+    <div class="col-xl-9 col-lg-11">
+        
+        <!-- Role Tabs -->
+        <div class="role-tabs">
+            {% for r_key, r_label in role_labels.items() %}
+            <a href="{{ url_for('user_accounts.configure_permissions', role=r_key) }}" 
+               class="role-tab-btn text-decoration-none {% if role == r_key %}active{% endif %}">
+                {{ r_label }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="card glass-card border-0 mb-4 shadow-sm" style="border-radius:12px;">
+            <div class="card-body p-4 bg-light bg-opacity-50">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width:48px;height:48px;border-radius:12px;background:rgba(2,132,199,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa-solid fa-user-gear text-primary fs-5"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Permissions for role: <span class="text-primary">{{ role_labels[role] }}</span></h6>
+                        <p class="text-muted small mb-0">Toggle checkboxes to customize which Main Menus and Sub-menus this role can view in the sidebar navigation.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('user_accounts.save_permissions') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="role" value="{{ role }}">
+
+            <!-- Menu tree list -->
+            {% for p_key, p_val in menus.items() %}
+            {% set parent_unavailable = p_key in unavailable_map.get(role, []) %}
+            <div class="menu-group-card" {% if parent_unavailable %}style="border-color: rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.01);"{% endif %}>
+                <div class="menu-group-header">
+                    <div class="form-check m-0">
+                        <input class="form-check-input parent-checkbox" type="checkbox" name="menu_keys" value="{{ p_key }}" id="chk-{{ p_key }}" {% if p_key in active_keys %}checked{% endif %} {% if parent_unavailable %}data-unavailable="true"{% endif %}>
+                        <label class="form-check-label fw-bold {% if parent_unavailable %}text-danger{% else %}text-dark{% endif %} fs-6 ms-1" for="chk-{{ p_key }}">
+                            {{ p_val.label }}
+                            {% if parent_unavailable %}
+                                <span class="ms-2 small fw-normal text-danger bg-danger bg-opacity-10 px-2 py-0.5 rounded border border-danger border-opacity-10" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Not Available for {{ role_labels[role] }}</span>
+                            {% endif %}
+                        </label>
+                    </div>
+                    <span class="badge bg-light text-muted border px-2 py-1 rounded-pill small">Main Menu</span>
+                </div>
+                
+                {% if p_val.children %}
+                <div class="menu-group-body">
+                    <div class="row">
+                        {% for c_key, c_val in p_val.children.items() %}
+                        {% set child_unavailable = c_key in unavailable_map.get(role, []) or parent_unavailable %}
+                        <div class="col-md-6 sub-menu-row">
+                            <div class="form-check ms-3">
+                                <input class="form-check-input child-checkbox" type="checkbox" name="menu_keys" value="{{ c_key }}" id="chk-{{ c_key }}" data-parent="chk-{{ p_key }}" {% if c_key in active_keys %}checked{% endif %} {% if child_unavailable %}data-unavailable="true"{% endif %}>
+                                <label class="form-check-label {% if child_unavailable %}text-danger fw-semibold{% else %}text-secondary{% endif %} small ms-1" for="chk-{{ c_key }}">
+                                    {{ c_val.label }}
+                                    {% if child_unavailable %}
+                                        <span class="ms-1.5 small fw-normal text-danger bg-danger bg-opacity-5 px-1.5 py-0.2 rounded" style="font-size: 0.65rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>Not Available</span>
+                                    {% endif %}
+                                </label>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="d-flex justify-content-end gap-2 mt-4 mb-5">
+                <a href="{{ url_for('user_accounts.list_users') }}" class="btn btn-light px-4 py-2 border" style="border-radius: 10px;">Cancel</a>
+                <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+                    <i class="fa-solid fa-floppy-disk me-1.5"></i>Save Permissions
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Checkbox unavailable/restricted change listener
+    $('input[type="checkbox"][data-unavailable="true"]').on('change', function() {
+        if (this.checked) {
+            const checkbox = this;
+            const labelText = $(checkbox).closest('.form-check').find('label').text().trim().replace(/Not Available.*/, '');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Restricted Module Assignment',
+                html: `You are assigning <strong>${labelText}</strong> to the <strong>{{ role_labels[role] }}</strong> role.<br><br><span class="text-danger fw-semibold"><i class="fa-solid fa-triangle-exclamation me-1"></i> Warning:</span> This module/tab is not designed or available for this role. Accessing it may lead to security anomalies or HTTP 403 Forbidden errors.`,
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Assign Anyway',
+                cancelButtonText: 'Cancel & Revert',
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#6b7280'
+            }).then((result) => {
+                if (!result.isConfirmed) {
+                    checkbox.checked = false;
+                    if ($(checkbox).hasClass('parent-checkbox')) {
+                        const parentId = $(checkbox).attr('id');
+                        $(`.child-checkbox[data-parent="${parentId}"]`).prop('checked', false);
+                    } else {
+                        // If it's a child checkbox and we reverted it, check if we should uncheck the parent
+                        const parentId = $(checkbox).data('parent');
+                        const siblingChecked = $(`.child-checkbox[data-parent="${parentId}"]:checked`).length > 0;
+                        if (!siblingChecked) {
+                            $(`#${parentId}`).prop('checked', false);
+                        }
+                    }
+                }
+            });
+        }
+    });
+
+    // When parent checkbox changes, toggle all children under it
+    $('.parent-checkbox').on('change', function() {
+        const id = $(this).attr('id');
+        const checked = this.checked;
+        $(`.child-checkbox[data-parent="${id}"]`).each(function() {
+            $(this).prop('checked', checked);
+        });
+    });
+
+    // When child checkbox changes, if it becomes checked, auto-check its parent
+    $('.child-checkbox').on('change', function() {
+        if (this.checked) {
+            const parentId = $(this).data('parent');
+            $(`#${parentId}`).prop('checked', true);
+        } else {
+            const parentId = $(this).data('parent');
+            const siblingChecked = $(`.child-checkbox[data-parent="${parentId}"]:checked`).length > 0;
+            if (!siblingChecked) {
+                $(`#${parentId}`).prop('checked', false);
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

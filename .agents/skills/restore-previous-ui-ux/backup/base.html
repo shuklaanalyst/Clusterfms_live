@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="RWA Facilities Management Software">
+    <meta name="theme-color" content="#0284c7">
+    
+    <!-- Device Type & Viewport Resolution Detection Script -->
+    <script>
+        (function() {
+            // 1. Detect physical hardware category
+            function getDeviceType() {
+                var ua = navigator.userAgent;
+                var width = window.screen.width;
+                var height = window.screen.height;
+                var maxDim = Math.max(width, height);
+                var minDim = Math.min(width, height);
+                var hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+                if (/Mobi|Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
+                    return 'mobile';
+                }
+                if (/Tablet|iPad|PlayBook|Silk/i.test(ua)) {
+                    return 'tablet';
+                }
+                if (hasTouch && maxDim <= 1024 && minDim >= 600) {
+                    return 'tablet';
+                }
+                if (maxDim >= 2000) {
+                    return 'large';
+                }
+                if (maxDim >= 1500) {
+                    return 'desktop';
+                }
+                return 'laptop';
+            }
+            var device = getDeviceType();
+            document.documentElement.classList.add('device-' + device);
+            document.documentElement.setAttribute('data-device-type', device);
+
+            // 2. Detect actual viewport / resolution class
+            function updateViewportRes() {
+                var width = window.innerWidth;
+                var resClass = 'res-desktop';
+                if (width <= 575.98) {
+                    resClass = 'res-mobile';
+                } else if (width <= 991.98) {
+                    resClass = 'res-tablet';
+                } else if (width <= 1440) {
+                    resClass = 'res-laptop';
+                } else if (width > 1920) {
+                    resClass = 'res-large';
+                }
+                
+                var currentClasses = document.documentElement.className.split(' ');
+                var filteredClasses = currentClasses.filter(function(c) {
+                    return !c.startsWith('res-');
+                });
+                document.documentElement.className = filteredClasses.join(' ') + ' ' + resClass;
+                document.documentElement.setAttribute('data-viewport-res', resClass);
+            }
+            updateViewportRes();
+            window.addEventListener('resize', updateViewportRes);
+            window.addEventListener('orientationchange', updateViewportRes);
+        })();
+    </script>
+    
+    <!-- PWA Meta and Links -->
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/x-icon" href="{% if platform_favicon %}{{ platform_favicon }}{% else %}{{ url_for('static', filename='favicon.ico') }}{% endif %}">
+    <link rel="apple-touch-icon" href="{% if platform_favicon %}{{ platform_favicon }}{% else %}{{ url_for('static', filename='icons/apple-touch-icon.png') }}{% endif %}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ app_name }}">
+    <title>{% block title %}Cluster Facilities Management Software Facility Management{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- FullCalendar CSS — loaded only on calendar pages via extra_css block -->
+    
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.5/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    
+    <!-- Custom Stylesheet -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    
+    {% block extra_css %}{% endblock %}
+    <style>
+        /* In-App Notifications Styling */
+        #notification-dropdown-wrapper .dropdown-menu {
+            width: 320px !important;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+            max-height: 420px;
+        }
+        .notification-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+        }
+        .notification-item:hover {
+            background-color: rgba(0,0,0,0.02);
+            text-decoration: none;
+            display: block;
+        }
+        .notification-item.unread {
+            background-color: rgba(2, 132, 199, 0.04);
+            border-left: 3px solid #0284c7;
+        }
+        .notification-item.unread:hover {
+            background-color: rgba(2, 132, 199, 0.07);
+        }
+        .notification-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notification-message {
+            font-size: 0.78rem;
+            color: #64748b;
+            line-height: 1.45;
+            margin-bottom: 5px;
+        }
+        .notification-time {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+        }
+        .notification-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: #0284c7;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] #notification-dropdown-wrapper .dropdown-menu {
+            background-color: #1e293b;
+            border-color: #334155;
+        }
+        [data-theme="dark"] #notification-dropdown-wrapper .dropdown-menu .border-bottom {
+            border-bottom-color: #334155 !important;
+        }
+        [data-theme="dark"] #notification-dropdown-wrapper .dropdown-menu .bg-light {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] #notification-dropdown-wrapper .dropdown-menu .text-dark {
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .notification-item {
+            border-bottom-color: rgba(255,255,255,0.06);
+        }
+        [data-theme="dark"] .notification-item:hover {
+            background-color: rgba(255,255,255,0.03);
+        }
+        [data-theme="dark"] .notification-item.unread {
+            background-color: rgba(2, 132, 199, 0.12);
+        }
+        [data-theme="dark"] .notification-item.unread:hover {
+            background-color: rgba(2, 132, 199, 0.16);
+        }
+        [data-theme="dark"] .notification-title {
+            color: #f1f5f9;
+        }
+        [data-theme="dark"] .notification-message {
+            color: #94a3b8;
+        }
+        [data-theme="dark"] .notification-time {
+            color: #64748b;
+        }
+    </style>
+    {% if theme_color or secondary_color %}
+    <style>
+        :root {
+            {% if theme_color %}
+            --primary: {{ theme_color }};
+            {% endif %}
+            {% if secondary_color %}
+            --secondary: {{ secondary_color }};
+            {% endif %}
+        }
+    </style>
+    {% endif %}
+</head>
+<body>
+
+    {% if session.get('original_developer_user_id') %}
+    <div class="alert alert-warning text-center mb-0 rounded-0 py-2 d-flex justify-content-between align-items-center px-4" style="z-index: 1050; position: sticky; top: 0; width: 100%;">
+        <span>
+            <i class="fa-solid fa-user-secret me-2"></i> Impersonating <strong>{{ current_user.username }}</strong>
+        </span>
+        <a href="{{ url_for('developer.stop_impersonation') }}" class="btn btn-sm btn-dark">
+            Switch Back to Developer
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="app-wrapper">
+        <!-- --- Left Sidebar --- -->
+        <aside class="sidebar">
+            <div class="sidebar-header align-items-center justify-content-center">
+                <a href="/" class="sidebar-logo text-decoration-none d-flex align-items-center gap-2">
+                    <img src="{% if tenant and tenant.logo %}{{ tenant.logo }}{% elif platform_logo %}{{ platform_logo }}{% else %}{{ url_for('static', filename='img/logo.png') }}{% endif %}" alt="{{ app_name }}" style="height: 77px; width: auto; background-color: #0f172a; padding: 4px; border-radius: 6px;">
+                </a>
+            </div>
+            
+            <ul class="sidebar-menu" id="sidebar-nav">
+
+                <!-- ══════════════════════════════════
+                     DEVELOPER CONSOLE (Developer role only)
+                 ══════════════════════════════════ -->
+                {% if current_user and current_user.is_authenticated and current_user.role in ('Developer', 'Sub-Developer') and not session.get('impersonate_tenant_id') %}
+                <li class="sidebar-menu-item {% if request.endpoint == 'developer.dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('developer.dashboard') }}">
+                        <i class="fa-solid fa-gauge"></i> Dashboard
+                    </a>
+                </li>
+                
+                <!-- RWA Management Group (Tenants, Subscriptions, Users) -->
+                {% set has_tenants = current_user.role == 'Developer' or 'tenants' in current_user.get_developer_permissions().get('allowed_modules', []) %}
+                {% set has_subs = current_user.role == 'Developer' or 'subscriptions' in current_user.get_developer_permissions().get('allowed_modules', []) %}
+                {% set has_users = current_user.role == 'Developer' or 'users' in current_user.get_developer_permissions().get('allowed_modules', []) %}
+                
+                {% if has_tenants or has_subs or has_users %}
+                <li class="sidebar-group" id="grp-dev-manage">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('dev-manage')">
+                        <i class="fa-solid fa-building-shield sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">RWA Management</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-dev-manage"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-dev-manage">
+                        {% if has_tenants %}
+                        <li class="sidebar-sub-item {% if request.endpoint in ('developer.tenants_list', 'developer.create_tenant', 'developer.edit_tenant') %}active{% endif %}">
+                            <a href="{{ url_for('developer.tenants_list') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-city"></i> Tenants
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_subs %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'developer.subscriptions' %}active{% endif %}">
+                            <a href="{{ url_for('developer.subscriptions') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-credit-card"></i> Subscriptions
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_users %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'developer.users' %}active{% endif %}">
+                            <a href="{{ url_for('developer.users') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-users-gear"></i> All Users
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+                
+                <!-- Developer Settings Group (Sub-Developers, Platform Branding, Global Config) -->
+                {% set has_settings = current_user.role == 'Developer' or 'settings' in current_user.get_developer_permissions().get('allowed_modules', []) %}
+                {% if has_settings %}
+                <li class="sidebar-group" id="grp-dev-settings">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('dev-settings')">
+                        <i class="fa-solid fa-sliders sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Developer Settings</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-dev-settings"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-dev-settings">
+                        {% if current_user.role == 'Developer' %}
+                        <li class="sidebar-sub-item {% if request.endpoint in ('developer.list_sub_developers', 'developer.create_sub_developer', 'developer.edit_sub_developer') %}active{% endif %}">
+                            <a href="{{ url_for('developer.list_sub_developers') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-users-cog"></i> Sub-Developers
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'developer.branding_settings' %}active{% endif %}">
+                            <a href="{{ url_for('developer.branding_settings') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-palette"></i> Platform Branding
+                            </a>
+                        </li>
+                        <li class="sidebar-sub-item {% if request.endpoint == 'developer.global_config' %}active{% endif %}">
+                            <a href="{{ url_for('developer.global_config') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-sliders-h"></i> Global Config
+                            </a>
+                        </li>
+                        <li class="sidebar-sub-item {% if request.endpoint == 'developer.smtp_config' %}active{% endif %}">
+                            <a href="{{ url_for('developer.smtp_config') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-envelope"></i> SMTP Settings
+                            </a>
+                        </li>
+                        <li class="sidebar-sub-item {% if request.endpoint == 'developer.backup_settings' %}active{% endif %}">
+                            <a href="{{ url_for('developer.backup_settings') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-database"></i> Database Backup
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}
+
+                <li class="sidebar-group" id="grp-dev-account">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('dev-account')">
+                        <i class="fa-solid fa-circle-user sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Account</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-dev-account"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-dev-account">
+                        <li class="sidebar-sub-item {% if request.endpoint == 'auth.login_history' %}active{% endif %}">
+                            <a href="{{ url_for('auth.login_history') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-shield-halved"></i> Security History
+                            </a>
+                        </li>
+                        <li class="sidebar-sub-item {% if 'auth.settings' in request.endpoint or 'auth.change_password' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('auth.settings') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-gear"></i> Settings
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ── Dashboard (standalone) ── -->
+                {% if has_menu_permission('dashboard') %}
+                <li class="sidebar-menu-item {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('main.dashboard') }}">
+                        <i class="fa-solid fa-gauge"></i> Dashboard
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     MASTER DATA
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('master_data') and (not tenant or 'master_data' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-master">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('master')">
+                        <i class="fa-solid fa-database sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Master Data</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-master"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-master">
+                        {% if has_menu_permission('master_clusters') %}
+                        <li class="sidebar-sub-item {% if 'masters.list_clusters' in request.endpoint or 'masters.create_cluster' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('masters.list_clusters') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-cubes"></i> Clusters
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('master_towers') %}
+                        <li class="sidebar-sub-item {% if 'masters.list_towers' in request.endpoint or 'masters.create_tower' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('masters.list_towers') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-building"></i> Towers
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('master_flats') %}
+                        <li class="sidebar-sub-item {% if 'masters.list_flats' in request.endpoint or 'masters.create_flat' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('masters.list_flats') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-door-closed"></i> Flats
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('master_residents') %}
+                        <li class="sidebar-sub-item {% if 'masters.list_residents' in request.endpoint or 'masters.create_resident' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('masters.list_residents') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-users"></i> Residents
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('master_user_accounts') %}
+                        <li class="sidebar-sub-item {% if 'user_accounts.' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('user_accounts.list_users') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-user-shield"></i> User Accounts
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('master_parking_zones') %}
+                        <li class="sidebar-sub-item {% if 'masters.list_zones' in request.endpoint or 'masters.create_zone' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('masters.list_zones') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-square-parking"></i> Parking Zones
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     FACILITY HUB (all roles)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('facility_hub') and (not tenant or 'facility_hub' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-facility">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('facility')">
+                        <i class="fa-solid fa-dumbbell sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Facility Hub</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-facility"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-facility">
+                        {% if has_menu_permission('facility_list') %}
+                        <li class="sidebar-sub-item {% if 'masters.list_facilities' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('masters.list_facilities') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-dumbbell"></i> Facilities List
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('facility_bookings') %}
+                        <li class="sidebar-sub-item {% if 'bookings.list_bookings' in request.endpoint or 'bookings.create_booking' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('bookings.list_bookings') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-calendar-check"></i> Bookings List
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('facility_calendar') %}
+                        <li class="sidebar-sub-item {% if 'bookings.booking_calendar' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('bookings.booking_calendar') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-calendar-days"></i> Booking Calendar
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('facility_membership') %}
+                        <li class="sidebar-sub-item {% if 'service_requests.list_requests' in request.endpoint or 'service_requests.new_request' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('service_requests.list_requests') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-clipboard-list"></i> Membership Requests
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('facility_qr') or (current_user.role in ['SUPER ADMIN', 'admin'] and current_user.resident) %}
+                        <li class="sidebar-sub-item {% if 'attendance.my_qr_codes' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('attendance.my_qr_codes') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-id-card"></i> My QR Codes
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('facility_attendance') %}
+                        <li class="sidebar-sub-item {% if 'attendance.list_attendance' in request.endpoint and current_user.role == 'users' %}active{% endif %}">
+                            <a href="{{ url_for('attendance.list_attendance') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-clock-rotate-left"></i> Attendance Logs
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+
+                <!-- ══════════════════════════════════
+                     VISITOR MANAGEMENT (all roles)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('visitor_mgmt') and (not tenant or 'visitor_mgmt' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-visitor">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('visitor')">
+                        <i class="fa-solid fa-id-card-clip sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Visitor Management</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-visitor"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-visitor">
+                        {% if has_menu_permission('visitor_dashboard') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'visitor.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('visitor.dashboard') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-chart-pie"></i> Visitor Dashboard
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% if has_menu_permission('visitor_gate') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'visitor.gate_console' %}active{% endif %}">
+                            <a href="{{ url_for('visitor.gate_console') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-laptop-house"></i> Gate Console
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% if has_menu_permission('visitor_resident') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'visitor.resident_panel' %}active{% endif %}">
+                            <a href="{{ url_for('visitor.resident_panel') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-house-laptop"></i> Resident Panel
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% if has_menu_permission('visitor_blacklist') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'visitor.blacklist_index' %}active{% endif %}">
+                            <a href="{{ url_for('visitor.blacklist_index') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-user-slash"></i> Blacklisted Visitors
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('visitor_reports') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'visitor.reports' %}active{% endif %}">
+                            <a href="{{ url_for('visitor.reports') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-file-invoice"></i> Reports
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('visitor_settings') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'visitor.settings' %}active{% endif %}">
+                            <a href="{{ url_for('visitor.settings') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-gears"></i> Settings
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     OPERATIONS (admin / SUPER ADMIN)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('operations') and (not tenant or 'operations' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-operations">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('operations')">
+                        <i class="fa-solid fa-gears sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Operations</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-operations"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-operations">
+                        {% if has_menu_permission('ops_check_in') %}
+                        <li class="sidebar-sub-item {% if 'attendance.check_in_dashboard' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('attendance.check_in_dashboard') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-clipboard-user"></i> Check-In Desk
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('ops_qr_scanner') %}
+                        <li class="sidebar-sub-item {% if 'attendance.admin_scan' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('attendance.admin_scan') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-camera"></i> Admin QR Scanner
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('ops_qr_manager') %}
+                        <li class="sidebar-sub-item {% if 'attendance.user_qr_manager' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('attendance.user_qr_manager') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-users-gear"></i> Resident QR Manager
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('ops_id_cards') %}
+                        <li class="sidebar-sub-item {% if 'attendance.qr_id_card' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('attendance.qr_id_card') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-id-card"></i> QR ID Cards
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('ops_attendance') %}
+                        <li class="sidebar-sub-item {% if 'attendance.list_attendance' in request.endpoint and current_user.role != 'users' %}active{% endif %}">
+                            <a href="{{ url_for('attendance.list_attendance') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-clock-rotate-left"></i> Attendance Logs
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+
+
+
+                <!-- ══════════════════════════════════
+                     SURVEY MODULE
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('survey_mgmt') and (not tenant or 'communication' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-survey">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('survey')">
+                        <i class="fa-solid fa-square-poll-vertical sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Surveys</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-survey"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-survey">
+                        {% if has_menu_permission('survey_dashboard') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'survey.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('survey.dashboard') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-chart-pie"></i> Survey Dashboard
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('survey_list') %}
+                        <li class="sidebar-sub-item {% if request.endpoint in ['survey.list_surveys', 'survey.create_survey', 'survey.edit_survey'] %}active{% endif %}">
+                            <a href="{{ url_for('survey.list_surveys') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-list-check"></i> Manage Surveys
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     PARKING MANAGEMENT
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('parking') and (not tenant or 'parking' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-parking">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('parking')">
+                        <i class="fa-solid fa-square-parking sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Parking Management</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-parking"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-parking">
+                        {% if has_menu_permission('parking_dashboard') %}
+                        <li class="sidebar-sub-item {% if 'parking.dashboard' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('parking.dashboard') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-gauge"></i> Live Dashboard
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('resident_parking_dashboard') %}
+                        <li class="sidebar-sub-item {% if 'parking.resident_dashboard' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('parking.resident_dashboard') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-gauge"></i> Resident Dashboard
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('parking_slots') %}
+                        <li class="sidebar-sub-item {% if 'parking.slots' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('parking.slots') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-list-check"></i> Parking Slot Master
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('parking_settings') %}
+                        <li class="sidebar-sub-item {% if 'parking.settings' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('parking.settings') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-gears"></i> Parking Settings
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('parking_reports') %}
+                        <li class="sidebar-sub-item {% if 'parking.reports' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('parking.reports') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-file-invoice"></i> Parking Reports
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('parking_analytics') %}
+                        <li class="sidebar-sub-item {% if 'parking.analytics' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('parking.analytics') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-chart-line"></i> Parking Analytics
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     COMMUNICATION & SUPPORT (all)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('communication') and (not tenant or 'communication' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-communication">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('communication')">
+                        <i class="fa-solid fa-bullhorn sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Communication &amp; Support</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-communication"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-communication">
+                        {% if has_menu_permission('comm_notice') %}
+                        <li class="sidebar-sub-item {% if request.endpoint and 'communication.list_notices' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('communication.list_notices') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-bullhorn"></i> Notice Board
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('comm_helpdesk') %}
+                        <li class="sidebar-sub-item {% if request.endpoint and 'helpdesk' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('helpdesk.list_complaints') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-headset"></i> Helpdesk &amp; Support
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     DIRECTORY (all roles)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('directory') and (not tenant or 'master_data' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-directory">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('directory')">
+                        <i class="fa-solid fa-address-book sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Directory</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-directory"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-directory">
+                        {% if has_menu_permission('dir_directory') %}
+                        <li class="sidebar-sub-item {% if request.endpoint and 'directory.resident_directory' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('directory.resident_directory') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-users"></i> Resident Directory
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('dir_approvals') %}
+                        <li class="sidebar-sub-item {% if request.endpoint and 'directory.approvals' in request.endpoint %}active{% endif %}">
+                            <a href="{{ url_for('directory.approvals') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-check-to-slot"></i> Approvals
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     ANALYTICS (admin / SUPER ADMIN)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('analysis') and (not tenant or 'visitor_mgmt' in tenant.get_features_list() or 'parking' in tenant.get_features_list() or 'facility_hub' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-analysis">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('analysis')">
+                        <i class="fa-solid fa-chart-line sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Analytics</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-analysis"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-analysis">
+                        {% if has_menu_permission('analysis_dashboard') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'analysis.dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('analysis.dashboard') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-chart-pie"></i> Executive Overview
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     SETTINGS MODULE (admin / SUPER ADMIN)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('settings') %}
+                <li class="sidebar-menu-item {% if request.endpoint == 'settings.index' %}active{% endif %}">
+                    <a href="{{ url_for('settings.index') }}">
+                        <i class="fa-solid fa-gears"></i> Portal Settings
+                    </a>
+                </li>
+                {% endif %}
+
+                <!-- ══════════════════════════════════
+                     SMART DEVICE CONSOLE (Developer / Super Admin)
+                 ══════════════════════════════════ -->
+                {% if has_menu_permission('smart_devices') and (not tenant or 'smart_devices' in tenant.get_features_list()) %}
+                <li class="sidebar-group" id="grp-device">
+                    <div class="sidebar-group-hdr" onclick="toggleSidebarGroup('device')">
+                        <i class="fa-solid fa-microchip sidebar-grp-icon"></i>
+                        <span class="sidebar-grp-label">Device Console</span>
+                        <i class="fa-solid fa-chevron-right sidebar-grp-arrow" id="arr-device"></i>
+                    </div>
+                    <ul class="sidebar-submenu" id="sub-device">
+                        {% if has_menu_permission('device_hub') %}
+                        <li class="sidebar-sub-item {% if request.endpoint in ['devices.api_integration', 'devices.add_integration', 'devices.edit_integration', 'devices.api_tester'] %}active{% endif %}">
+                            <a href="{{ url_for('devices.api_integration') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-link"></i> API Hub
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('device_mgmt') %}
+                        <li class="sidebar-sub-item {% if request.endpoint in ['devices.list_devices', 'devices.add_device', 'devices.edit_device'] %}active{% endif %}">
+                            <a href="{{ url_for('devices.list_devices') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-microchip"></i> Device Management
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('device_sync') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'devices.sync_center' %}active{% endif %}">
+                            <a href="{{ url_for('devices.sync_center') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-rotate"></i> Sync Center
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('device_testing') %}
+                        <li class="sidebar-sub-item {% if request.endpoint in ['devices.testing', 'devices.device_logs'] %}active{% endif %}">
+                            <a href="{{ url_for('devices.testing') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-flask"></i> Diagnostics
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('device_attendance') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'devices.attendance_logs' %}active{% endif %}">
+                            <a href="{{ url_for('devices.attendance_logs') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-list-check"></i> Attendance Logs
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if has_menu_permission('device_settings') %}
+                        <li class="sidebar-sub-item {% if request.endpoint == 'devices.settings' %}active{% endif %}">
+                            <a href="{{ url_for('devices.settings') }}">
+                                <span class="sub-bullet"></span><i class="fa-solid fa-sliders"></i> Settings
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+            </ul>
+        </aside>
+
+        <!-- Sidebar Overlay Backdrop (mobile/tablet) -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- --- Right Main Content --- -->
+        <main class="main-content">
+            <!-- Navbar -->
+            <nav class="top-navbar">
+                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                    <button class="btn btn-link text-dark" id="sidebar-toggle">
+                        <i class="fa-solid fa-bars fs-4"></i>
+                    </button>
+                    <!-- Page Title & Breadcrumbs integrated into Navbar -->
+                    <div class="d-none d-md-block">
+                        <ul class="breadcrumb-custom m-0 p-0 mb-1 d-flex align-items-center" style="font-size: 0.75rem;">
+                            <li class="breadcrumb-custom-item"><a href="/">Home</a></li>
+                            {% block breadcrumbs %}{% endblock %}
+                        </ul>
+                        <h5 class="fw-bold mb-0 text-primary" style="font-size: 1.15rem; letter-spacing: -0.02em;">{% block page_title %}{% endblock %}</h5>
+                    </div>
+                </div>
+                
+                <!-- Centered RWA Name (only for tenant users, not Developer) -->
+                {% if rwa_name and (not current_user.is_authenticated or current_user.role not in ('Developer', 'Sub-Developer') or session.get('impersonate_tenant_id')) %}
+                <div class="position-absolute start-50 translate-middle-x d-none d-md-block" style="pointer-events: none; z-index: 10;">
+                    <h3 class="fw-bolder mb-0 text-center radium-glow" style="text-transform: uppercase; letter-spacing: 1.5px; font-size: 1.6rem;">
+                        {{ rwa_name }}
+                    </h3>
+                </div>
+                {% elif current_user.is_authenticated and current_user.role in ('Developer', 'Sub-Developer') and not session.get('impersonate_tenant_id') %}
+                <div class="position-absolute start-50 translate-middle-x d-none d-md-block" style="pointer-events: none; z-index: 10;">
+                    <h3 class="fw-bolder mb-0 text-center text-info" style="text-transform: uppercase; letter-spacing: 1.5px; font-size: 1.4rem;">
+                        <i class="fa-solid fa-code me-2"></i>Developer Console
+                    </h3>
+                </div>
+                {% endif %}
+                
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Notification Center Dropdown -->
+                    <div class="dropdown" id="notification-dropdown-wrapper">
+                        <button class="theme-toggle-btn position-relative" type="button" id="notificationDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                            <i class="fa-solid fa-bell"></i>
+                            {% if unread_notifications_count and unread_notifications_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge" style="font-size: 0.62rem; padding: 0.22em 0.44em;">
+                                {{ unread_notifications_count }}
+                            </span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 p-0" aria-labelledby="notificationDropdownBtn">
+                            <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+                                <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.9rem;">Notifications</h6>
+                                <button class="btn btn-link p-0 text-decoration-none text-primary fw-semibold" id="mark-all-read-btn" style="font-size: 0.75rem; display: none;" onclick="markAllNotificationsRead(event)">Mark all as read</button>
+                            </div>
+                            <div class="notification-list" id="notification-list-container" style="max-height: 280px; overflow-y: auto;">
+                                <div class="text-center p-4 text-muted" id="notification-spinner">
+                                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    
+                    <!-- Download App Icon (PWA Install) -->
+                    <button class="theme-toggle-btn pwa-pulse-btn d-none" id="pwa-header-install-btn" title="Download App" style="display: none;">
+                        <i class="fa-solid fa-download"></i>
+                    </button>
+                    
+                    <div class="dropdown">
+                        <a class="d-flex align-items-center gap-2 text-decoration-none text-dark dropdown-toggle" href="javascript:void(0);" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% set base_photo = current_user.profile_picture or (current_user.resident.profile_photo if current_user.resident else None) %}
+                            {% if base_photo and base_photo != 'None' %}
+                            <img src="{{ url_for('static', filename='uploads/profile_pics/' + base_photo) }}" class="rounded-circle border" style="width: 38px; height: 38px; object-fit: cover;" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.classList.replace('d-none', 'd-flex');">
+                            <div class="avatar bg-primary text-white rounded-circle d-none align-items-center justify-content-center" style="width: 38px; height: 38px; font-weight: 600;">
+                                {% if current_user.role == 'users' and current_user.resident %}{{ current_user.resident.name[0].upper() }}{% else %}{{ current_user.username[0].upper() }}{% endif %}
+                            </div>
+                            {% else %}
+                            <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-weight: 600;">
+                                {% if current_user.role == 'users' and current_user.resident %}{{ current_user.resident.name[0].upper() }}{% else %}{{ current_user.username[0].upper() }}{% endif %}
+                            </div>
+                            {% endif %}
+                            <div class="d-none d-sm-block text-start">
+                                <span class="d-block fw-semibold text-primary" style="font-size: 0.85rem;">{% if current_user.role == 'users' and current_user.resident %}{{ current_user.resident.name }}{% else %}{{ current_user.username }}{% endif %}</span>
+                                <small class="text-muted d-block" style="font-size: 0.72rem; margin-top: -2px;">{{ current_user.role }}</small>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2">
+                            {% if current_user.role not in ('Developer', 'Sub-Developer') %}
+                            <li><a class="dropdown-item py-2" href="{{ url_for('auth.settings') }}"><i class="fa-solid fa-gear text-muted me-2"></i> Settings</a></li>
+                            {% endif %}
+                            {% if current_user.resident %}
+                            <li><a class="dropdown-item py-2" href="{{ url_for('attendance.my_qr_codes') }}"><i class="fa-solid fa-qrcode text-muted me-2"></i> {% if current_user.role == 'users' %}Generate QR Code{% else %}My Access QR{% endif %}</a></li>
+                            {% endif %}
+                            {% if current_user.role not in ('Developer', 'Sub-Developer') %}
+                            <li><a class="dropdown-item py-2" href="{{ url_for('auth.login_history') }}"><i class="fa-solid fa-shield-halved text-muted me-2"></i> Security History</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i> Sign Out</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+            
+            <!-- Body Content -->
+            <div class="content-body pt-3 px-4">
+                <!-- Mobile Only Header -->
+                <div class="d-md-none mb-3">
+                    <ul class="breadcrumb-custom m-0 p-0 mb-1 d-flex align-items-center" style="font-size: 0.75rem;">
+                        <li class="breadcrumb-custom-item"><a href="/">Home</a></li>
+                        {{ self.breadcrumbs() }}
+                    </ul>
+                    <h4 class="fw-bold mb-0 text-primary">{{ self.page_title() }}</h4>
+                </div>
+                
+                <!-- Action Buttons (Moved by JS if DataTable exists) -->
+                <div id="global-action-buttons" class="d-flex justify-content-end {% if self.action_buttons() | trim %}mb-3{% endif %}">
+                    {% block action_buttons %}{% endblock %}
+                </div>
+                
+                <!-- Main Body Slot -->
+                {% block content %}{% endblock %}
+            </div>
+            
+            <footer class="text-center py-3 border-top mt-auto" style="font-size: 0.8rem; background-color: var(--bg-secondary); border-color: var(--border-color) !important;">
+                <p class="text-muted mb-0">Copyright &copy; {{ current_year }} <a href="https://www.ranishinfotech.co.in/index.html" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none; font-weight: 500;">RANISH INFOTECH</a> . All Rights Reserved.</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- --- Toast Notification Container --- -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1050; margin-top: 60px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast align-items-center text-white bg-{{ category if category != 'error' else 'danger' }} border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %} me-2"></i>
+                                {{ message }}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- --- JS Scripts --- -->
+    <!-- Bootstrap 5 Bundle JS (Popper included) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js — loaded only on dashboard/analytics pages via extra_js block -->
+    
+    <!-- FullCalendar Bundle JS — loaded only on calendar pages via extra_js block -->
+    
+    <!-- jQuery & DataTables JS (For advanced table searches/paginations) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.5/js/dataTables.bootstrap5.min.js"></script>
+    
+    <!-- Core App JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=1.0.1"></script>
+    
+    <script>
+        // Enhanced responsive sidebar toggle with overlay
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+
+        function openMobileSidebar() {
+            if (!sidebar) return;
+            sidebar.classList.add('show');
+            if (sidebarOverlay) sidebarOverlay.classList.add('active');
+            document.body.classList.add('sidebar-open');
+        }
+
+        function closeMobileSidebar() {
+            if (!sidebar) return;
+            sidebar.classList.remove('show');
+            if (sidebarOverlay) sidebarOverlay.classList.remove('active');
+            document.body.classList.remove('sidebar-open');
+        }
+
+        if (sidebarToggle && sidebar) {
+            sidebarToggle.addEventListener('click', () => {
+                var isMobileOrTablet = document.documentElement.classList.contains('res-mobile') || 
+                                       document.documentElement.classList.contains('res-tablet');
+                if (isMobileOrTablet) {
+                    if (sidebar.classList.contains('show')) {
+                        closeMobileSidebar();
+                    } else {
+                        openMobileSidebar();
+                    }
+                } else {
+                    sidebar.classList.toggle('collapsed');
+                }
+            });
+        }
+
+        // Click overlay to close sidebar
+        if (sidebarOverlay) {
+            sidebarOverlay.addEventListener('click', closeMobileSidebar);
+        }
+
+        // Auto-close mobile sidebar on window resize to desktop
+        window.addEventListener('resize', () => {
+            var isDesktopOrLarger = document.documentElement.classList.contains('res-laptop') || 
+                                    document.documentElement.classList.contains('res-desktop') || 
+                                    document.documentElement.classList.contains('res-large');
+            if (isDesktopOrLarger) {
+                closeMobileSidebar();
+            }
+        });
+
+        // Shift action buttons above DataTables search option
+        $(document).on('init.dt', function(e, settings) {
+            var api = new $.fn.dataTable.Api(settings);
+            var filterContainer = $(api.table().container()).find('.dataTables_filter');
+            var actionBtns = $('#global-action-buttons');
+            
+            if (actionBtns.length && filterContainer.length && actionBtns.children().length > 0) {
+                var parentCol = filterContainer.parent();
+                parentCol.addClass('d-flex align-items-center justify-content-end gap-2 flex-wrap mb-2');
+                actionBtns.removeClass('mb-3 mb-2').addClass('mb-0');
+                actionBtns.prependTo(parentCol);
+                
+                // Re-initialize tooltips
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            }
+        });
+
+        // Initialize Select2 globally
+        $(document).ready(function() {
+            $('.select2').select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: function() {
+                    $(this).data('placeholder');
+                }
+            });
+
+            // Global Mobile Number Real-Time Validation
+            $(document).on('input', 'input[type="tel"], input[name="mobile"], input[name="mobile_number"], #mobile', function() {
+                // Allow only numeric digits
+                let val = this.value.replace(/[^0-9]/g, '');
+                
+                // Limit the input to 10 digits
+                if (val.length > 10) {
+                    val = val.substring(0, 10);
+                }
+                this.value = val;
+                
+                // Get or create dynamic error validation message feedback container
+                let feedbackId = $(this).attr('id') ? $(this).attr('id') + '-vms-feedback' : null;
+                let feedbackEl = feedbackId ? $('#' + feedbackId) : $(this).siblings('.invalid-feedback-custom');
+                
+                if (feedbackId && !feedbackEl.length) {
+                    feedbackEl = $('<div class="text-danger small mt-1 invalid-feedback-custom" id="' + feedbackId + '" style="font-size: 0.72rem;"></div>');
+                    $(this).parent().append(feedbackEl);
+                } else if (!feedbackEl.length) {
+                    feedbackEl = $('<div class="text-danger small mt-1 invalid-feedback-custom" style="font-size: 0.72rem;"></div>');
+                    $(this).parent().append(feedbackEl);
+                }
+
+                const form = $(this).closest('form');
+                const submitBtn = form.find('button[type="submit"]');
+
+                if (val.length === 0) {
+                    $(this).removeClass('is-valid is-invalid');
+                    feedbackEl.text('');
+                    if (submitBtn.length) {
+                        submitBtn.prop('disabled', false);
+                    }
+                } else if (val.length < 10) {
+                    $(this).removeClass('is-valid').addClass('is-invalid');
+                    feedbackEl.text('Mobile number must be exactly 10 digits.');
+                    if (submitBtn.length) {
+                        submitBtn.prop('disabled', true);
+                    }
+                } else {
+                    $(this).removeClass('is-invalid').addClass('is-valid');
+                    feedbackEl.text('');
+                    if (submitBtn.length) {
+                        const hasOtherErrors = form.find('.is-invalid').not(this).length > 0;
+                        submitBtn.prop('disabled', hasOtherErrors);
+                    }
+                }
+            });
+
+            // Prevent form submit if any mobile field is invalid
+            $(document).on('submit', 'form', function(e) {
+                let isValid = true;
+                $(this).find('input[type="tel"], input[name="mobile"], input[name="mobile_number"], #mobile').each(function() {
+                    const val = $(this).val().replace(/[^0-9]/g, '');
+                    if (val.length > 0 && val.length < 10) {
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                        let feedbackId = $(this).attr('id') ? $(this).attr('id') + '-vms-feedback' : null;
+                        let feedbackEl = feedbackId ? $('#' + feedbackId) : $(this).siblings('.invalid-feedback-custom');
+                        if (feedbackEl.length) {
+                            feedbackEl.text('Mobile number must be exactly 10 digits.');
+                        }
+                    }
+                });
+                if (!isValid) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            });
+        });
+    </script>
+    
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+    
+
+
+    <!-- ── Sidebar Accordion Logic ── -->
+    <script>
+    (function () {
+        // All collapsible group IDs in the sidebar
+        const GROUPS = ['dev-manage', 'dev-settings', 'master', 'facility', 'operations', 'analysis', 'communication', 'survey', 'account', 'directory', 'device', 'visitor'];
+
+        /**
+         * Toggle a single sidebar group open/closed.
+         * @param {string} name  e.g. 'master', 'facility'
+         * @param {boolean} [force]  true = force open, false = force close
+         */
+        function toggleSidebarGroup(name, force) {
+            const hdr = document.getElementById('grp-' + name)?.querySelector('.sidebar-group-hdr');
+            const sub = document.getElementById('sub-' + name);
+            if (!hdr || !sub) return;
+
+            const isOpen = sub.classList.contains('open');
+            const shouldOpen = (force !== undefined) ? force : !isOpen;
+
+            if (shouldOpen) {
+                sub.classList.add('open');
+                sub.style.maxHeight = sub.scrollHeight + 'px';
+                hdr.classList.add('expanded');
+                try { localStorage.setItem('sb_' + name, '1'); } catch(_) {}
+            } else {
+                // Lock height to current scrollHeight to start transition from correct place
+                sub.style.maxHeight = sub.scrollHeight + 'px';
+                // Force layout reflow
+                sub.offsetHeight; 
+                sub.classList.remove('open');
+                sub.style.maxHeight = '0px';
+                hdr.classList.remove('expanded');
+                try { localStorage.setItem('sb_' + name, '0'); } catch(_) {}
+            }
+        }
+
+        // Expose to global scope (used by onclick= in HTML)
+        window.toggleSidebarGroup = toggleSidebarGroup;
+
+        // On page load: check active highlight and restore open states
+        document.addEventListener('DOMContentLoaded', function () {
+            GROUPS.forEach(function (name) {
+                const hdr = document.getElementById('grp-' + name)?.querySelector('.sidebar-group-hdr');
+                const sub = document.getElementById('sub-' + name);
+                if (!sub || !hdr) return;
+
+                // Check if any submenu item is currently active to apply highlighting
+                const hasActive = sub.querySelector('.sidebar-sub-item.active') !== null;
+
+                if (hasActive) {
+                    hdr.classList.add('has-active');
+                }
+
+                // Restore persistent open state or force open if it contains the active menu item
+                const wasOpen = localStorage.getItem('sb_' + name) === '1';
+                if (wasOpen || hasActive) {
+                    sub.classList.add('open');
+                    sub.style.maxHeight = sub.scrollHeight + 'px';
+                    hdr.classList.add('expanded');
+                } else {
+                    sub.classList.remove('open');
+                    sub.style.maxHeight = '0px';
+                    hdr.classList.remove('expanded');
+                }
+            });
+
+            // Set sidebar ready state to enable transitions only for subsequent interactions
+            document.body.offsetHeight; // force reflow
+            document.body.classList.add('sidebar-ready');
+        });
+    })();
+    </script>
+    
+    <!-- PWA Client Controller -->
+    <script src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+
+    <!-- Notification Center AJAX Interactivity -->
+    <script>
+        $(document).ready(function() {
+            const dropdownBtn = $('#notificationDropdownBtn');
+            const dropdownMenu = $('#notification-dropdown-wrapper .dropdown-menu');
+            const container = $('#notification-list-container');
+            const badge = $('#notification-badge');
+            const markAllReadBtn = $('#mark-all-read-btn');
+            
+            // Bootstrap dropdown event hooks to load notifications
+            const dropdownWrapper = document.getElementById('notification-dropdown-wrapper');
+            if (dropdownWrapper) {
+                dropdownWrapper.addEventListener('show.bs.dropdown', function () {
+                    loadNotifications();
+                });
+            }
+
+            function loadNotifications() {
+                container.html('<div class="text-center p-4 text-muted"><div class="spinner-border spinner-border-sm text-primary" role="status"></div></div>');
+                markAllReadBtn.hide();
+
+                $.ajax({
+                    url: '/directory/api/notifications/recent',
+                    method: 'GET',
+                    cache: false,
+                    success: function(data) {
+                        container.empty();
+                        if (data.unread_count > 0) {
+                            if (badge.length) {
+                                badge.text(data.unread_count).show();
+                            } else {
+                                // If badge doesn't exist (i.e. count was 0 initially), create it
+                                dropdownBtn.append(`<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-badge" style="font-size: 0.62rem; padding: 0.22em 0.44em;">${data.unread_count}</span>`);
+                            }
+                            markAllReadBtn.show();
+                        } else {
+                            $('#notification-badge').hide();
+                            markAllReadBtn.hide();
+                        }
+
+                        if (data.notifications.length === 0) {
+                            container.html('<div class="text-center py-4 text-muted small"><i class="fa-solid fa-bell-slash fs-4 mb-2 d-block text-muted"></i>No notifications yet</div>');
+                            return;
+                        }
+
+                        data.notifications.forEach(function(notif) {
+                            const unreadClass = notif.is_read ? '' : 'unread';
+                            const dotHtml = notif.is_read ? '' : '<span class="notification-indicator"></span>';
+                            const itemHtml = `
+                                <a href="javascript:void(0);" class="notification-item ${unreadClass}" data-id="${notif.id}" data-link="${notif.link || 'javascript:void(0);'}">
+                                    <div class="notification-title">
+                                        <span class="fw-bold">${escapeHtml(notif.title)}</span>
+                                        ${dotHtml}
+                                    </div>
+                                    <div class="notification-message">${escapeHtml(notif.message)}</div>
+                                    <div class="notification-time"><i class="fa-regular fa-clock me-1" style="font-size: 0.65rem;"></i>${notif.created_at}</div>
+                                </a>
+                            `;
+                            container.append(itemHtml);
+                        });
+                    },
+                    error: function() {
+                        container.html('<div class="text-center py-3 text-danger small">Failed to load notifications.</div>');
+                    }
+                });
+            }
+
+            // Click notification item to mark as read & navigate
+            container.on('click', '.notification-item', function(e) {
+                e.preventDefault();
+                const notifId = $(this).data('id');
+                const redirectUrl = $(this).data('link');
+                
+                $.ajax({
+                    url: `/directory/api/notifications/${notifId}/read`,
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': '{{ csrf_token() }}' },
+                    success: function() {
+                        window.location.href = redirectUrl;
+                    },
+                    error: function() {
+                        // Fallback: redirect anyway if request fails
+                        window.location.href = redirectUrl;
+                    }
+                });
+            });
+
+            window.markAllNotificationsRead = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                $.ajax({
+                    url: '/directory/api/notifications/mark-all-read',
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': '{{ csrf_token() }}' },
+                    success: function() {
+                        $('#notification-badge').hide();
+                        markAllReadBtn.hide();
+                        loadNotifications();
+                    }
+                });
+            };
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                const map = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                };
+                return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+            }
+        });
+    </script>
+
+    <!-- Global VMS Ringing Alert Modal & JS loop -->
+    {% if current_user.is_authenticated and current_user.role == 'users' %}
+    <div class="modal fade" id="globalVmsRingingModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="globalVmsRingingModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius:16px; overflow:hidden;">
+                <div class="modal-header bg-danger text-white p-4" style="background: linear-gradient(135deg, #ef4444, #b91c1c) !important;">
+                    <h5 class="modal-title fw-bold" id="globalVmsRingingModalLabel">
+                        <i class="fa-solid fa-phone-volume me-2 animation-shake" style="display:inline-block;"></i>Incoming Gate Approval Request!
+                    </h5>
+                </div>
+                <div class="modal-body p-4 bg-light text-center">
+                    <div class="mb-3">
+                        <img id="vms-modal-visitor-photo" src="/static/img/logo.png" alt="Visitor Photo" class="rounded border shadow-sm" style="width:100px; height:100px; object-fit:cover;">
+                    </div>
+                    <h4 class="fw-bold text-dark mb-1" id="vms-modal-visitor-name">Visitor Name</h4>
+                    <p class="text-muted mb-3" id="vms-modal-visitor-type">Delivery</p>
+                    
+                    <div class="bg-white p-3 border rounded-3 text-start small mb-3">
+                        <div class="mb-1"><strong>Purpose:</strong> <span id="vms-modal-purpose">Delivery</span></div>
+                        <div class="mb-1" id="vms-modal-company-wrap"><strong>Company:</strong> <span id="vms-modal-company">Amazon</span></div>
+                        <div><strong>Remaining Time:</strong> <span class="fw-bold text-danger" id="vms-modal-timeout">12</span> seconds</div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light p-3 d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-danger px-4 fw-bold shadow-sm" id="global-reject-btn" style="border-radius:10px;">
+                        <i class="fa-solid fa-circle-xmark me-1"></i> Reject Entry
+                    </button>
+                    <button type="button" class="btn btn-success px-4 fw-bold shadow-sm" id="global-approve-btn" style="border-radius:10px;">
+                        <i class="fa-solid fa-circle-check me-1"></i> Approve Entry
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            let audioCtx = null;
+            let ringInterval = null;
+            let isRinging = false;
+            let activeEntryId = null;
+            let globalModalObj = null;
+
+            function initGlobalAudio() {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            }
+
+            function playTelephoneRing() {
+                if (!audioCtx) return;
+                // Richer alarm: 3 oscillators (440Hz + 480Hz + 520Hz)
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const osc3 = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                osc1.frequency.setValueAtTime(440, audioCtx.currentTime);
+                osc2.frequency.setValueAtTime(480, audioCtx.currentTime);
+                osc3.frequency.setValueAtTime(520, audioCtx.currentTime);
+
+                // Volume: 75% for clear audibility
+                gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0.75, audioCtx.currentTime + 0.05);
+                gainNode.gain.setValueAtTime(0.75, audioCtx.currentTime + 1.8);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.85);
+
+                osc1.connect(gainNode);
+                osc2.connect(gainNode);
+                osc3.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc1.start(); osc2.start(); osc3.start();
+                osc1.stop(audioCtx.currentTime + 1.9);
+                osc2.stop(audioCtx.currentTime + 1.9);
+                osc3.stop(audioCtx.currentTime + 1.9);
+            }
+
+            function startGlobalRinging() {
+                if (isRinging) return;
+                initGlobalAudio();
+                isRinging = true;
+                playTelephoneRing();
+                ringInterval = setInterval(playTelephoneRing, 2500);
+            }
+
+            function stopGlobalRinging() {
+                if (!isRinging) return;
+                clearInterval(ringInterval);
+                isRinging = false;
+            }
+
+            function checkIncomingApprovals() {
+                $.ajax({
+                    url: '/visitors/api/poll-pending-approvals',
+                    method: 'GET',
+                    cache: false,
+                    success: function(data) {
+                        if (data && data.length > 0) {
+                            const first = data[0];
+                            activeEntryId = first.entry_id;
+
+                            // Update modal contents
+                            $('#vms-modal-visitor-name').text(first.visitor_name);
+                            $('#vms-modal-visitor-type').text(first.visitor_type);
+                            $('#vms-modal-purpose').text(first.purpose);
+                            
+                            // Client-side tracked ringing window (minimum 12 seconds)
+                            if (!window.globalRingStartTime && data.some(function(d) { return d.is_ringing; })) {
+                                window.globalRingStartTime = Date.now();
+                            }
+                            
+                            const elapsed = window.globalRingStartTime ? (Date.now() - window.globalRingStartTime) : 999999;
+                            const isRingingWindow = elapsed < 12000; // 12 seconds
+                            
+                            // Show countdown only while ringing, otherwise show "Pending your response"
+                            if (isRingingWindow && window.globalRingStartTime) {
+                                const remaining = Math.max(0, Math.round((12000 - elapsed) / 1000));
+                                $('#vms-modal-timeout').text(remaining);
+                                $('#vms-modal-timeout').closest('div').show();
+                            } else {
+                                $('#vms-modal-timeout').closest('div').hide();
+                            }
+
+                            // Securely set image source
+                            try {
+                                $('#vms-modal-visitor-photo').attr('src', first.photo_url || '');
+                            } catch (e) {
+                                console.error("Error setting visitor photo src:", e);
+                            }
+
+                            if (first.company && first.company !== 'N/A') {
+                                $('#vms-modal-company-wrap').show();
+                                $('#vms-modal-company').text(first.company);
+                            } else {
+                                $('#vms-modal-company-wrap').hide();
+                            }
+
+                            if (isRingingWindow && data.some(function(d) { return d.is_ringing || (d.entry_id === activeEntryId); })) {
+                                // Show modal if not visible
+                                if (!globalModalObj) {
+                                    const modalEl = document.getElementById('globalVmsRingingModal');
+                                    globalModalObj = new bootstrap.Modal(modalEl);
+                                    globalModalObj.show();
+                                }
+                                startGlobalRinging();
+                            } else {
+                                // Close modal if visible and stop ringtone
+                                if (globalModalObj) {
+                                    globalModalObj.hide();
+                                    globalModalObj = null;
+                                }
+                                stopGlobalRinging();
+                            }
+                        } else {
+                            // No pending entries — close modal and stop ring
+                            if (globalModalObj) {
+                                globalModalObj.hide();
+                                globalModalObj = null;
+                            }
+                            stopGlobalRinging();
+                            activeEntryId = null;
+                            window.globalRingStartTime = null; // Reset start time
+                        }
+                    }
+                });
+            }
+
+            window.respondGlobalApproval = function(action) {
+                if (!activeEntryId) return;
+                stopGlobalRinging();
+
+                const formData = new FormData();
+                formData.append('action', action);
+                formData.append('csrf_token', '{{ csrf_token() }}');
+
+                $.ajax({
+                    url: `/visitors/api/action-approval/${activeEntryId}`,
+                    method: 'POST',
+                    processData: false,
+                    contentType: false,
+                    data: formData,
+                    success: function() {
+                        if (globalModalObj) {
+                            globalModalObj.hide();
+                            globalModalObj = null;
+                        }
+                        activeEntryId = null;
+                    }
+                });
+            };
+
+            $(document).ready(function() {
+                // Initialize audio context on first click interaction to bypass browser block
+                document.addEventListener('click', initGlobalAudio, { once: true });
+                
+                $('#global-approve-btn').click(function() { respondGlobalApproval('Approve'); });
+                $('#global-reject-btn').click(function() { respondGlobalApproval('Reject'); });
+
+                // Start polling interval
+                setInterval(checkIncomingApprovals, 4000);
+                checkIncomingApprovals();
+            });
+        })();
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,6 @@
+=== FILE SEARCH ===
+Searching in: D:\Projects\clubhouse\app\static\uploads
+ - Found: D:\Projects\clubhouse\app\static\uploads\profile_pics\profile_1_1782713876.jpg
+ - Found: D:\Projects\clubhouse\app\static\uploads\profile_pics\profile_1_1782972488.jpg
+Searching in: C:\Users\RANISH~1\AppData\Local\Temp
+Searching in: C:\Users\RANISH~1\AppData\Local\Temp

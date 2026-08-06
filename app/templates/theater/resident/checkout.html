@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% set movie = movie or (schedule.movie if schedule else None) %}
+{% set theater = theater or (schedule.theater if schedule else None) %}
+{% set screen = screen or (schedule.screen if schedule else None) %}
+{% block title %}Checkout & Payment - {{ movie.title if movie else 'Theater Ticket' }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Seat Lock Timer Alert -->
+    <div class="alert alert-warning shadow-sm border-0 d-flex justify-content-between align-items-center mb-4 rounded-3">
+        <div class="d-flex align-items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left fa-2x text-warning"></i>
+            <div>
+                <strong class="d-block text-dark">Seats Temporarily Reserved for You!</strong>
+                <span class="text-muted small">Complete your payment before the timer expires to confirm your seats.</span>
+            </div>
+        </div>
+        <div class="h3 mb-0 fw-bold text-danger font-monospace" id="countdownTimer">10:00</div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Summary Column -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 rounded-4 mb-4">
+                <div class="card-header bg-white py-3 fw-bold fs-5 text-dark border-0">
+                    <i class="fa-solid fa-receipt text-primary me-2"></i>Booking Order Summary
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex gap-3 align-items-center pb-3 border-bottom mb-3">
+                        <img src="{{ movie.poster_url or 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500&q=80' }}" class="rounded-3 shadow-sm" style="width: 80px; height: 110px; object-fit: cover;" alt="{{ movie.title }}">
+                        <div>
+                            <h5 class="fw-bold mb-1 text-dark">{{ movie.title }}</h5>
+                            <div class="small text-muted">{{ movie.genre }} • {{ movie.language }} • {{ movie.rating }}</div>
+                            <div class="small fw-semibold text-primary mt-1">
+                                <i class="fa-solid fa-building me-1"></i>{{ theater.name }} ({{ screen.screen_name }})
+                            </div>
+                            <div class="small text-dark">
+                                <i class="fa-solid fa-calendar-day me-1"></i>{{ schedule.show_date.strftime('%A, %d %B %Y') }} @ {{ schedule.start_time.strftime('%I:%M %p') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-3">Seat Breakdown</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Seat Number</th>
+                                    <th>Category Tier</th>
+                                    <th class="text-end">Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in seat_breakdown %}
+                                <tr>
+                                    <td class="fw-bold text-primary">{{ item.seat_number }}</td>
+                                    <td>{{ item.category_name }}</td>
+                                    <td class="text-end fw-semibold">₹{{ "%.2f"|format(item.price) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Price Calculations -->
+                    <div class="border-top pt-3">
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>Base Ticket Price:</span>
+                            <span>₹{{ "%.2f"|format(base_amount) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small text-muted">
+                            <span>GST & Taxes (18%):</span>
+                            <span>₹{{ "%.2f"|format(taxes_amount) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 small text-muted">
+                            <span>Convenience & Platform Fee (5%):</span>
+                            <span>₹{{ "%.2f"|format(convenience_fee) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between pt-2 border-top h4 mb-0 fw-bold text-dark">
+                            <span>Total Payable Amount:</span>
+                            <span class="text-success">₹{{ "%.2f"|format(total_amount) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Universal Payment Gateway Selection Column -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white py-3 fw-bold fs-5 text-dark border-0">
+                    <i class="fa-solid fa-credit-card text-success me-2"></i>Select Payment Method
+                </div>
+                <div class="card-body p-4">
+                    <p class="small text-muted mb-4">Powered by Universal Payment Gateway Engine.</p>
+
+                    <div class="d-grid gap-3 mb-4">
+                        {% for pm in payment_methods %}
+                        <label class="btn btn-outline-primary p-3 text-start d-flex align-items-center justify-content-between rounded-3 cursor-pointer shadow-sm">
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="radio" name="payOption" value="{{ pm.id }}" {% if loop.first %}checked{% endif %}>
+                                <div>
+                                    <div class="fw-bold text-dark"><i class="{{ pm.icon }} me-1"></i> {{ pm.label }}</div>
+                                    <div class="small text-muted">{{ pm.sub }}</div>
+                                </div>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary border px-2 py-0.5 rounded-pill" style="font-size: 0.65rem;">{{ pm.badge }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <button id="btnPayNow" class="btn btn-success btn-lg w-100 py-3 rounded-pill fw-bold shadow">
+                        Pay ₹{{ "%.2f"|format(total_amount) }} & Confirm Ticket
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let timeRemaining = {{ time_remaining_seconds }};
+const lockToken = "{{ lock_token }}";
+
+function startTimer() {
+    const timerElem = $('#countdownTimer');
+    const interval = setInterval(function() {
+        if (timeRemaining <= 0) {
+            clearInterval(interval);
+            timerElem.text("00:00");
+            alert("Your seat reservation timer expired. Please re-select your seats.");
+            window.location.href = "{{ url_for('theater.index') }}";
+            return;
+        }
+
+        const mins = Math.floor(timeRemaining / 60);
+        const secs = timeRemaining % 60;
+        timerElem.text(`${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`);
+        timeRemaining--;
+    }, 1000);
+}
+
+$(document).ready(function() {
+    startTimer();
+
+    $('#btnPayNow').click(function() {
+        const payMethod = $('input[name="payOption"]:checked').val();
+        const btn = $(this);
+        btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-2"></i> Processing Payment...');
+
+        $.ajax({
+            url: "{{ url_for('theater.api_process_payment') }}",
+            type: "POST",
+            contentType: "application/json",
+            headers: { "X-CSRFToken": "{{ csrf_token() }}" },
+            data: JSON.stringify({
+                lock_token: lockToken,
+                payment_method: payMethod
+            }),
+            success: function(resp) {
+                if (resp.success) {
+                    window.location.href = resp.redirect_url;
+                } else {
+                    alert(resp.message || 'Payment processing failed.');
+                    btn.prop('disabled', false).html('Try Payment Again');
+                }
+            },
+            error: function(xhr) {
+                const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Error completing payment.';
+                alert(msg);
+                btn.prop('disabled', false).html('Try Payment Again');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

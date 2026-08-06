@@ -1,0 +1,584 @@
+{% extends "base.html" %}
+
+{% block title %}Flats - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Master Data</li>
+<li class="breadcrumb-custom-item active">Flats</li>
+{% endblock %}
+
+{% block page_title %}Flat Master{% endblock %}
+
+{% block action_buttons %}
+<div class="d-flex flex-wrap gap-2 align-items-center">
+    <input type="text" id="flat-global-search" class="form-control form-control-sm shadow-sm" placeholder="Search flats..." value="{{ search_query or '' }}" style="border-radius: 10px; background-color: #fdd; border: 1px solid #f8a8a8; width: 180px; display: inline-block;" title="Global Search" data-bs-toggle="tooltip">
+    <button type="button" id="btn-flat-search" class="btn btn-outline-danger btn-sm px-2 shadow-sm" style="border-radius: 10px; border-color: #f8a8a8;" title="Search" data-bs-toggle="tooltip">
+        <i class="fa-solid fa-magnifying-glass"></i>
+    </button>
+    <a href="{{ url_for('masters.create_flat') }}" class="btn btn-primary btn-sm px-2 shadow-sm" style="border-radius: 10px; background-color: var(--primary);" title="Add New Flat" data-bs-toggle="tooltip">
+        <i class="fa-solid fa-plus"></i>
+    </a>
+    <a href="{{ url_for('excel.export_flats') }}" class="btn btn-success btn-sm px-2 shadow-sm" style="border-radius: 10px;" title="Export Excel" data-bs-toggle="tooltip">
+        <i class="fa-solid fa-file-excel"></i>
+    </a>
+    <span title="Import Excel">
+        <button type="button" class="btn btn-info text-white btn-sm px-2 shadow-sm" style="border-radius: 10px; background-color: #0dcaf0; border-color: #0dcaf0;" data-bs-toggle="modal" data-bs-target="#importModal">
+            <i class="fa-solid fa-file-arrow-up"></i>
+        </button>
+    </span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card glass-card">
+    <div class="card-body p-4">
+        
+        <div class="table-responsive">
+            <table class="table table-xls table-custom align-middle" id="flats-table">
+                <thead>
+                    <tr>
+                        <th>Flat ID</th>
+                        <th>Cluster</th>
+                        <th>Tower</th>
+                        <th>Flat Number</th>
+                        <th>Flat Type</th>
+                        <th>Area (Sq. Ft.)</th>
+                        <th>Owner / Resident</th>
+                        <th>Owner-2</th>
+                        <th>Owner-3</th>
+                        <th>DOP</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for f in flats %}
+                    <tr>
+                        <td class="fw-semibold text-primary">{{ f.id }}</td>
+                        <td>
+                            {% set cluster_badge_classes = [
+                                'bg-primary-subtle text-primary-emphasis border border-primary-subtle',
+                                'bg-success-subtle text-success-emphasis border border-success-subtle',
+                                'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+                                'bg-danger-subtle text-danger-emphasis border border-danger-subtle',
+                                'bg-info-subtle text-info-emphasis border border-info-subtle',
+                                'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle'
+                            ] %}
+                            {% set cluster_class = cluster_badge_classes[f.cluster.id % cluster_badge_classes|length] %}
+                            <span class="badge {{ cluster_class }} px-2.5 py-1">{{ f.cluster.name }}</span>
+                        </td>
+                        <td>
+                            {% set tower_badge_classes = [
+                                'bg-info-subtle text-info-emphasis border border-info-subtle',
+                                'bg-danger-subtle text-danger-emphasis border border-danger-subtle',
+                                'bg-primary-subtle text-primary-emphasis border border-primary-subtle',
+                                'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
+                                'bg-success-subtle text-success-emphasis border border-success-subtle',
+                                'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle'
+                            ] %}
+                            {% set tower_class = tower_badge_classes[f.tower.id % tower_badge_classes|length] %}
+                            <span class="badge {{ tower_class }} px-2.5 py-1"><i class="fa-solid fa-building me-1"></i>{{ f.tower.name }}</span>
+                        </td>
+                        <td class="fw-bold text-dark">{{ f.flat_number }}</td>
+                        <td>
+                            {% if f.flat_type == '1BHK' %}
+                            <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle px-2.5 py-1">1 BHK</span>
+                            {% elif f.flat_type == '2BHK' %}
+                            <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-2.5 py-1">2 BHK</span>
+                            {% elif f.flat_type == '3BHK' %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1">3 BHK</span>
+                            {% elif f.flat_type == '4BHK' %}
+                            <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle px-2.5 py-1">4 BHK</span>
+                            {% elif f.flat_type == 'Penthouse' %}
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2.5 py-1">Penthouse</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark border px-2.5 py-1">{{ f.flat_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ f.area }} sqft</td>
+                        <td class="text-dark fw-medium">{{ f.owner_name_1 or f.owner_name }}</td>
+                        <td class="text-muted">{{ f.owner_name_2 or '—' }}</td>
+                        <td class="text-muted">{{ f.owner_name_3 or '—' }}</td>
+                        <td class="text-muted" style="white-space:nowrap;">{% if f.possession_date %}{{ f.possession_date }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if f.status == 'Owner' %}
+                            <span class="badge badge-custom badge-active"><i class="fa-solid fa-circle-check"></i> Owner</span>
+                            {% elif f.status == 'Tenant' %}
+                            <span class="badge badge-custom text-info border border-info-subtle" style="background: rgba(13, 202, 240, 0.1); color: #0dcaf0 !important;"><i class="fa-solid fa-circle-check"></i> Tenant</span>
+                            {% elif f.status == 'Occupied' %}
+                            <span class="badge badge-custom badge-active"><i class="fa-solid fa-circle-check"></i> Occupied</span>
+                            {% elif f.status == 'Vacant' %}
+                            <span class="badge badge-custom badge-danger"><i class="fa-solid fa-circle-minus"></i> Vacant</span>
+                            {% else %}
+                            <span class="badge badge-custom badge-warning"><i class="fa-solid fa-screwdriver-wrench"></i> {{ f.status or 'Vacant' }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('masters.edit_flat', id=f.id) }}" class="btn btn-light btn-sm border" title="Edit Flat"><i class="fa-solid fa-pen text-primary"></i></a>
+                                {% if current_user.role == 'SUPER ADMIN' %}
+                                <form method="POST" action="{{ url_for('masters.delete_flat', id=f.id) }}" onsubmit="return confirm('Are you sure you want to delete this flat? This will delete all residents in it!');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-light btn-sm border" title="Delete Flat"><i class="fa-solid fa-trash text-danger"></i></button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination controls -->
+        {% if pagination %}
+        {% set pagination_args = dict(request.view_args, **request.args) %}
+        {% set _dummy = pagination_args.pop('page', None) %}
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-secondary small">
+                Showing {{ pagination.items|length }} of {{ pagination.total }} records
+            </div>
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for(request.endpoint, page=pagination.prev_num, **pagination_args) if pagination.has_prev else '#' }}">Previous</a>
+                    </li>
+                    {% for p in pagination.iter_pages() %}
+                        {% if p %}
+                            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                                <a class="page-link" href="{{ url_for(request.endpoint, page=p, **pagination_args) }}">{{ p }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link" href="{{ url_for(request.endpoint, page=pagination.next_num, **pagination_args) if pagination.has_next else '#' }}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:18px;">
+      
+      <!-- Wizard Progress Header -->
+      <div class="modal-header border-0 pb-0 d-flex flex-column align-items-stretch">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="modal-title fw-bold" id="importModalLabel">
+            <i class="fa-solid fa-file-excel text-success me-2"></i> Import Flats Wizard
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" id="btn-close-import"></button>
+        </div>
+        
+        <!-- Step Indicators -->
+        <div class="d-flex justify-content-center align-items-center gap-4 mb-4 text-center" style="font-size: 0.85rem; font-weight: 500;">
+          <div class="step-indicator active" id="step-1-indicator">
+            <span class="badge rounded-circle bg-primary me-2">1</span>Upload File
+          </div>
+          <div class="step-line" style="height: 2px; width: 40px; background: #e2e8f0;"></div>
+          <div class="step-indicator text-muted" id="step-2-indicator">
+            <span class="badge rounded-circle bg-secondary me-2">2</span>Map Fields
+          </div>
+          <div class="step-line" style="height: 2px; width: 40px; background: #e2e8f0;"></div>
+          <div class="step-indicator text-muted" id="step-3-indicator">
+            <span class="badge rounded-circle bg-secondary me-2">3</span>Preview & Verify
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body pt-0">
+        <!-- Step 1: Upload File Container -->
+        <div id="step-1-container">
+          <p class="text-muted small mb-4">Please upload your spreadsheet (<code>.xlsx</code> format) to import or update flats. You can download the sample template below, which highlights mandatory columns in red text to ensure a successful import.</p>
+          
+          <div class="bg-light p-3 rounded-3 border border-secondary-subtle mb-4 text-center">
+            <a href="{{ url_for('excel.download_sample', entity='flats') }}" class="btn btn-outline-success btn-sm fw-semibold rounded-pill px-3">
+              <i class="fa-solid fa-download me-1"></i> Download Sample Template
+            </a>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small">Select Excel File</label>
+            <input type="file" id="excel-file-input" accept=".xlsx" class="form-control py-2.5" style="border-radius:12px;">
+          </div>
+          
+          <div class="d-flex justify-content-end gap-2 mt-4">
+            <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal" style="border-radius:10px;">Cancel</button>
+            <button type="button" class="btn btn-primary px-4 fw-semibold" id="btn-goto-step2" disabled style="border-radius:10px;">
+              Next <i class="fa-solid fa-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Map Fields Container -->
+        <div id="step-2-container" class="d-none">
+          <p class="text-muted small mb-3">Map the system fields to the columns in your Excel file. The wizard has automatically mapped fields with matching header names.</p>
+          
+          <div style="max-height: 320px; overflow-y: auto; padding-right: 4px;">
+            <table class="table table-bordered align-middle" style="font-size: 0.9rem;">
+              <thead class="table-light">
+                <tr>
+                  <th>System Field</th>
+                  <th>Excel Column</th>
+                </tr>
+              </thead>
+              <tbody id="mapping-fields-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-light border px-4" id="btn-back-to-step1" style="border-radius:10px;">
+              <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </button>
+            <button type="button" class="btn btn-primary px-4 fw-semibold" id="btn-goto-step3" style="border-radius:10px;">
+              Next <i class="fa-solid fa-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Preview and Verify Container -->
+        <div id="step-3-container" class="d-none">
+          <p class="text-muted small mb-3" id="validation-summary">Validating data, please wait...</p>
+          
+          <div style="max-height: 280px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 12px;" class="mb-3 d-none" id="error-table-container">
+            <table class="table table-striped table-hover mb-0" style="font-size: 0.85rem; border-collapse: separate;">
+              <thead class="table-danger sticky-top" style="z-index: 1;">
+                <tr>
+                  <th style="width: 80px; padding: 10px;">Row</th>
+                  <th style="padding: 10px;">Validation Error Details</th>
+                </tr>
+              </thead>
+              <tbody id="validation-errors-body">
+                <!-- Dynamically populated errors -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <button type="button" class="btn btn-light border px-4" id="btn-back-to-step2" style="border-radius:10px;">
+              <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </button>
+            <button type="button" class="btn btn-success px-4 fw-semibold" id="btn-commit-import" disabled style="border-radius:10px;">
+              <i class="fa-solid fa-circle-check me-1"></i> Start Import
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        const table = $('#flats-table').DataTable({
+            "paging": false,
+            "searching": false,
+            "info": false,
+            "order": [[ 0, "asc" ]],
+            "columnDefs": [
+                { "orderable": false, "targets": [8] }
+            ]
+        });
+
+        function executeSearch() {
+            var val = $('#flat-global-search').val().trim();
+            var url = new URL(window.location.href);
+            if (val) {
+                url.searchParams.set('search', val);
+            } else {
+                url.searchParams.delete('search');
+            }
+            url.searchParams.set('page', '1'); // Reset to page 1 on new search
+            window.location.href = url.toString();
+        }
+
+        // Server-side search redirect on Enter keypress
+        $('#flat-global-search').on('keypress', function(e) {
+            if (e.which === 13) { // Enter key
+                e.preventDefault();
+                executeSearch();
+            }
+        });
+
+        // Trigger search on search button click
+        $('#btn-flat-search').on('click', function(e) {
+            e.preventDefault();
+            executeSearch();
+        });
+
+        // --- Flat Import Wizard Script ---
+        const MASTER_TYPE = 'flats';
+        const SYSTEM_FIELDS = {
+            'cluster': { label: 'Cluster Name', required: true },
+            'tower': { label: 'Tower Name', required: true },
+            'flat_number': { label: 'Flat Number', required: true },
+            'flat_type': { label: 'Flat Type (1BHK/2BHK/etc.)', required: true },
+            'area': { label: 'Area (sqft)', required: true },
+            'owner_name': { label: 'Owner Name', required: true },
+            'status': { label: 'Status', required: false }
+        };
+
+        let excelFile = null;
+        let parsedColumns = [];
+
+        // Reset wizard state when modal is hidden
+        $('#importModal').on('hidden.bs.modal', function() {
+            excelFile = null;
+            parsedColumns = [];
+            $('#excel-file-input').val('');
+            $('#btn-goto-step2').prop('disabled', true);
+            $('#step-1-indicator').removeClass('text-success').addClass('active');
+            $('#step-2-indicator').removeClass('active text-success').addClass('text-muted');
+            $('#step-3-indicator').removeClass('active text-success').addClass('text-muted');
+            $('#step-1-container').removeClass('d-none');
+            $('#step-2-container').addClass('d-none');
+            $('#step-3-container').addClass('d-none');
+        });
+
+        // File Selection
+        $('#excel-file-input').on('change', function(e) {
+            if (e.target.files.length > 0) {
+                excelFile = e.target.files[0];
+                $('#btn-goto-step2').prop('disabled', false);
+            } else {
+                excelFile = null;
+                $('#btn-goto-step2').prop('disabled', true);
+            }
+        });
+
+        // Step 1 -> Step 2: Parse Columns
+        $('#btn-goto-step2').on('click', function() {
+            if (!excelFile) return;
+
+            const formData = new FormData();
+            formData.append('excel_file', excelFile);
+            formData.append('csrf_token', '{{ csrf_token() }}');
+
+            $('#btn-goto-step2').html('<span class="spinner-border spinner-border-sm me-1"></span>Parsing...');
+
+            $.ajax({
+                url: `/excel/import-wizard/${MASTER_TYPE}/parse`,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    $('#btn-goto-step2').html('Next <i class="fa-solid fa-arrow-right ms-1"></i>');
+                    if (response.success) {
+                        parsedColumns = response.columns;
+                        renderMappingForm(parsedColumns);
+
+                        // Update indicators
+                        $('#step-1-indicator').removeClass('active').addClass('text-success');
+                        $('#step-2-indicator').removeClass('text-muted').addClass('active');
+                        $('#step-1-container').addClass('d-none');
+                        $('#step-2-container').removeClass('d-none');
+                    } else {
+                        alert(response.message || 'Failed to parse file.');
+                    }
+                },
+                error: function(xhr) {
+                    $('#btn-goto-step2').html('Next <i class="fa-solid fa-arrow-right ms-1"></i>');
+                    const err = xhr.responseJSON ? xhr.responseJSON.message : 'An error occurred during parsing.';
+                    alert(err);
+                }
+            });
+        });
+
+        // Step 2 -> Step 1: Back
+        $('#btn-back-to-step1').on('click', function() {
+            $('#step-2-indicator').removeClass('active').addClass('text-muted');
+            $('#step-1-indicator').removeClass('text-success').addClass('active');
+            $('#step-2-container').addClass('d-none');
+            $('#step-1-container').removeClass('d-none');
+        });
+
+        // Heuristics Auto-mapping Logic
+        function findBestMatch(sysKey, sysField, columns) {
+            const cleanKey = sysKey.toLowerCase().replace(/[\s_\-\(\)]/g, '');
+            const cleanLabel = sysField.label.toLowerCase().replace(/[\s_\-\(\)]/g, '');
+            
+            for (let col of columns) {
+                const cleanCol = col.toLowerCase().replace(/[\s_\-\(\)]/g, '');
+                if (cleanCol === cleanKey || cleanCol === cleanLabel) return col;
+            }
+            for (let col of columns) {
+                const cleanCol = col.toLowerCase().replace(/[\s_\-\(\)]/g, '');
+                if (cleanCol.includes(cleanKey) || cleanLabel.includes(cleanCol)) return col;
+            }
+            return '';
+        }
+
+        // Render Field Mapping Table
+        function renderMappingForm(columns) {
+            const tbody = $('#mapping-fields-body');
+            tbody.empty();
+
+            Object.entries(SYSTEM_FIELDS).forEach(([sysKey, field]) => {
+                const bestMatch = findBestMatch(sysKey, field, columns);
+                let optionsHtml = `<option value="">-- Skip Field --</option>`;
+                
+                columns.forEach(col => {
+                    const selected = col === bestMatch ? 'selected' : '';
+                    optionsHtml += `<option value="${col}" ${selected}>${col}</option>`;
+                });
+
+                const mandatoryMark = field.required ? '<span class="text-danger fw-bold">*</span>' : '';
+                const fieldLabelStyle = field.required ? 'font-weight: 600;' : 'color: #475569;';
+
+                tbody.append(`
+                    <tr>
+                        <td style="${fieldLabelStyle}">${field.label} ${mandatoryMark}</td>
+                        <td>
+                            <select name="map_${sysKey}" class="form-select form-select-sm mapping-dropdown" data-field="${sysKey}">
+                                ${optionsHtml}
+                            </select>
+                        </td>
+                    </tr>
+                `);
+            });
+        }
+
+        // Get Mapping JSON
+        function getSelectedMapping() {
+            const mapping = {};
+            $('.mapping-dropdown').each(function() {
+                const field = $(this).data('field');
+                const val = $(this).val();
+                if (val) {
+                    mapping[field] = val;
+                }
+            });
+            return mapping;
+        }
+
+        // Step 2 -> Step 3: Validate
+        $('#btn-goto-step3').on('click', function() {
+            const mapping = getSelectedMapping();
+
+            let missingMandatory = false;
+            Object.entries(SYSTEM_FIELDS).forEach(([sysKey, field]) => {
+                if (field.required && !mapping[sysKey]) {
+                    missingMandatory = true;
+                }
+            });
+
+            if (missingMandatory) {
+                alert('Please map all mandatory fields highlighted with *.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('excel_file', excelFile);
+            formData.append('mapping', JSON.stringify(mapping));
+            formData.append('csrf_token', '{{ csrf_token() }}');
+
+            $('#btn-goto-step3').html('<span class="spinner-border spinner-border-sm me-1"></span>Validating...');
+
+            $.ajax({
+                url: `/excel/import-wizard/${MASTER_TYPE}/validate`,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    $('#btn-goto-step3').html('Next <i class="fa-solid fa-arrow-right ms-1"></i>');
+                    if (response.success) {
+                        $('#step-2-indicator').removeClass('active').addClass('text-success');
+                        $('#step-3-indicator').removeClass('text-muted').addClass('active');
+                        $('#step-2-container').addClass('d-none');
+                        $('#step-3-container').removeClass('d-none');
+
+                        $('#validation-summary').html(`
+                            <div class="alert alert-info py-2 small mb-3">
+                                <strong>Validation complete:</strong> ${response.total_rows} total rows checked. <br>
+                                <span class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i> ${response.valid_count} ready to import.</span>
+                                ${response.invalid_count > 0 ? `<br><span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark"></i> ${response.invalid_count} rows contain validation errors.</span>` : ''}
+                            </div>
+                        `);
+
+                        const errorsBody = $('#validation-errors-body');
+                        errorsBody.empty();
+
+                        if (response.errors.length > 0) {
+                            $('#error-table-container').removeClass('d-none');
+                            response.errors.forEach(err => {
+                                errorsBody.append(`
+                                    <tr>
+                                        <td class="fw-bold text-danger" style="padding: 10px;">Row ${err.row}</td>
+                                        <td class="text-danger" style="padding: 10px;">${err.message}</td>
+                                    </tr>
+                                `);
+                            });
+                            $('#btn-commit-import').prop('disabled', true).html('<i class="fa-solid fa-circle-xmark me-1"></i> Cannot Import due to Errors');
+                        } else {
+                            $('#error-table-container').addClass('d-none');
+                            $('#btn-commit-import').prop('disabled', false).html('<i class="fa-solid fa-circle-check me-1"></i> Start Import');
+                        }
+                    } else {
+                        alert(response.message || 'Validation failed.');
+                    }
+                },
+                error: function(xhr) {
+                    $('#btn-goto-step3').html('Next <i class="fa-solid fa-arrow-right ms-1"></i>');
+                    const err = xhr.responseJSON ? xhr.responseJSON.message : 'An error occurred during validation.';
+                    alert(err);
+                }
+            });
+        });
+
+        // Step 3 -> Step 2: Back
+        $('#btn-back-to-step2').on('click', function() {
+            $('#step-3-indicator').removeClass('active').addClass('text-muted');
+            $('#step-2-indicator').removeClass('text-success').addClass('active');
+            $('#step-3-container').addClass('d-none');
+            $('#step-2-container').removeClass('d-none');
+        });
+
+        // Step 3 -> Commit Import
+        $('#btn-commit-import').on('click', function() {
+            const mapping = getSelectedMapping();
+            const formData = new FormData();
+            formData.append('excel_file', excelFile);
+            formData.append('mapping', JSON.stringify(mapping));
+            formData.append('csrf_token', '{{ csrf_token() }}');
+
+            $('#btn-commit-import').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Importing...');
+
+            $.ajax({
+                url: `/excel/import-wizard/${MASTER_TYPE}/commit`,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        alert(`Import Successful! ${response.created} rows inserted, ${response.updated} rows updated, ${response.skipped} rows skipped.`);
+                        window.location.reload();
+                    } else {
+                        alert(response.message || 'Failed to commit import.');
+                        $('#btn-commit-import').prop('disabled', false).html('<i class="fa-solid fa-circle-check me-1"></i> Start Import');
+                    }
+                },
+                error: function(xhr) {
+                    const err = xhr.responseJSON ? xhr.responseJSON.message : 'An error occurred during import commit.';
+                    alert(err);
+                    $('#btn-commit-import').prop('disabled', false).html('<i class="fa-solid fa-circle-check me-1"></i> Start Import');
+                }
+            });
+        });
+
+    });
+</script>
+{% endblock %}

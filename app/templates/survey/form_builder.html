@@ -1,0 +1,454 @@
+{% extends "base.html" %}
+
+{% block title %}{% if survey_id %}Edit Survey{% else %}Create Survey{% endif %} - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('survey.list_surveys') }}">Surveys</a></li>
+<li class="breadcrumb-custom-item active">{% if survey_id %}Edit Builder{% else %}Create Builder{% endif %}</li>
+{% endblock %}
+
+{% block page_title %}{% if survey_id %}Edit Survey Builder{% else %}New Survey Builder{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+    .builder-container { display: flex; gap: 20px; min-height: 70vh; }
+    .builder-sidebar { width: 300px; flex-shrink: 0; }
+    .builder-canvas { flex-grow: 1; min-height: 500px; border: 2px dashed #cbd5e1; border-radius: 12px; background: #fafafa; padding: 20px; transition: border-color 0.2s; }
+    .builder-canvas.dragover { border-color: #3b82f6; background: #eff6ff; }
+    .field-card { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; margin-bottom: 12px; position: relative; cursor: grab; transition: transform 0.1s, box-shadow 0.2s; }
+    .field-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); transform: translateY(-1px); }
+    .field-card:active { cursor: grabbing; }
+    .field-handle { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #cbd5e1; cursor: grab; }
+    .field-card { padding-left: 30px; }
+    .field-actions { position: absolute; right: 10px; top: 12px; display: flex; gap: 5px; }
+    .property-panel { display: none; margin-top: 15px; border-top: 1px solid #f1f5f9; padding-top: 15px; }
+    .field-types-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; margin-bottom: 20px; }
+    .toolbox-item { cursor: pointer; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 0.72rem; font-weight: 600; background: white; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 54px; }
+    .toolbox-item i { font-size: 0.85rem; }
+    .toolbox-item:hover { border-color: #3b82f6; color: #3b82f6; background: #eff6ff; transform: scale(1.02); }
+</style>
+
+<div class="row">
+    <!-- Survey Settings Tab -->
+    <div class="col-12 col-xl-4 builder-sidebar">
+        <!-- Settings Card -->
+        <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+            <div class="card-header bg-white border-bottom p-3">
+                <h6 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-sliders me-1.5"></i> Survey Settings</h6>
+            </div>
+            <div class="card-body p-3">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Survey Name</label>
+                    <input type="text" id="survey-name" class="form-control form-control-sm" placeholder="Enter survey title..." required style="border-radius: 8px;">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Description</label>
+                    <textarea id="survey-desc" class="form-control form-control-sm" rows="3" placeholder="Brief survey details..." style="border-radius: 8px;"></textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Start Date</label>
+                        <input type="datetime-local" id="survey-start" class="form-control form-control-sm" style="border-radius: 8px;">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">End Date</label>
+                        <input type="datetime-local" id="survey-end" class="form-control form-control-sm" style="border-radius: 8px;">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Thank You Message</label>
+                    <input type="text" id="survey-thanks" class="form-control form-control-sm" placeholder="Thank you for completing the survey." style="border-radius: 8px;">
+                </div>
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" id="survey-anonymous">
+                    <label class="form-check-label fw-semibold small">Anonymous Submissions</label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="survey-multiple">
+                    <label class="form-check-label fw-semibold small">Allow Multiple Submissions</label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Status</label>
+                    <select id="survey-status" class="form-select form-select-sm" style="border-radius: 8px;">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Survey Canvas / Builder View -->
+    <div class="col-12 col-xl-8">
+        <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+            <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-cubes me-1.5"></i> Form Layout Canvas</h6>
+                <button id="save-survey-btn" class="btn btn-primary btn-sm px-3 fw-bold" style="border-radius: 8px;">
+                    <i class="fa-solid fa-floppy-disk me-1.5"></i> Save Survey
+                </button>
+            </div>
+            <div class="card-body p-4">
+                <!-- Field Types Toolbox Grid (11x2) -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3 text-success small"><i class="fa-solid fa-puzzle-piece me-1.5"></i> Field Types</h6>
+                    <div class="field-types-grid">
+                        <div class="toolbox-item" data-type="text"><i class="fa-solid fa-font"></i>Text</div>
+                        <div class="toolbox-item" data-type="textarea"><i class="fa-solid fa-paragraph"></i>Text Area</div>
+                        <div class="toolbox-item" data-type="number"><i class="fa-solid fa-arrow-1-9"></i>Number</div>
+                        <div class="toolbox-item" data-type="decimal"><i class="fa-solid fa-calculator"></i>Decimal</div>
+                        <div class="toolbox-item" data-type="email"><i class="fa-solid fa-envelope"></i>Email</div>
+                        <div class="toolbox-item" data-type="mobile"><i class="fa-solid fa-mobile-screen"></i>Mobile</div>
+                        <div class="toolbox-item" data-type="date"><i class="fa-solid fa-calendar-days"></i>Date</div>
+                        <div class="toolbox-item" data-type="time"><i class="fa-solid fa-clock"></i>Time</div>
+                        <div class="toolbox-item" data-type="datetime"><i class="fa-solid fa-calendar-clock"></i>Date/Time</div>
+                        <div class="toolbox-item" data-type="dropdown"><i class="fa-solid fa-circle-chevron-down"></i>Dropdown</div>
+                        <div class="toolbox-item" data-type="multiselect"><i class="fa-solid fa-list-ul"></i>Multiselect</div>
+                        <div class="toolbox-item" data-type="radio"><i class="fa-solid fa-circle-dot"></i>Radio</div>
+                        <div class="toolbox-item" data-type="checkbox"><i class="fa-solid fa-square-check"></i>Checkbox</div>
+                        <div class="toolbox-item" data-type="yes_no"><i class="fa-solid fa-circle-question"></i>Yes/No</div>
+                        <div class="toolbox-item" data-type="rating"><i class="fa-solid fa-star"></i>Rating</div>
+                        <div class="toolbox-item" data-type="file"><i class="fa-solid fa-file-arrow-up"></i>File</div>
+                        <div class="toolbox-item" data-type="signature"><i class="fa-solid fa-signature"></i>Signature</div>
+                        <div class="toolbox-item" data-type="address"><i class="fa-solid fa-house-chimney-window"></i>Address</div>
+                        <div class="toolbox-item" data-type="section_header"><i class="fa-solid fa-heading"></i>Header</div>
+                        <div class="toolbox-item" data-type="hidden"><i class="fa-solid fa-eye-slash"></i>Hidden</div>
+                    </div>
+                </div>
+
+                <div class="builder-canvas" id="canvas">
+                    <!-- Drop instructions when canvas empty -->
+                    <div class="text-center py-5 text-muted" id="canvas-empty-state">
+                        <i class="fa-solid fa-cubes-stacked fs-1 mb-3 opacity-25"></i>
+                        <p class="mb-0 fw-semibold">Canvas is empty</p>
+                        <p class="small text-muted mb-0">Click any field type above to add a field here</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Field Properties Config -->
+<div class="modal fade" id="fieldPropModal" tabindex="-1" aria-labelledby="fieldPropModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="fieldPropModalLabel">Field Settings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" id="modal-properties-body">
+                <!-- Populated dynamically based on field type -->
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-primary w-100 py-2 fw-bold" id="apply-properties-btn" style="border-radius: 8px;">Save Settings</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Prefill data if editing
+    const prefillData = {{ survey_json | safe }};
+    let fields = [];
+    let activeFieldTemp = null;
+
+    $(document).ready(function() {
+        if (prefillData) {
+            // Populate settings
+            $('#survey-name').val(prefillData.name);
+            $('#survey-desc').val(prefillData.description);
+            $('#survey-thanks').val(prefillData.thank_you_message);
+            $('#survey-anonymous').prop('checked', prefillData.is_anonymous);
+            $('#survey-multiple').prop('checked', prefillData.allow_multiple_responses);
+            $('#survey-status').val(prefillData.status);
+            
+            // Format dates locally
+            if (prefillData.start_date) {
+                $('#survey-start').val(prefillData.start_date.substring(0, 16));
+            }
+            if (prefillData.end_date) {
+                $('#survey-end').val(prefillData.end_date.substring(0, 16));
+            }
+            
+            // Render fields
+            prefillData.fields.forEach(f => {
+                addFieldToCanvas(f.field_type, f);
+            });
+        }
+
+        // Click on toolbox item
+        $('.toolbox-item').click(function() {
+            const type = $(this).data('type');
+            addFieldToCanvas(type);
+        });
+
+        // Delete field trigger
+        $(document).on('click', '.btn-delete-field', function() {
+            const card = $(this).closest('.field-card');
+            const uid = card.data('uid');
+            fields = fields.filter(f => f.uid !== uid);
+            card.remove();
+            checkEmptyState();
+        });
+
+        // Configure properties click
+        $(document).on('click', '.btn-config-field', function() {
+            const card = $(this).closest('.field-card');
+            const uid = card.data('uid');
+            const field = fields.find(f => f.uid === uid);
+            if (field) {
+                openPropertiesModal(field);
+            }
+        });
+
+        // Apply Properties Trigger
+        $('#apply-properties-btn').click(function() {
+            if (!activeFieldTemp) return;
+            
+            // Collect properties
+            activeFieldTemp.label = $('#prop-label').val().trim() || activeFieldTemp.label;
+            activeFieldTemp.placeholder = $('#prop-placeholder').val() ? $('#prop-placeholder').val().trim() : '';
+            activeFieldTemp.is_required = $('#prop-required').is(':checked');
+            activeFieldTemp.default_value = $('#prop-default').val() ? $('#prop-default').val().trim() : '';
+            activeFieldTemp.min_value = $('#prop-min').val() ? $('#prop-min').val().trim() : '';
+            activeFieldTemp.max_value = $('#prop-max').val() ? $('#prop-max').val().trim() : '';
+            
+            // Collect select options
+            const optionsText = $('#prop-options').val();
+            if (optionsText !== undefined) {
+                activeFieldTemp.options = optionsText.split('\n').map(o => o.trim()).filter(o => o.length > 0);
+            }
+
+            // Collect conditional visibility
+            const dependsOnIndex = $('#prop-cond-field').val();
+            const dependsOnVal = $('#prop-cond-value').val() ? $('#prop-cond-value').val().trim() : '';
+            if (dependsOnIndex !== "" && dependsOnVal !== "") {
+                activeFieldTemp.conditional_visibility = {
+                    'depends_on_idx': parseInt(dependsOnIndex),
+                    'value': dependsOnVal
+                };
+            } else {
+                activeFieldTemp.conditional_visibility = null;
+            }
+
+            // Update UI card display
+            const card = $(`.field-card[data-uid="${activeFieldTemp.uid}"]`);
+            card.find('.lbl-text').text(activeFieldTemp.label);
+            if (activeFieldTemp.is_required) {
+                card.find('.lbl-req').removeClass('d-none');
+            } else {
+                card.find('.lbl-req').addClass('d-none');
+            }
+
+            $('#fieldPropModal').modal('hide');
+            activeFieldTemp = null;
+        });
+
+        // Submit entire Survey JSON via AJAX
+        $('#save-survey-btn').click(function() {
+            const name = $('#survey-name').val().trim();
+            if (!name) {
+                alert('Please enter a survey name.');
+                return;
+            }
+
+            // Sync display order from canvas order
+            const orderedFields = [];
+            $('#canvas .field-card').each(function(index) {
+                const uid = $(this).data('uid');
+                const field = fields.find(f => f.uid === uid);
+                if (field) {
+                    field.display_order = index;
+                    orderedFields.push(field);
+                }
+            });
+
+            const payload = {
+                settings: {
+                    name: name,
+                    description: $('#survey-desc').val().trim(),
+                    start_date: $('#survey-start').val(),
+                    end_date: $('#survey-end').val(),
+                    is_anonymous: $('#survey-anonymous').is(':checked'),
+                    allow_multiple_responses: $('#survey-multiple').is(':checked'),
+                    thank_you_message: $('#survey-thanks').val().trim(),
+                    status: $('#survey-status').val()
+                },
+                fields: orderedFields
+            };
+
+            const btn = $(this);
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1" role="status"></span> Saving...');
+
+            const url = prefillData ? `/surveys/edit/${prefillData.id}` : "{{ url_for('survey.create_survey') }}";
+
+            $.ajax({
+                url: url,
+                method: "POST",
+                contentType: "application/json",
+                headers: { "X-CSRFToken": "{{ csrf_token() }}" },
+                data: JSON.stringify(payload),
+                success: function(data) {
+                    if (data.success) {
+                        window.location.href = data.redirect;
+                    } else {
+                        btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-1.5"></i> Save Survey');
+                        alert('Error: ' + data.error);
+                    }
+                },
+                error: function(xhr) {
+                    btn.prop('disabled', false).html('<i class="fa-solid fa-floppy-disk me-1.5"></i> Save Survey');
+                    alert('Submission error. Please check your data.');
+                }
+            });
+        });
+    });
+
+    function generateUid() {
+        return Math.random().toString(36).substring(2, 9);
+    }
+
+    function addFieldToCanvas(type, data = null) {
+        const uid = data ? data.id || generateUid() : generateUid();
+        
+        // Define Field Schema
+        const field = {
+            uid: uid,
+            id: data ? data.id : null,
+            label: data ? data.label : `New ${type.replace('_', ' ')} field`,
+            field_type: type,
+            placeholder: data ? data.placeholder || "" : "",
+            is_required: data ? data.is_required : false,
+            default_value: data ? data.default_value || "" : "",
+            min_value: data ? data.min_value || "" : "",
+            max_value: data ? data.max_value || "" : "",
+            options: data ? data.options || [] : (['dropdown', 'multiselect', 'radio', 'checkbox'].includes(type) ? ['Option 1', 'Option 2'] : []),
+            conditional_visibility: data ? data.conditional_visibility : null
+        };
+        
+        fields.push(field);
+
+        // Render card preview in canvas
+        const cardHtml = `
+            <div class="field-card shadow-xs" data-uid="${uid}" style="border-left: 3px solid var(--bs-primary) !important; padding: 12px 15px 12px 35px; border-radius: 8px;">
+                <i class="fa-solid fa-grip-vertical field-handle" style="left: 12px; color: #94a3b8;"></i>
+                <div class="field-info">
+                    <span class="lbl-text fw-bold text-dark" style="font-size: 0.88rem;">${field.label}</span>
+                    <span class="lbl-req text-danger ${field.is_required ? '' : 'd-none'}">*</span>
+                    <div class="text-muted mt-1" style="font-size: 0.72rem;">Type: <span class="badge bg-secondary-subtle text-secondary px-2 py-0.5 rounded" style="font-size: 0.65rem; text-transform: uppercase;">${type.replace('_', ' ')}</span></div>
+                </div>
+                <div class="field-actions" style="top: 10px; right: 12px;">
+                    <button type="button" class="btn btn-xs btn-outline-primary btn-config-field px-2" style="border-radius:6px; font-size:0.7rem;"><i class="fa-solid fa-gear me-1"></i>Config</button>
+                    <button type="button" class="btn btn-xs btn-outline-danger btn-delete-field" style="border-radius:6px; font-size:0.7rem;"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            </div>
+        `;
+        
+        $('#canvas').append(cardHtml);
+        checkEmptyState();
+    }
+
+    function checkEmptyState() {
+        if ($('#canvas .field-card').length === 0) {
+            $('#canvas-empty-state').show();
+        } else {
+            $('#canvas-empty-state').hide();
+        }
+    }
+
+    function openPropertiesModal(field) {
+        activeFieldTemp = field;
+        const container = $('#modal-properties-body');
+        container.empty();
+
+        let fieldsHtml = `
+            <div class="mb-3">
+                <label class="form-label fw-semibold small">Field Label</label>
+                <input type="text" class="form-control" id="prop-label" value="${field.label}">
+            </div>
+        `;
+
+        if (!['signature', 'section_header'].includes(field.field_type)) {
+            fieldsHtml += `
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Placeholder Text</label>
+                    <input type="text" class="form-control" id="prop-placeholder" value="${field.placeholder}">
+                </div>
+            `;
+        }
+
+        if (field.field_type !== 'section_header') {
+            fieldsHtml += `
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="prop-required" ${field.is_required ? 'checked' : ''}>
+                    <label class="form-check-label fw-semibold small">Required Field</label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Default Value</label>
+                    <input type="text" class="form-control" id="prop-default" value="${field.default_value}">
+                </div>
+            `;
+        }
+
+        // Numeric min/max bounds validation
+        if (['number', 'decimal', 'rating'].includes(field.field_type)) {
+            fieldsHtml += `
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Minimum</label>
+                        <input type="number" class="form-control" id="prop-min" value="${field.min_value}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label fw-semibold small">Maximum</label>
+                        <input type="number" class="form-control" id="prop-max" value="${field.max_value}">
+                    </div>
+                </div>
+            `;
+        }
+
+        // Options details for select list
+        if (['dropdown', 'multiselect', 'radio', 'checkbox'].includes(field.field_type)) {
+            const optsStr = field.options.join('\n');
+            fieldsHtml += `
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Options (One per line)</label>
+                    <textarea class="form-control" id="prop-options" rows="4">${optsStr}</textarea>
+                </div>
+            `;
+        }
+
+        // Conditional Visibility Section
+        // Create dropdown of other fields to depend on
+        let otherFieldsHtml = '<option value="">-- No dependency --</option>';
+        fields.forEach((otherF, index) => {
+            if (otherF.uid !== field.uid && otherF.field_type !== 'section_header') {
+                const isSelected = field.conditional_visibility && field.conditional_visibility.depends_on_idx === index ? 'selected' : '';
+                otherFieldsHtml += `<option value="${index}" ${isSelected}>Field [${index + 1}]: ${otherF.label}</option>`;
+            }
+        });
+
+        const condVal = field.conditional_visibility ? field.conditional_visibility.value : '';
+
+        fieldsHtml += `
+            <hr class="my-3">
+            <h6 class="fw-bold mb-2">Conditional Visibility</h6>
+            <p class="text-muted small mb-2">Show this field only if another field matches a target value:</p>
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-semibold small">Depends on</label>
+                    <select class="form-select" id="prop-cond-field">${otherFieldsHtml}</select>
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-semibold small">Value equals</label>
+                    <input type="text" class="form-control" id="prop-cond-value" value="${condVal}">
+                </div>
+            </div>
+        `;
+
+        container.html(fieldsHtml);
+        $('#fieldPropModal').modal('show');
+    }
+</script>
+{% endblock %}

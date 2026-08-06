@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book a Live Demo - Premium SaaS RWA Facilities Management Software">
+    <meta name="theme-color" content="#2563EB">
+    
+    <title>Book a Live Demo - Secure RWA Management Software</title>
+    
+    <!-- Fonts & CDNs -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563EB;
+            --primary-hover: #1D4ED8;
+            --secondary: #0EA5E9;
+            --accent: #10B981;
+            --background: #0B0F19;
+            --card-bg: #1E293B;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Ambient Background shapes */
+        .ambient-glow {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .glow-1 {
+            top: 10%;
+            left: -10%;
+            background: var(--primary);
+        }
+        .glow-2 {
+            bottom: 20%;
+            right: -10%;
+            background: var(--secondary);
+        }
+        .glow-3 {
+            top: 40%;
+            right: 20%;
+            background: var(--accent);
+        }
+
+        /* Modern Grid Overlay */
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navigation Header */
+        header.sticky-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: var(--transition);
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-outline-custom {
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            padding: 0.5rem 1.2rem;
+            transition: var(--transition);
+        }
+        .btn-outline-custom:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            transform: translateY(-1px);
+        }
+
+        /* Override slate utilities for dark theme readability */
+        .text-slate-900, .text-slate-800, .text-slate-700 {
+            color: var(--text-main) !important;
+        }
+        .text-secondary {
+            color: var(--text-secondary) !important;
+        }
+        .bg-light {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-up {
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Hero styling */
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cards & UI Panels */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Premium Form Styling */
+        .input-icon-wrapper {
+            position: relative;
+        }
+        .input-icon-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            transition: var(--transition);
+            z-index: 10;
+        }
+        .input-icon-wrapper .form-control, .input-icon-wrapper .form-select {
+            padding-left: 46px !important;
+            height: 52px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.95rem;
+            background-color: rgba(15, 23, 42, 0.5) !important;
+            color: #ffffff !important;
+            transition: var(--transition);
+        }
+        .input-icon-wrapper .form-control:focus, .input-icon-wrapper .form-select:focus {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25) !important;
+            background-color: rgba(15, 23, 42, 0.7) !important;
+        }
+        .input-icon-wrapper .form-control:focus ~ i, .input-icon-wrapper .form-select:focus ~ i {
+            color: #38bdf8;
+        }
+        .input-icon-wrapper .form-select option {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+        }
+        
+        .form-label-custom {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .required-indicator {
+            color: #ef4444;
+            margin-left: 2px;
+        }
+
+        /* Button Styling */
+        .btn-premium {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-md);
+            height: 52px;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+        }
+        .btn-premium:hover {
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        }
+        .btn-premium:active {
+            transform: translateY(0);
+        }
+
+        /* Benefit Icons */
+        .feature-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.08);
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+        .feature-card:hover .feature-icon-box {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* FAQ Accordion Styling */
+        .accordion-item {
+            background-color: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md) !important;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .accordion-button {
+            background-color: rgba(30, 41, 59, 0.6);
+            color: var(--text-main);
+            border: none;
+        }
+        .accordion-button:not(.collapsed) {
+            background-color: rgba(37, 99, 235, 0.15);
+            color: #38bdf8;
+            box-shadow: none;
+        }
+        .accordion-button::after {
+            filter: invert(1);
+        }
+
+        /* Testimonials */
+        .avatar-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Alert styling */
+        .custom-alert {
+            border-radius: var(--radius-md);
+            border: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Vector Art Frame */
+        .dashboard-preview {
+            position: relative;
+            border: 8px solid #1e293b;
+            border-radius: 20px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            background: #0f172a;
+        }
+
+        /* Footer styling */
+        footer {
+            background-color: #0b0f19;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        .footer-link:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Decorative overlays -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- Header Navigation -->
+    <header class="sticky-header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="/" class="d-flex align-items-center text-decoration-none">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Cluster FMS Logo" style="height: 52px; width: auto; padding: 4px; border-radius: 8px; background-color: #0f172a; box-shadow: 0 2px 10px rgba(0,0,0,0.5);">
+            </a>
+            
+            <div>
+                <a href="/" class="btn btn-outline-custom">
+                    <i class="fa-solid fa-arrow-left me-2"></i>ClusterFMS
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container py-5" style="margin-top: 100px; position: relative; z-index: 10;">
+        
+        <!-- Hero Section -->
+        <section class="row g-5 align-items-center py-5 animate-fade-up">
+            <div class="col-lg-6 text-start">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1.5 rounded-full text-primary border mb-4" style="background: rgba(37, 99, 235, 0.15); border-color: rgba(37, 99, 235, 0.3); border-radius: 50px; padding: 6px 16px; font-size: 0.82rem; font-weight: 600; color: #38bdf8 !important;">
+                    <i class="fa-solid fa-sparkles me-1 text-accent"></i> The Future of RWA Management
+                </div>
+                <h1 class="hero-title mb-4">See <span class="text-gradient">Cluster FMS</span> in a Live Action Demo</h1>
+                <p class="lead text-secondary mb-4" style="font-size: 1.1rem; line-height: 1.6; font-weight: 400;">
+                    Schedule a personalized 1-on-1 walkthrough. Discover how our smart, integrated portal optimizes gate operations, resident communication, facility hubs, and automated security workflows.
+                </p>
+                
+                <div class="row g-3 mb-5">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-box shadow-sm" style="width: 40px; height: 40px; font-size: 1rem;">
+                                <i class="fa-solid fa-shield-check"></i>
+                            </div>
+                            <span class="fw-semibold text-slate-800" style="font-size: 0.9rem;">Secure Gate Logs</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-box shadow-sm" style="width: 40px; height: 40px; font-size: 1rem; color: var(--accent); background: rgba(16, 185, 129, 0.08);">
+                                <i class="fa-solid fa-calendar-circle-user"></i>
+                            </div>
+                            <span class="fw-semibold text-slate-800" style="font-size: 0.9rem;">Auto-Resident Sync</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-box shadow-sm" style="width: 40px; height: 40px; font-size: 1rem; color: var(--secondary); background: rgba(14, 165, 233, 0.08);">
+                                <i class="fa-solid fa-bolt"></i>
+                            </div>
+                            <span class="fw-semibold text-slate-800" style="font-size: 0.9rem;">Fast RWA Onboarding</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-box shadow-sm" style="width: 40px; height: 40px; font-size: 1rem; color: #f59e0b; background: rgba(245, 158, 11, 0.08);">
+                                <i class="fa-solid fa-chart-line-up"></i>
+                            </div>
+                            <span class="fw-semibold text-slate-800" style="font-size: 0.9rem;">Advanced Analytics</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-4">
+                    <a href="#booking-form-section" class="btn btn-premium px-4 d-inline-flex align-items-center justify-content-center" style="height: 48px;">
+                        Book Free Demo <i class="fa-solid fa-chevron-right ms-2 fs-7"></i>
+                    </a>
+                    <div class="text-secondary small">
+                        <i class="fa-solid fa-credit-card-blank me-1 text-muted"></i> No credit card required
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Vector Art Mockup (Dark Theme Styled) -->
+            <div class="col-lg-6">
+                <div class="dashboard-preview">
+                    <!-- Inline SVG representing premium dashboard -->
+                    <svg viewBox="0 0 600 420" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto; display: block;">
+                        <!-- Background -->
+                        <rect width="600" height="420" fill="#0B0F19"/>
+                        <!-- Top Navbar -->
+                        <rect width="600" height="50" fill="#1E293B"/>
+                        <circle cx="30" cy="25" r="8" fill="#2563EB"/>
+                        <rect x="50" y="20" width="80" height="10" rx="4" fill="#334155"/>
+                        <circle cx="500" cy="25" r="10" fill="#334155"/>
+                        <circle cx="530" cy="25" r="10" fill="#334155"/>
+                        <circle cx="560" cy="25" r="12" fill="#3B82F6"/>
+                        <!-- Sidebar -->
+                        <rect y="50" width="140" height="370" fill="#111827"/>
+                        <rect x="15" y="75" width="110" height="24" rx="6" fill="#1E3A8A"/>
+                        <rect x="35" y="82" width="60" height="10" rx="3" fill="#60A5FA"/>
+                        {% for i in range(5) %}
+                        <rect x="15" y="{{ 115 + i * 36 }}" width="110" height="24" rx="6" fill="#111827"/>
+                        <rect x="35" y="{{ 122 + i * 36 }}" width="70" height="10" rx="3" fill="#4B5563"/>
+                        {% endfor %}
+                        
+                        <!-- Main Content Dashboard -->
+                        <rect x="160" y="70" width="420" height="330" rx="12" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+                        
+                        <!-- Top metrics -->
+                        <rect x="180" y="90" width="115" height="65" rx="10" fill="#111827" stroke="#334155"/>
+                        <circle cx="205" cy="115" r="12" fill="#1E3A8A"/>
+                        <rect x="225" y="105" width="50" height="8" rx="4" fill="#4B5563"/>
+                        <rect x="225" y="118" width="30" height="12" rx="4" fill="#F8FAFC"/>
+
+                        <rect x="312" y="90" width="115" height="65" rx="10" fill="#111827" stroke="#334155"/>
+                        <circle cx="337" cy="115" r="12" fill="#064E3B"/>
+                        <rect x="357" y="105" width="50" height="8" rx="4" fill="#4B5563"/>
+                        <rect x="357" y="118" width="30" height="12" rx="4" fill="#10B981"/>
+
+                        <rect x="445" y="90" width="115" height="65" rx="10" fill="#111827" stroke="#334155"/>
+                        <circle cx="470" cy="115" r="12" fill="#0C4A6E"/>
+                        <rect x="490" y="105" width="50" height="8" rx="4" fill="#4B5563"/>
+                        <rect x="490" y="118" width="35" height="12" rx="4" fill="#0EA5E9"/>
+
+                        <!-- Graph Area -->
+                        <rect x="180" y="175" width="380" height="125" rx="10" fill="#111827" stroke="#334155"/>
+                        <rect x="195" y="190" width="120" height="10" rx="5" fill="#4B5563"/>
+                        <!-- Grid lines -->
+                        <line x1="200" y1="215" x2="540" y2="215" stroke="#334155" stroke-width="1"/>
+                        <line x1="200" y1="240" x2="540" y2="240" stroke="#334155" stroke-width="1"/>
+                        <line x1="200" y1="265" x2="540" y2="265" stroke="#334155" stroke-width="1"/>
+                        
+                        <!-- Smooth Trend Line -->
+                        <path d="M 200 255 Q 250 210 300 245 T 400 210 T 500 230 L 540 195" fill="none" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M 200 255 Q 250 210 300 245 T 400 210 T 500 230 L 540 195 L 540 280 L 200 280 Z" fill="url(#grad)" opacity="0.15"/>
+                        
+                        <!-- Active Guard Banner -->
+                        <rect x="180" y="315" width="380" height="65" rx="10" fill="#1E3A8A" stroke="#3B82F6" opacity="0.4"/>
+                        <circle cx="210" cy="347" r="14" fill="#3B82F6"/>
+                        <rect x="235" y="337" width="120" height="10" rx="5" fill="#F8FAFC"/>
+                        <rect x="235" y="352" width="180" height="8" rx="4" fill="#94A3B8"/>
+                        <rect x="475" y="335" width="70" height="24" rx="12" fill="#10B981"/>
+                        <!-- Pulse dot -->
+                        <circle cx="490" cy="347" r="4" fill="#FFFFFF"/>
+                        <rect x="500" y="343" width="32" height="8" rx="4" fill="#FFFFFF"/>
+                        
+                        <!-- Gradients definition -->
+                        <defs>
+                            <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#3B82F6"/>
+                                <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Features Grid -->
+        <section class="py-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Enterprise Features Made Simple</h2>
+                <p class="text-secondary mx-auto" style="max-width: 580px;">Experience a comprehensive, scalable suite designed to modernize operations for managing committees and security staff.</p>
+            </div>
+            
+            <div class="row g-4">
+                <!-- Feature 1 -->
+                <div class="col-md-4">
+                    <div class="card glass-card hover-lift h-100 p-4 border-0 feature-card">
+                        <div class="feature-icon-box mb-3">
+                            <i class="fa-solid fa-user-lock"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Visitor Authentication</h5>
+                        <p class="text-secondary small mb-0">Validate guests instantly via dynamic OTP authentication, QR scans, and instant approval triggers forwarded to host mobile screens.</p>
+                    </div>
+                </div>
+                <!-- Feature 2 -->
+                <div class="col-md-4">
+                    <div class="card glass-card hover-lift h-100 p-4 border-0 feature-card">
+                        <div class="feature-icon-box mb-3" style="color: var(--secondary); background: rgba(14, 165, 233, 0.08);">
+                            <i class="fa-solid fa-rectangle-barcode"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Automated Parking Hub</h5>
+                        <p class="text-secondary small mb-0">Map parking spots seamlessly with auto-resident matching, custom floor layouts, real-time vacant checkouts, and automatic prefixing.</p>
+                    </div>
+                </div>
+                <!-- Feature 3 -->
+                <div class="col-md-4">
+                    <div class="card glass-card hover-lift h-100 p-4 border-0 feature-card">
+                        <div class="feature-icon-box mb-3" style="color: var(--accent); background: rgba(16, 185, 129, 0.08);">
+                            <i class="fa-solid fa-tennis-ball"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Facility & Hub Bookings</h5>
+                        <p class="text-secondary small mb-0">Manage community halls, sports courts, and common utilities with automated time slot allocations and transparent billing.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Booking Form Section -->
+        <section id="booking-form-section" class="py-5">
+            <div class="row justify-content-center">
+                <div class="col-lg-9 col-xl-8">
+                    
+                    <!-- Premium Glassmorphic Form Card -->
+                    <div class="card glass-card border-0 p-4 p-md-5 position-relative" style="z-index: 10;">
+                        
+                        <!-- Initial Form View -->
+                        <div id="form-container">
+                            <div class="text-center mb-5">
+                                <h3 class="fw-bold mb-2">
+                                    <i class="fa-solid fa-calendar-circle-plus text-primary me-2"></i>Schedule Your Demo Setup
+                                </h3>
+                                <p class="text-secondary small">Fill out the quick questionnaire below, and our integration engineer will configure a customized preview for your society.</p>
+                            </div>
+
+                            <!-- Success Alert (Preserved fallback element) -->
+                            <div id="demo-success-alert" class="alert alert-success d-none custom-alert py-3 px-4 border-0 mb-4" role="alert" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">
+                                <i class="fa-solid fa-circle-check me-2 fs-5 text-accent"></i>
+                                <div>Your demo request has been submitted successfully! We will contact you soon.</div>
+                            </div>
+
+                            <!-- Error Alert (Preserved element) -->
+                            <div id="demo-error-alert" class="alert alert-danger d-none custom-alert py-3 px-4 border-0 mb-4" role="alert" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">
+                                <i class="fa-solid fa-circle-exclamation me-2 text-danger"></i>
+                                <span id="demo-error-text">Failed to submit request. Please verify the fields and try again.</span>
+                            </div>
+
+                            <form id="demo-enquiry-form" method="POST" action="/api/demo-enquiry" class="text-start">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                
+                                <div class="row g-4">
+                                    <!-- Society Name -->
+                                    <div class="col-md-6">
+                                        <label for="society_name" class="form-label-custom">Society Name<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="text" id="society_name" name="society_name" class="form-control" placeholder="e.g. Royal Heights RWA" required autofocus>
+                                            <i class="fa-solid fa-building"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Society Type -->
+                                    <div class="col-md-6">
+                                        <label for="society_type" class="form-label-custom">Society Type<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <select id="society_type" name="society_type" class="form-select" required>
+                                                <option value="" disabled selected>Select Society Type</option>
+                                                <option value="Apartment">Apartment Complex</option>
+                                                <option value="Villa">Gated Villa Community</option>
+                                                <option value="Commercial">Commercial Building</option>
+                                                <option value="Mixed">Mixed-use Complex</option>
+                                                <option value="RWA Cluster">RWA Cluster / Board</option>
+                                            </select>
+                                            <i class="fa-solid fa-building-circle-check"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Number of Towers -->
+                                    <div class="col-md-6 col-lg-3">
+                                        <label for="towers_count" class="form-label-custom">Towers<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="number" id="towers_count" name="towers_count" class="form-control" placeholder="e.g. 8" required min="1">
+                                            <i class="fa-solid fa-cubes"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Number of Flats/Units -->
+                                    <div class="col-md-6 col-lg-3">
+                                        <label for="flats_count" class="form-label-custom">Flats / Units<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="number" id="flats_count" name="flats_count" class="form-control" placeholder="e.g. 240" required min="1">
+                                            <i class="fa-solid fa-door-closed"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Contact Person Name -->
+                                    <div class="col-md-6">
+                                        <label for="contact_person" class="form-label-custom">Contact Name<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="text" id="contact_person" name="contact_person" class="form-control" placeholder="Full Name" required>
+                                            <i class="fa-solid fa-user"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Designation/Position -->
+                                    <div class="col-md-6">
+                                        <label for="designation" class="form-label-custom">Designation<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="text" id="designation" name="designation" class="form-control" placeholder="e.g. Committee Secretary" required>
+                                            <i class="fa-solid fa-briefcase"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Mobile Number -->
+                                    <div class="col-md-6">
+                                        <label for="mobile" class="form-label-custom">Mobile Number<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="tel" id="mobile" name="mobile" class="form-control" placeholder="10-15 digit mobile number" required pattern="[0-9+]{10,15}">
+                                            <i class="fa-solid fa-phone"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Email Address -->
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label-custom">Email Address<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="email" id="email" name="email" class="form-control" placeholder="work or personal email" required>
+                                            <i class="fa-solid fa-envelope"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- City -->
+                                    <div class="col-md-6 col-lg-3">
+                                        <label for="city" class="form-label-custom">City<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="text" id="city" name="city" class="form-control" placeholder="City" required>
+                                            <i class="fa-solid fa-city"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- State -->
+                                    <div class="col-md-6 col-lg-3">
+                                        <label for="state" class="form-label-custom">State<span class="required-indicator">*</span></label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="text" id="state" name="state" class="form-control" placeholder="State" required>
+                                            <i class="fa-solid fa-map-location-dot"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Current System -->
+                                    <div class="col-md-6">
+                                        <label for="current_system" class="form-label-custom">Current System (Optional)</label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="text" id="current_system" name="current_system" class="form-control" placeholder="e.g. MyGate, NoBrokerHood, None">
+                                            <i class="fa-solid fa-laptop-code"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Preferred Demo Time -->
+                                    <div class="col-md-6">
+                                        <label for="preferred_date_time" class="form-label-custom">Preferred Date & Time (Optional)</label>
+                                        <div class="input-icon-wrapper">
+                                            <input type="datetime-local" id="preferred_date_time" name="preferred_date_time" class="form-control">
+                                            <i class="fa-solid fa-calendar-day"></i>
+                                        </div>
+                                    </div>
+
+                                    <!-- Message -->
+                                    <div class="col-12">
+                                        <label for="message" class="form-label-custom">Additional Requirements / Special Notes</label>
+                                        <textarea id="message" name="message" class="form-control" rows="3" placeholder="Tell us more about your community needs..." style="border-radius: var(--radius-md); padding: 12px 16px; min-height: 100px; font-size: 0.95rem; background-color: rgba(15, 23, 42, 0.5); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.12);"></textarea>
+                                    </div>
+
+                                    <!-- Submit button -->
+                                    <div class="col-12 mt-4">
+                                        <button type="submit" id="demo-submit-btn" class="btn btn-premium w-100 py-3 d-flex align-items-center justify-content-center">
+                                            <span id="btn-text">Schedule My Free Walkthrough</span>
+                                            <span id="btn-spinner" class="spinner-border spinner-border-sm d-none ms-2" role="status" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Success Screen View (Hidden by default, displayed via script transition) -->
+                        <div id="success-screen" class="d-none text-center py-4">
+                            <div class="mb-4">
+                                <div class="mx-auto d-flex align-items-center justify-content-center bg-success text-white rounded-circle shadow-lg" style="width: 72px; height: 72px; font-size: 2.2rem; background: linear-gradient(135deg, var(--accent) 0%, #059669 100%) !important;">
+                                    <i class="fa-solid fa-check"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold mb-2">Request Submitted Successfully!</h3>
+                            <p class="text-secondary mx-auto mb-4" style="max-width: 480px;">
+                                Thank you for your interest in Cluster FMS. A product specialist has been assigned to your query and will contact you via email or phone within 2 hours.
+                            </p>
+                            
+                            <div class="p-4 rounded-3 text-start mx-auto mb-4 bg-light" style="max-width: 500px; border-radius: var(--radius-md) !important; border: 1px solid var(--border-color);">
+                                <h6 class="fw-bold mb-2"><i class="fa-solid fa-list-timeline text-primary me-2"></i>What Happens Next?</h6>
+                                <ol class="small text-secondary mb-0 ps-3" style="line-height: 1.6;">
+                                    <li class="mb-2"><strong>Discovery call:</strong> We will reach out to confirm your preferred timing and verify details.</li>
+                                    <li class="mb-2"><strong>Customized workspace:</strong> We will configure a test workspace populated with your society's tower profile.</li>
+                                    <li><strong>Interactive tour:</strong> We will host a screen-share walkthrough to review role permissions and dashboard logs.</li>
+                                </ol>
+                            </div>
+                            
+                            <div class="d-flex justify-content-center gap-3">
+                                <a href="/" class="btn btn-outline-custom">
+                                    <i class="fa-solid fa-house me-2"></i>Return Home
+                                </a>
+                                <button type="button" id="btn-schedule-another" class="btn btn-premium px-4">
+                                    <i class="fa-solid fa-arrows-rotate me-2"></i>Schedule Another
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Testimonials -->
+        <section class="py-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">What Managing Committees Say</h2>
+                <p class="text-secondary">Read how RWAs have digitized their apartment governance with Cluster FMS.</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card glass-card p-4 h-100 border-0">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="avatar-box">MK</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Manish Kulkarni</h6>
+                                <span class="text-muted" style="font-size: 0.75rem;">RWA Secretary, Green Meadows RWA</span>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-0 italic" style="line-height: 1.6;">
+                            "Transitioning to Cluster FMS made gate entry tracking fully digital. The facility booking calendar eliminated board scheduling disputes, and our audit trail remains perfectly clean. Highly recommended for premium apartments."
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card glass-card p-4 h-100 border-0">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="avatar-box" style="background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);">RS</div>
+                            <div>
+                                <h6 class="fw-bold mb-0">Ranganathan Swamy</h6>
+                                <span class="text-muted" style="font-size: 0.75rem;">President, Imperial Gated Villas</span>
+                            </div>
+                        </div>
+                        <p class="text-secondary small mb-0 italic" style="line-height: 1.6;">
+                            "The Auto-Resident vehicle lookups and custom slot prefixes solved all our guest parking allocation hassles. Our guards learned to use the simple mobile forms in less than 30 minutes. Extremely robust SaaS framework."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="py-5 text-center">
+            <div class="mb-5">
+                <h2 class="fw-bold">Get Started in 3 Simple Steps</h2>
+                <p class="text-secondary">Our seamless onboarding setup ensures zero downtime for your security gates.</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold mb-3 shadow" style="width: 50px; height: 50px; font-size: 1.25rem;">1</div>
+                        <h5 class="fw-bold mb-2">Request Live Demo</h5>
+                        <p class="text-secondary small mb-0">Fill out the questionnaire above to let us know your tower size, cluster settings, and current software system details.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold mb-3 shadow" style="width: 50px; height: 50px; font-size: 1.25rem; background: var(--secondary) !important;">2</div>
+                        <h5 class="fw-bold mb-2">Custom Sandbox Walkthrough</h5>
+                        <p class="text-secondary small mb-0">We set up a mock society matching your towers, configure visitor parking, and present an interactive 1-on-1 walkthrough.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white fw-bold mb-3 shadow" style="width: 50px; height: 50px; font-size: 1.25rem; background: var(--accent) !important;">3</div>
+                        <h5 class="fw-bold mb-2">Configure & Go Live</h5>
+                        <p class="text-secondary small mb-0">Import your resident directory via Excel sheets, print security gate QR codes, and activate the portal with 24/7 dedicated support.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQs Accordion -->
+        <section class="py-5" style="max-width: 800px; margin: 0 auto;">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Frequently Asked Questions</h2>
+                <p class="text-secondary">Have questions about the setup process or hosting? Read our answers below.</p>
+            </div>
+            
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            How long does it take to set up our society portal?
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small" style="line-height: 1.6;">
+                            It usually takes less than 7 working days. Once we receive your resident details via our Excel directory sheet, we upload the data, structure the towers, configure the admin credentials, and hand over the active credentials immediately.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            Can we migrate our existing data from other software?
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small" style="line-height: 1.6;">
+                            Yes. We offer fully automated migration paths for societies moving away from legacy apps (such as MyGate, ADDA, or NoBrokerHood). Our support team handles sheet formatting to prevent any data loss during the transition.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            What are the database hosting and security standards?
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-secondary small" style="line-height: 1.6;">
+                            All transaction logs and resident profiles are stored in highly secure, fully segregated tenant databases. We use cloud database architecture utilizing secure SSL connections and automated off-site backups to Google Drive.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-5 mt-5">
+        <div class="container text-center text-md-start">
+            <div class="row g-4 justify-content-between">
+                <div class="col-md-5">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Cluster FMS Logo" style="height: 48px; width: auto; margin-bottom: 1rem; background-color: #0f172a; padding: 4px; border-radius: 8px;">
+                    <p class="text-secondary small" style="max-width: 320px; line-height: 1.6;">
+                        A premium, multi-tenant society management and security compliance platform built to streamline community governance.
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-headset text-primary me-2"></i>Contact Information</h6>
+                    <p class="small text-secondary mb-1">Email: <a href="mailto:clusterfms@gmail.com" class="footer-link">clusterfms@gmail.com</a></p>
+                    <p class="small text-secondary mb-0">Availability: Mon - Sat (9:00 AM - 6:00 PM)</p>
+                </div>
+            </div>
+            
+            <hr class="text-slate-200 my-4">
+            
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <p class="mb-0 text-center small text-secondary" style="letter-spacing: 0.5px;">
+                    Copyright &copy; {{ current_year }} <a href="https://www.ranishinfotech.co.in/index.html" target="_blank" rel="noopener noreferrer" style="color: var(--primary); text-decoration: none; font-weight: 600; transition: color 0.2s;">RANISH INFOTECH</a> . All Rights Reserved.
+                </p>
+                <div class="d-flex gap-3 small">
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                    <span class="text-muted">|</span>
+                    <a href="#" class="footer-link">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Form Script Logic (100% Functionality Preserved) -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var form = document.getElementById('demo-enquiry-form');
+            var formContainer = document.getElementById('form-container');
+            var successScreen = document.getElementById('success-screen');
+            var btnScheduleAnother = document.getElementById('btn-schedule-another');
+            
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+
+                    var submitBtn = document.getElementById('demo-submit-btn');
+                    var btnText = document.getElementById('btn-text');
+                    var btnSpinner = document.getElementById('btn-spinner');
+                    var successAlert = document.getElementById('demo-success-alert');
+                    var errorAlert = document.getElementById('demo-error-alert');
+                    var errorText = document.getElementById('demo-error-text');
+
+                    successAlert.classList.add('d-none');
+                    errorAlert.classList.add('d-none');
+
+                    submitBtn.disabled = true;
+                    btnText.textContent = "Scheduling Demo...";
+                    btnSpinner.classList.remove('d-none');
+
+                    var formData = new FormData(form);
+                    
+                    fetch(form.getAttribute('action'), {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': '{{ csrf_token() }}'
+                        }
+                    })
+                    .then(function(res) {
+                        return res.json().then(function(data) {
+                            if (!res.ok) {
+                                throw new Error(data.message || "An error occurred.");
+                            }
+                            return data;
+                        });
+                    })
+                    .then(function(data) {
+                        submitBtn.disabled = false;
+                        btnText.textContent = "Schedule My Free Walkthrough";
+                        btnSpinner.classList.add('d-none');
+
+                        // Transition to the premium Success Screen
+                        formContainer.classList.add('d-none');
+                        successScreen.classList.remove('d-none');
+                        successScreen.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        form.reset();
+                    })
+                    .catch(function(err) {
+                        submitBtn.disabled = false;
+                        btnText.textContent = "Schedule My Free Walkthrough";
+                        btnSpinner.classList.add('d-none');
+
+                        errorText.textContent = err.message || "Failed to submit request. Please try again.";
+                        errorAlert.classList.remove('d-none');
+                        errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                });
+            }
+
+            // Reset view to schedule another demo
+            if (btnScheduleAnother) {
+                btnScheduleAnother.addEventListener('click', function() {
+                    successScreen.classList.add('d-none');
+                    formContainer.classList.remove('d-none');
+                    // Focus on the first element
+                    document.getElementById('society_name').focus();
+                });
+            }
+        });
+    </script>
+</body>
+</html>

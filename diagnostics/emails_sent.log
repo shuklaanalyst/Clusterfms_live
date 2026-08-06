@@ -1,0 +1,2843 @@
+
+========================================
+TIMESTAMP: 2026-07-05T13:48:25.438564
+TO: rohanbp93@gmail.com
+SUBJECT: New Contact Details Request - Ranish Shukla
+BODY:
+
+            <html>
+            <head>
+                <style>
+                    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #374151; }
+                    .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff; }
+                    h2 { color: #0284c7; border-bottom: 2px solid #0284c7; padding-bottom: 8px; font-size: 20px; }
+                    .btn { display: inline-block; padding: 10px 20px; background-color: #0284c7; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 15px; }
+                    .footer { margin-top: 25px; font-size: 0.8rem; color: #9ca3af; border-top: 1px solid #e5e7eb; padding-top: 10px; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <h2>New Contact Details Request</h2>
+                    <p>Hello <strong>Rohan Pawar</strong>,</p>
+                    <p>Your fellow resident <strong>Ranish Shukla</strong> has requested to view your contact details.</p>
+                    <p>You can review and approve or decline this request from the Resident Directory Approvals page.</p>
+                    <a href="http://localhost:5000/directory/approvals" class="btn">Review Request</a>
+                    <div class="footer">
+                        <p>This is an automated system email from Cluster Facilities Management Software.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            
+========================================
+
+========================================
+TIMESTAMP: 2026-07-07T03:47:59.320749
+TO: hiravishukla@outlook.com
+SUBJECT: Your Portal Login Credentials — Smart City
+BODY:
+
+    <h3>Login Credentials for Smart City</h3>
+    <p>Dear Gate1,</p>
+    <p>Your administrator has generated login credentials for your account on the portal.</p>
+    <p><strong>Username:</strong> Gate1</p>
+    <p><strong>Temporary Password:</strong> Temp@Vpk36a01</p>
+    <p><strong>Portal URL:</strong> <a href="http://smartcity.localhost:5000/auth/login">http://smartcity.localhost:5000/auth/login</a></p>
+    <br>
+    <p>Please log in and update your password immediately from your account settings.</p>
+    <p>Best regards,<br>Platform Administrator</p>
+    
+========================================
+[2026-07-08 16:26:03.434477] Welcome email sent to shuklaanalyst@gmail.com for tenant VISTA CITY (ID: 3). Temp Password: Welcome@3
+
+========================================
+TIMESTAMP: 2026-07-08T16:39:18.905839
+TO: hiravishukla@gmail.com
+SUBJECT: Smart City Facility Hub - Account Credentials
+BODY:
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        /* Base Reset */
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+        
+        /* Premium Minimalist Base */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: #f9fafb;
+            margin: 0;
+            padding: 0;
+            width: 100% !important;
+            color: #374151;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .email-wrapper {
+            width: 100%;
+            background-color: #f9fafb;
+            padding: 40px 0;
+        }
+
+        .email-container {
+            max-width: 540px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            border: 1px solid #f3f4f6;
+        }
+
+        /* Header Segment */
+        .header {
+            padding: 40px 40px 20px 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: -0.5px;
+            line-height: 1.3;
+        }
+
+        /* Body Content */
+        .content {
+            padding: 0 40px 40px 40px;
+            line-height: 1.7;
+            font-size: 16px;
+            color: #4b5563;
+        }
+        
+        .greeting {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .intro-text {
+            margin-bottom: 32px;
+        }
+
+        /* Details Box */
+        .details-box {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 0 0 32px 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .details-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .detail-item {
+            margin-bottom: 16px;
+            display: block;
+        }
+        
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: #64748b;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            color: #0f172a;
+            font-weight: 600;
+            display: block;
+        }
+
+        .password-value {
+            color: #2563eb;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: #eff6ff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        /* Button Segment */
+        .btn-wrapper {
+            margin: 32px 0;
+        }
+        
+        .btn {
+            background-color: #111827;
+            color: #ffffff !important;
+            padding: 16px 32px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 16px;
+            display: block;
+            text-align: center;
+            transition: background-color 0.2s ease;
+        }
+        
+        .btn:hover {
+            background-color: #374151;
+        }
+
+        /* Footer Notes */
+        .closing-note {
+            font-size: 15px;
+            color: #4b5563;
+            margin-top: 32px;
+        }
+        
+        .closing-note p {
+            margin: 0 0 12px 0;
+        }
+
+        .closing-signature {
+            margin-top: 24px;
+            color: #111827;
+        }
+
+        .footer {
+            padding: 24px 40px;
+            text-align: center;
+            font-size: 13px;
+            color: #9ca3af;
+        }
+
+        /* Mobile Responsiveness */
+        @media only screen and (max-width: 600px) {
+            .email-wrapper {
+                padding: 20px 10px;
+            }
+            .email-container {
+                width: 100% !important;
+                border-radius: 12px;
+            }
+            .header {
+                padding: 30px 24px 16px 24px;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+            .content {
+                padding: 0 24px 30px 24px;
+            }
+            .details-box {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="email-container">
+            <!-- Header -->
+            <div class="header">
+                <h1>Welcome to the VISTA CITY!</h1>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <div class="greeting">Dear Ravi Shukla,</div>
+                
+                <div class="intro-text">
+                    We're delighted to welcome you to the VISTA CITY. Your account has been successfully created.
+                </div>
+                
+                <!-- Credentials Box -->
+                <div class="details-box">
+                    <div class="details-title">Your Login Details</div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">🏢 Property:</span>
+                        <div class="detail-value">VISTA CITY - Tower T8 - Flat 104</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">👤 Role:</span>
+                        <div class="detail-value">Resident</div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">🔑 Login ID:</span>
+                        <div class="detail-value">09664313233</div>
+                    <div class="detail-item">
+                        <span class="detail-label">🔒 Password:</span>
+                        <div class="detail-value password-value">09664313233</div>
+                    </div>
+                </div>
+
+                <div class="closing-note">
+                    <p>Please log in using the above credentials. For your security, we recommend changing your password after your first login.</p>
+                    <p>If you need any assistance, please contact the Facility Management Office.</p>
+                </div>
+
+                <div class="btn-wrapper">
+                    <a href="http://localhost:5000/login" class="btn">Log In to Your Account</a>
+                </div>
+
+                <div class="closing-note">
+                    <p>Welcome aboard, and enjoy a seamless community experience!</p>
+                    <div class="closing-signature">
+                        Regards,<br>
+                        <strong>VISTA CITY</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            &copy; 2026 VISTA CITY. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>
+========================================
+
+========================================
+TIMESTAMP: 2026-07-08T17:22:12.365580
+TO: hiravishukla@gmail.com
+SUBJECT: Your Facility Access ID Card - Party Hall
+BODY:
+Dear Ravi Shukla,<br><br>Please find attached your Facility Access ID Card (PDF) for Party Hall at VISTA CITY.<br><br>Validity: 2027-07-08<br><br>Present the QR code on the card at the facility check-in gate.<br><br>Best regards,<br>Smart City Management
+========================================
+[2026-07-08 18:55:49.139022] Welcome email sent to clusterfms@gmail.com for tenant Cluster FMS (ID: 4). Temp Password: Welcome@4
+
+========================================
+TIMESTAMP: 2026-07-08T18:57:58.053486
+TO: clusterfms@gmail.com
+SUBJECT: Your Portal Login Credentials — Cluster FMS
+BODY:
+
+    <h3>Login Credentials for Cluster FMS</h3>
+    <p>Dear clusterfms_4,</p>
+    <p>Your administrator has generated login credentials for your account on the portal.</p>
+    <p><strong>Username:</strong> clusterfms_4</p>
+    <p><strong>Temporary Password:</strong> Temp@bBMohB4a</p>
+    <p><strong>Portal URL:</strong> <a href="http://clusterfms.localhost:5000/login">http://clusterfms.localhost:5000/login</a></p>
+    <br>
+    <p>Please log in and update your password immediately from your account settings.</p>
+    <p>Best regards,<br>Platform Administrator</p>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-08T19:01:02.008645
+TO: clusterfms@gmail.com
+SUBJECT: Your Portal Login Credentials — Cluster FMS
+BODY:
+
+    <h3>Login Credentials for Cluster FMS</h3>
+    <p>Dear clusterfms_4,</p>
+    <p>Your administrator has generated login credentials for your account on the portal.</p>
+    <p><strong>Username:</strong> clusterfms_4</p>
+    <p><strong>Temporary Password:</strong> Temp@UwWO9FVM</p>
+    <p><strong>Portal URL:</strong> <a href="http://clusterfms.localhost:5000/login">http://clusterfms.localhost:5000/login</a></p>
+    <br>
+    <p>Please log in and update your password immediately from your account settings.</p>
+    <p>Best regards,<br>Platform Administrator</p>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-09T02:53:30.228971
+TO: ravi.eisai@gmail.com
+SUBJECT: Booking Request Approved — ID #540001
+BODY:
+
+    <html>
+    <head>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: #334155;
+                background-color: #f8fafc;
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                max-width: 600px;
+                margin: 30px auto;
+                background-color: #ffffff;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                border: 1px solid #e2e8f0;
+            }
+            .header {
+                background: linear-gradient(135deg, #4f46e5, #7c3aed);
+                padding: 30px;
+                text-align: center;
+                color: #ffffff;
+            }
+            .header h1 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 700;
+                letter-spacing: -0.025em;
+            }
+            .header p {
+                margin: 5px 0 0 0;
+                font-size: 14px;
+                opacity: 0.9;
+            }
+            .content {
+                padding: 30px;
+            }
+            .greeting {
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 15px;
+            }
+            .message {
+                font-size: 15px;
+                line-height: 1.6;
+                margin-bottom: 25px;
+            }
+            .table-container {
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                overflow: hidden;
+                margin-bottom: 25px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th, td {
+                padding: 12px 16px;
+                font-size: 14px;
+                text-align: left;
+            }
+            th {
+                background-color: #f1f5f9;
+                color: #475569;
+                font-weight: 600;
+                width: 40%;
+                border-bottom: 1px solid #e2e8f0;
+                border-right: 1px solid #e2e8f0;
+            }
+            td {
+                color: #0f172a;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            tr:last-child th, tr:last-child td {
+                border-bottom: none;
+            }
+            .footer {
+                background-color: #f8fafc;
+                padding: 20px;
+                text-align: center;
+                font-size: 12px;
+                color: #64748b;
+                border-top: 1px solid #e2e8f0;
+            }
+            .badge {
+                display: inline-block;
+                padding: 2px 8px;
+                font-size: 12px;
+                font-weight: 600;
+                color: #15803d;
+                background-color: #dcfce7;
+                border-radius: 9999px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Clubhouse RWA</h1>
+                <p>Facilities Management Society Portal</p>
+            </div>
+            <div class="content">
+                <div class="greeting">Dear Mr./Ms. Ravi Shukla,</div>
+                <div class="message">
+                    We are pleased to inform you that your facility booking request has been <strong>approved</strong>. Below is a detailed summary of your approved reservation:
+                </div>
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Booking ID</th>
+                            <td>#540001</td>
+                        </tr>
+                        <tr>
+                            <th>Facility Name</th>
+                            <td>Party Hall</td>
+                        </tr>
+                        <tr>
+                            <th>Event Name</th>
+                            <td>Birthday Party</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Date</th>
+                            <td>2026-07-08 21:06:32</td>
+                        </tr>
+                        <tr>
+                            <th>Event Date</th>
+                            <td>2026-07-10</td>
+                        </tr>
+                        <tr>
+                            <th>Time Slot</th>
+                            <td>18:00 - 22:00</td>
+                        </tr>
+                        <tr>
+                            <th>Duration</th>
+                            <td>4 hours</td>
+                        </tr>
+                        <tr>
+                            <th>Number of Guests</th>
+                            <td>100</td>
+                        </tr>
+                        <tr>
+                            <th>Property / Flat Number</th>
+                            <td>Flat 404 (T8, Cluster FMS)</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Status</th>
+                            <td><span class="badge">Approved</span></td>
+                        </tr>
+                        <tr>
+                            <th>Approved By</th>
+                            <td>clusterfms_4</td>
+                        </tr>
+                        <tr>
+                            <th>Approval Date & Time</th>
+                            <td>2026-07-09 02:53:29</td>
+                        </tr>
+                        <tr>
+                            <th>Remarks</th>
+                            <td>N/A</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="message">
+                    Please ensure you adhere to the society rules and guidelines during the event. For any queries, please reach out to the management office.
+                </div>
+            </div>
+            <div class="footer">
+                &copy; 2026 Clubhouse Cluster RWA. All rights reserved.
+            </div>
+        </div>
+    </body>
+    </html>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-14T12:57:41.794462
+TO: clusterfms@gmail.com
+SUBJECT: New Demo Enquiry - Ravi
+BODY:
+
+    <html>
+    <head>
+        <style>
+            body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+            h2 { color: #0284c7; border-bottom: 2px solid #0284c7; padding-bottom: 8px; }
+            table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+            th { background-color: #f8fafc; font-weight: bold; width: 30%; }
+            .footer { margin-top: 25px; font-size: 0.85rem; color: #64748b; border-top: 1px solid #ddd; padding-top: 10px; }
+        </style>
+    </head>
+    <body>
+        <h2>New Demo Enquiry Received</h2>
+        <p>A new demo request has been submitted from the public landing page. Details are as follows:</p>
+        
+        <table>
+            <tr><th>Society Name</th><td>Ravi</td></tr>
+            <tr><th>Society Type</th><td>RWA Cluster</td></tr>
+            <tr><th>Number of Towers</th><td>10</td></tr>
+            <tr><th>Number of Flats/Units</th><td>240</td></tr>
+            <tr><th>Contact Person</th><td>Mohan Das</td></tr>
+            <tr><th>Designation/Position</th><td>Chairman</td></tr>
+            <tr><th>Mobile Number</th><td>9702501010</td></tr>
+            <tr><th>Email Address</th><td>ravishukla.62016@gmail.com</td></tr>
+            <tr><th>City</th><td>Kalyan, Dombivli</td></tr>
+            <tr><th>State</th><td>Maharashtra</td></tr>
+            <tr><th>Current System</th><td>Mygate</td></tr>
+            <tr><th>Preferred Demo Time</th><td>2026-07-10T18:00</td></tr>
+            <tr><th>Additional Info/Message</th><td>text</td></tr>
+        </table>
+        
+        <div class="footer">
+            <p>Sent automatically from Cluster Facilities Management Software.</p>
+        </div>
+    </body>
+    </html>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T13:55:32.196817
+TO: shuklaanalyst@gmail.com
+SUBJECT: Password Reset Details - Cluster FMS
+BODY:
+
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <h2 style="color: #0284c7; margin-bottom: 20px;">Password Recovery Details</h2>
+                    <p>Dear User,</p>
+                    <p>Your password has been successfully reset. Please find your updated login credentials below:</p>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b; width: 40%;">Tenant ID:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">1</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Society Name:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">Cluster FMS Society</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Username:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">9664313233</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Mobile:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">9664313233</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Email:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">shuklaanalyst@gmail.com</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Password (Updated):</td>
+                            <td style="padding: 10px 0; font-weight: bold; color: #0284c7;">t0T3rlWCvO</td>
+                        </tr>
+                    </table>
+                    
+                    <p style="color: #64748b; font-size: 0.9rem; margin-top: 25px;">Please use these credentials to sign in and update your password under Settings immediately.</p>
+                    
+                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;">
+                    
+                    <p style="margin-bottom: 5px; color: #0f172a;">Thanks & Regards,</p>
+                    <p style="font-weight: bold; color: #0284c7; margin-top: 0;">Cluster FMS Team</p>
+                </div>
+                
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T13:59:36.531414
+TO: shuklaanalyst@gmail.com
+SUBJECT: Password Reset Details - Cluster FMS
+BODY:
+
+                <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+                    <h2 style="color: #0284c7; margin-bottom: 20px;">Password Recovery Details</h2>
+                    <p>Dear User,</p>
+                    <p>Your password has been successfully reset. Please find your updated login credentials below:</p>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b; width: 40%;">Tenant ID:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">1</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Society Name:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">Cluster FMS Society</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Username:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">9664313233</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Mobile:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">9664313233</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Email:</td>
+                            <td style="padding: 10px 0; color: #0f172a;">shuklaanalyst@gmail.com</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Password (Updated):</td>
+                            <td style="padding: 10px 0; font-weight: bold; color: #0284c7;">Welcome@1</td>
+                        </tr>
+                    </table>
+                    
+                    <p style="color: #64748b; font-size: 0.9rem; margin-top: 25px;">Please use these credentials to sign in and update your password under Settings immediately.</p>
+                    
+                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;">
+                    
+                    <p style="margin-bottom: 5px; color: #0f172a;">Thanks & Regards,</p>
+                    <p style="font-weight: bold; color: #0284c7; margin-top: 0;">Cluster FMS Team</p>
+                </div>
+                
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T14:15:25.590142
+TO: ravi.eisai@gmail.com
+SUBJECT: Your Portal Login Credentials — Cluster FMS
+BODY:
+
+    <h3>Login Credentials for Cluster FMS</h3>
+    <p>Dear 9664313233,</p>
+    <p>Your administrator has generated login credentials for your account on the portal.</p>
+    <p><strong>Username:</strong> 9664313233</p>
+    <p><strong>Temporary Password:</strong> Temp@mRufDEYF</p>
+    <p><strong>Portal URL:</strong> <a href="http://clusterfms.localhost:5000/login">http://clusterfms.localhost:5000/login</a></p>
+    <br>
+    <p>Please log in and update your password immediately from your account settings.</p>
+    <p>Best regards,<br>Platform Administrator</p>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T14:15:44.704528
+TO: clusterfms@gmail.com
+SUBJECT: Your Portal Login Credentials — Cluster FMS
+BODY:
+
+    <h3>Login Credentials for Cluster FMS</h3>
+    <p>Dear clusterfms_4,</p>
+    <p>Your administrator has generated login credentials for your account on the portal.</p>
+    <p><strong>Username:</strong> clusterfms_4</p>
+    <p><strong>Temporary Password:</strong> Temp@X2iRNboZ</p>
+    <p><strong>Portal URL:</strong> <a href="http://clusterfms.localhost:5000/login">http://clusterfms.localhost:5000/login</a></p>
+    <br>
+    <p>Please log in and update your password immediately from your account settings.</p>
+    <p>Best regards,<br>Platform Administrator</p>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T14:16:25.401345
+TO: ravi.eisai@gmail.com
+SUBJECT: Your Portal Login Credentials — Cluster FMS
+BODY:
+
+    <h3>Login Credentials for Cluster FMS</h3>
+    <p>Dear 9664313233,</p>
+    <p>Your administrator has generated login credentials for your account on the portal.</p>
+    <p><strong>Username:</strong> 9664313233</p>
+    <p><strong>Temporary Password:</strong> Temp@dDWV2x8h</p>
+    <p><strong>Portal URL:</strong> <a href="http://clusterfms.localhost:5000/login">http://clusterfms.localhost:5000/login</a></p>
+    <br>
+    <p>Please log in and update your password immediately from your account settings.</p>
+    <p>Best regards,<br>Platform Administrator</p>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T14:39:52.995341
+TO: shuklaanalyst@gmail.com
+SUBJECT: Your Portal Login Credentials — VISTA CITY
+BODY:
+
+    <h3>Login Credentials for VISTA CITY</h3>
+    <p>Dear shuklaanalyst_3,</p>
+    <p>Your administrator has generated login credentials for your account on the portal.</p>
+    <p><strong>Username:</strong> shuklaanalyst_3</p>
+    <p><strong>Temporary Password:</strong> Temp@joYVOvtE</p>
+    <p><strong>Portal URL:</strong> <a href="http://vistacity.localhost:5000/login">http://vistacity.localhost:5000/login</a></p>
+    <br>
+    <p>Please log in and update your password immediately from your account settings.</p>
+    <p>Best regards,<br>Platform Administrator</p>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T14:42:39.176114
+TO: shuklaanalyst@gmail.com
+SUBJECT: Password Reset Details - Cluster FMS
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Password Recovery Details</h2>
+        <p>Dear User,</p>
+        <p>Your password has been successfully reset. Please find your updated login credentials below:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b; width: 40%;">Society ID:</td>
+                <td style="padding: 10px 0; color: #0f172a;">3</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Society Name:</td>
+                <td style="padding: 10px 0; color: #0f172a;">VISTA CITY</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Username:</td>
+                <td style="padding: 10px 0; color: #0f172a;">shuklaanalyst_3</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Mobile:</td>
+                <td style="padding: 10px 0; color: #0f172a;">-</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Email:</td>
+                <td style="padding: 10px 0; color: #0f172a;">shuklaanalyst@gmail.com</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Password (Updated):</td>
+                <td style="padding: 10px 0; font-weight: bold; color: #0284c7;">Admin@2491</td>
+            </tr>
+        </table>
+        
+        <p style="color: #64748b; font-size: 0.9rem; margin-top: 25px;">Please use these credentials to sign in and update your password under Settings immediately.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Thanks & Regards,</p>
+        <p style="font-weight: bold; color: #0284c7; margin-top: 0;">Cluster FMS Team</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T14:49:09.156258
+TO: clusterfms@gmail.com
+SUBJECT: Password Reset Details - Cluster FMS
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Password Recovery Details</h2>
+        <p>Dear User,</p>
+        <p>Your password has been successfully reset. Please find your updated login credentials below:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b; width: 40%;">Society ID:</td>
+                <td style="padding: 10px 0; color: #0f172a;">4</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Society Name:</td>
+                <td style="padding: 10px 0; color: #0f172a;">Cluster FMS</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Username:</td>
+                <td style="padding: 10px 0; color: #0f172a;">clusterfms_4</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Mobile:</td>
+                <td style="padding: 10px 0; color: #0f172a;">-</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Email:</td>
+                <td style="padding: 10px 0; color: #0f172a;">clusterfms@gmail.com</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Password (Updated):</td>
+                <td style="padding: 10px 0; font-weight: bold; color: #0284c7;">Admin@1990</td>
+            </tr>
+        </table>
+        
+        <p style="color: #64748b; font-size: 0.9rem; margin-top: 25px;">Please use these credentials to sign in and update your password under Settings immediately.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Thanks & Regards,</p>
+        <p style="font-weight: bold; color: #0284c7; margin-top: 0;">Cluster FMS Team</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T14:51:35.661577
+TO: clusterfms@gmail.com
+SUBJECT: Password Reset Details - Cluster FMS
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Password Recovery Details</h2>
+        <p>Dear User,</p>
+        <p>Your password has been successfully reset. Please find your updated login credentials below:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b; width: 40%;">Society ID:</td>
+                <td style="padding: 10px 0; color: #0f172a;">4</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Society Name:</td>
+                <td style="padding: 10px 0; color: #0f172a;">Cluster FMS</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Username:</td>
+                <td style="padding: 10px 0; color: #0f172a;">clusterfms_4</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Mobile:</td>
+                <td style="padding: 10px 0; color: #0f172a;">-</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Email:</td>
+                <td style="padding: 10px 0; color: #0f172a;">clusterfms@gmail.com</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Password (Updated):</td>
+                <td style="padding: 10px 0; font-weight: bold; color: #0284c7;">Admin@8469</td>
+            </tr>
+        </table>
+        
+        <p style="color: #64748b; font-size: 0.9rem; margin-top: 25px;">Please use these credentials to sign in and update your password under Settings immediately.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Thanks & Regards,</p>
+        <p style="font-weight: bold; color: #0284c7; margin-top: 0;">Cluster FMS Team</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T15:47:43.495210
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-005
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-005</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T8 / Flat 404]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T15:47:43.594168
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-005
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-005</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T8 / Flat 404]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T15:49:27.736032
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot LG-009
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">LG-009</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">LG</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">LG</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T8 / Flat 404]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-16T15:49:27.845626
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot LG-009
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">LG-009</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">LG</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">LG</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T8 / Flat 404]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-17T13:00:56.707471
+TO: ravishukla.62016@gmail.com
+SUBJECT: Password Reset Details - Cluster FMS
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Password Recovery Details</h2>
+        <p>Dear User,</p>
+        <p>Your password has been successfully reset. Please find your updated login credentials below:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b; width: 40%;">Society ID:</td>
+                <td style="padding: 10px 0; color: #0f172a;">4</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Society Name:</td>
+                <td style="padding: 10px 0; color: #0f172a;">Cluster FMS</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Username:</td>
+                <td style="padding: 10px 0; color: #0f172a;">9664313234</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Mobile:</td>
+                <td style="padding: 10px 0; color: #0f172a;">9664313234</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Email:</td>
+                <td style="padding: 10px 0; color: #0f172a;">ravishukla.62016@gmail.com</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px 0; font-weight: bold; color: #64748b;">Password (Updated):</td>
+                <td style="padding: 10px 0; font-weight: bold; color: #0284c7;">Resident@7295</td>
+            </tr>
+        </table>
+        
+        <p style="color: #64748b; font-size: 0.9rem; margin-top: 25px;">Please use these credentials to sign in and update your password under Settings immediately.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 25px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Thanks & Regards,</p>
+        <p style="font-weight: bold; color: #0284c7; margin-top: 0;">Cluster FMS Team</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-17T13:03:37.223324
+TO: ravi.eisai@gmail.com
+SUBJECT: New Contact Details Request - Ravi Shukla mISHRA
+BODY:
+
+            <html>
+            <head>
+                <style>
+                    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #374151; }
+                    .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff; }
+                    h2 { color: #0284c7; border-bottom: 2px solid #0284c7; padding-bottom: 8px; font-size: 20px; }
+                    .btn { display: inline-block; padding: 10px 20px; background-color: #0284c7; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 15px; }
+                    .footer { margin-top: 25px; font-size: 0.8rem; color: #9ca3af; border-top: 1px solid #e5e7eb; padding-top: 10px; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <h2>New Contact Details Request</h2>
+                    <p>Hello <strong>Ravi Shukla</strong>,</p>
+                    <p>Your fellow resident <strong>Ravi Shukla mISHRA</strong> has requested to view your contact details.</p>
+                    <p>You can review and approve or decline this request from the Resident Directory Approvals page.</p>
+                    <a href="http://localhost:5000/directory/approvals" class="btn">Review Request</a>
+                    <div class="footer">
+                        <p>This is an automated system email from Cluster Facilities Management Software.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            
+========================================
+
+========================================
+TIMESTAMP: 2026-07-17T13:14:17.775838
+TO: ravishukla.62016@gmail.com
+SUBJECT: Booking Request Approved — ID #660001
+BODY:
+
+    <html>
+    <head>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: #334155;
+                background-color: #f8fafc;
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                max-width: 600px;
+                margin: 30px auto;
+                background-color: #ffffff;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                border: 1px solid #e2e8f0;
+            }
+            .header {
+                background: linear-gradient(135deg, #4f46e5, #7c3aed);
+                padding: 30px;
+                text-align: center;
+                color: #ffffff;
+            }
+            .header h1 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 700;
+                letter-spacing: -0.025em;
+            }
+            .header p {
+                margin: 5px 0 0 0;
+                font-size: 14px;
+                opacity: 0.9;
+            }
+            .content {
+                padding: 30px;
+            }
+            .greeting {
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 15px;
+            }
+            .message {
+                font-size: 15px;
+                line-height: 1.6;
+                margin-bottom: 25px;
+            }
+            .table-container {
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                overflow: hidden;
+                margin-bottom: 25px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th, td {
+                padding: 12px 16px;
+                font-size: 14px;
+                text-align: left;
+            }
+            th {
+                background-color: #f1f5f9;
+                color: #475569;
+                font-weight: 600;
+                width: 40%;
+                border-bottom: 1px solid #e2e8f0;
+                border-right: 1px solid #e2e8f0;
+            }
+            td {
+                color: #0f172a;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            tr:last-child th, tr:last-child td {
+                border-bottom: none;
+            }
+            .footer {
+                background-color: #f8fafc;
+                padding: 20px;
+                text-align: center;
+                font-size: 12px;
+                color: #64748b;
+                border-top: 1px solid #e2e8f0;
+            }
+            .badge {
+                display: inline-block;
+                padding: 2px 8px;
+                font-size: 12px;
+                font-weight: 600;
+                color: #15803d;
+                background-color: #dcfce7;
+                border-radius: 9999px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Clubhouse RWA</h1>
+                <p>Facilities Management Society Portal</p>
+            </div>
+            <div class="content">
+                <div class="greeting">Dear Mr./Ms. Ravi Shukla mISHRA,</div>
+                <div class="message">
+                    We are pleased to inform you that your facility booking request has been <strong>approved</strong>. Below is a detailed summary of your approved reservation:
+                </div>
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Booking ID</th>
+                            <td>#660001</td>
+                        </tr>
+                        <tr>
+                            <th>Facility Name</th>
+                            <td>Party Hall</td>
+                        </tr>
+                        <tr>
+                            <th>Event Name</th>
+                            <td>Community Gathering</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Date</th>
+                            <td>2026-07-17 07:43:55</td>
+                        </tr>
+                        <tr>
+                            <th>Event Date</th>
+                            <td>2026-07-07</td>
+                        </tr>
+                        <tr>
+                            <th>Time Slot</th>
+                            <td>18:00 - 22:00</td>
+                        </tr>
+                        <tr>
+                            <th>Duration</th>
+                            <td>4 hours</td>
+                        </tr>
+                        <tr>
+                            <th>Number of Guests</th>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <th>Property / Flat Number</th>
+                            <td>Flat 104 (T1, Cluster FMS)</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Status</th>
+                            <td><span class="badge">Approved</span></td>
+                        </tr>
+                        <tr>
+                            <th>Approved By</th>
+                            <td>clusterfms_4</td>
+                        </tr>
+                        <tr>
+                            <th>Approval Date & Time</th>
+                            <td>2026-07-17 13:14:17</td>
+                        </tr>
+                        <tr>
+                            <th>Remarks</th>
+                            <td>N/A</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="message">
+                    Please ensure you adhere to the society rules and guidelines during the event. For any queries, please reach out to the management office.
+                </div>
+            </div>
+            <div class="footer">
+                &copy; 2026 Clubhouse Cluster RWA. All rights reserved.
+            </div>
+        </div>
+    </body>
+    </html>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-17T13:22:30.299060
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-001
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-001</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla mISHRA</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 104]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313234]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravishukla.62016@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-17T13:22:30.372456
+TO: ravishukla.62016@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-001
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-001</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla mISHRA</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 104]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313234]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravishukla.62016@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-17T23:40:20.778798
+TO: shuklaanalyst@gmail.com
+SUBJECT: Booking Request Approved — ID #690001
+BODY:
+
+    <html>
+    <head>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: #334155;
+                background-color: #f8fafc;
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                max-width: 600px;
+                margin: 30px auto;
+                background-color: #ffffff;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                border: 1px solid #e2e8f0;
+            }
+            .header {
+                background: linear-gradient(135deg, #4f46e5, #7c3aed);
+                padding: 30px;
+                text-align: center;
+                color: #ffffff;
+            }
+            .header h1 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 700;
+                letter-spacing: -0.025em;
+            }
+            .header p {
+                margin: 5px 0 0 0;
+                font-size: 14px;
+                opacity: 0.9;
+            }
+            .content {
+                padding: 30px;
+            }
+            .greeting {
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 15px;
+            }
+            .message {
+                font-size: 15px;
+                line-height: 1.6;
+                margin-bottom: 25px;
+            }
+            .table-container {
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                overflow: hidden;
+                margin-bottom: 25px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th, td {
+                padding: 12px 16px;
+                font-size: 14px;
+                text-align: left;
+            }
+            th {
+                background-color: #f1f5f9;
+                color: #475569;
+                font-weight: 600;
+                width: 40%;
+                border-bottom: 1px solid #e2e8f0;
+                border-right: 1px solid #e2e8f0;
+            }
+            td {
+                color: #0f172a;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            tr:last-child th, tr:last-child td {
+                border-bottom: none;
+            }
+            .footer {
+                background-color: #f8fafc;
+                padding: 20px;
+                text-align: center;
+                font-size: 12px;
+                color: #64748b;
+                border-top: 1px solid #e2e8f0;
+            }
+            .badge {
+                display: inline-block;
+                padding: 2px 8px;
+                font-size: 12px;
+                font-weight: 600;
+                color: #15803d;
+                background-color: #dcfce7;
+                border-radius: 9999px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Clubhouse RWA</h1>
+                <p>Facilities Management Society Portal</p>
+            </div>
+            <div class="content">
+                <div class="greeting">Dear Mr./Ms. Ravi Shukla,</div>
+                <div class="message">
+                    We are pleased to inform you that your facility booking request has been <strong>approved</strong>. Below is a detailed summary of your approved reservation:
+                </div>
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Booking ID</th>
+                            <td>#690001</td>
+                        </tr>
+                        <tr>
+                            <th>Facility Name</th>
+                            <td>Party Hall</td>
+                        </tr>
+                        <tr>
+                            <th>Event Name</th>
+                            <td>Birthday Party</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Date</th>
+                            <td>2026-07-17 17:57:49</td>
+                        </tr>
+                        <tr>
+                            <th>Event Date</th>
+                            <td>2026-07-16</td>
+                        </tr>
+                        <tr>
+                            <th>Time Slot</th>
+                            <td>10:00 - 14:00</td>
+                        </tr>
+                        <tr>
+                            <th>Duration</th>
+                            <td>4 hours</td>
+                        </tr>
+                        <tr>
+                            <th>Number of Guests</th>
+                            <td>200</td>
+                        </tr>
+                        <tr>
+                            <th>Property / Flat Number</th>
+                            <td>Flat 604 (T8, SMART CITY)</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Status</th>
+                            <td><span class="badge">Approved</span></td>
+                        </tr>
+                        <tr>
+                            <th>Approved By</th>
+                            <td>Admin_5</td>
+                        </tr>
+                        <tr>
+                            <th>Approval Date & Time</th>
+                            <td>2026-07-17 23:40:20</td>
+                        </tr>
+                        <tr>
+                            <th>Remarks</th>
+                            <td>N/A</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="message">
+                    Please ensure you adhere to the society rules and guidelines during the event. For any queries, please reach out to the management office.
+                </div>
+            </div>
+            <div class="footer">
+                &copy; 2026 Clubhouse Cluster RWA. All rights reserved.
+            </div>
+        </div>
+    </body>
+    </html>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T01:48:45.740462
+TO: ravishukla.62016@gmail.com
+SUBJECT: New Contact Details Request - Ravi Shukla
+BODY:
+
+            <html>
+            <head>
+                <style>
+                    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #374151; }
+                    .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff; }
+                    h2 { color: #0284c7; border-bottom: 2px solid #0284c7; padding-bottom: 8px; font-size: 20px; }
+                    .btn { display: inline-block; padding: 10px 20px; background-color: #0284c7; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 15px; }
+                    .footer { margin-top: 25px; font-size: 0.8rem; color: #9ca3af; border-top: 1px solid #e5e7eb; padding-top: 10px; text-align: center; }
+                </style>
+            </head>
+            <body>
+                <div class="container">
+                    <h2>New Contact Details Request</h2>
+                    <p>Hello <strong>Ravi Mishra</strong>,</p>
+                    <p>Your fellow resident <strong>Ravi Shukla</strong> has requested to view your contact details.</p>
+                    <p>You can review and approve or decline this request from the Resident Directory Approvals page.</p>
+                    <a href="http://localhost:5000/directory/approvals" class="btn">Review Request</a>
+                    <div class="footer">
+                        <p>This is an automated system email from Cluster Facilities Management Software.</p>
+                    </div>
+                </div>
+            </body>
+            </html>
+            
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T12:52:17.223425
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-001
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-001</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T12:52:17.278893
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-001
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-001</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T15:06:32.449176
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-007
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-007</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T15:06:32.493719
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-007
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-007</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T15:07:46.562778
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-R01
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-R01</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">Ravi Shukla</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T15:07:46.565554
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-R01
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-R01</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">Ravi Shukla</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T15:08:17.025515
+TO: ravishukla.62016@gmail.com
+SUBJECT: Contact Details Approved - Ravi Shukla
+BODY:
+
+        <html>
+        <head>
+            <style>
+                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #374151; }
+                .container { max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px; background-color: #ffffff; }
+                h2 { color: #0284c7; border-bottom: 2px solid #0284c7; padding-bottom: 8px; font-size: 20px; }
+                table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+                th, td { border: 1px solid #e5e7eb; padding: 12px; text-align: left; }
+                th { background-color: #f9fafb; font-weight: 600; width: 35%; color: #4b5563; }
+                td { color: #1f2937; }
+                .footer { margin-top: 25px; font-size: 0.8rem; color: #9ca3af; border-top: 1px solid #e5e7eb; padding-top: 10px; text-align: center; }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h2>Contact Details Request Approved</h2>
+                <p>Hello <strong>Ravi Mishra</strong>,</p>
+                <p>Your request to view the contact details for <strong>Ravi Shukla</strong> has been approved. The requested resident's details are provided below:</p>
+                
+                <table>
+                    <tr><th>Resident Name</th><td>Ravi Shukla</td></tr>
+                    <tr><th>Cluster Name</th><td>Cluster FMS</td></tr>
+                    <tr><th>Tower Number</th><td>T1</td></tr>
+                    <tr><th>Flat Number</th><td>101</td></tr>
+                    <tr><th>Residing Status</th><td>Owner</td></tr>
+                    <tr><th>Resident Type</th><td>Owner</td></tr>
+                    <tr><th>Mobile Number</th><td><strong>9664313233</strong></td></tr>
+                    <tr><th>Email Address</th><td><a href="mailto:ravi.eisai@gmail.com">ravi.eisai@gmail.com</a></td></tr>
+                    <tr><th>Emergency Contact</th><td>N/A</td></tr>
+                </table>
+                
+                <p style="margin-top: 20px;">You can also view these details directly in the <a href="http://localhost:5000/directory/">Resident Directory</a>.</p>
+                
+                <div class="footer">
+                    <p>This is an automated system email from Cluster Facilities Management Software.</p>
+                </div>
+            </div>
+        </body>
+        </html>
+        
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T15:30:14.440680
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-001
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-001</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-19T15:30:14.480633
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot OP-001
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">OP-001</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">Open</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Visitor</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Apex</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-20T18:32:30.350948
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-002
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-002</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-20T18:32:30.401326
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-002
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-002</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-20T23:49:20.966732
+TO: clusterfms@gmail.com
+SUBJECT: Your Cinema Ticket Pass - Raaz (TKT-20260720-0CE7B2)
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; padding: 24px; text-align: center;">
+            <div style="font-size: 12px; color: #fbbf24; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">Clubhouse Cinema Pass</div>
+            <h2 style="margin: 8px 0 0 0; font-size: 24px; color: white;">Raaz</h2>
+            <div style="margin-top: 8px;"><span style="background: #dc2626; color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px;">U/A 13+ • Hindi • Horror</span></div>
+        </div>
+        <div style="padding: 24px; background: #ffffff;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Booking Ref:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">TKT-20260720-0CE7B2</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Theater Venue:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0d6efd; text-align: right;">SMART BIG BOX</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Screen / Format:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">YAMUNA (2D)</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Show Date & Time:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">20 Jul 2026 (Mon) @ 05:30 PM</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Assigned Seats (1):</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #dc2626; font-size: 16px; text-align: right;">G3</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Total Paid:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #16a34a; font-size: 16px; text-align: right;">₹615.00</td>
+                </tr>
+            </table>
+
+            <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 16px; text-align: center; margin-top: 10px;">
+                <div style="font-size: 12px; color: #64748b; text-transform: uppercase; margin-bottom: 4px;">Gate Verification QR Pass Token</div>
+                <div style="font-family: monospace; font-size: 14px; font-weight: bold; color: #0f172a;">QR-THEATER-BC6E30D258524718</div>
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Show this pass token or your app QR code at the entrance scanner.</div>
+            </div>
+        </div>
+        <div style="background: #f1f5f9; padding: 12px; text-align: center; color: #64748b; font-size: 12px;">
+            Enjoy your movie experience at Clubhouse Theater!
+        </div>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-20T23:51:14.719030
+TO: clusterfms@gmail.com
+SUBJECT: Your Cinema Ticket Pass - Raaz (TKT-20260720-0CE7B2)
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; padding: 24px; text-align: center;">
+            <div style="font-size: 12px; color: #fbbf24; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">Clubhouse Cinema Pass</div>
+            <h2 style="margin: 8px 0 0 0; font-size: 24px; color: white;">Raaz</h2>
+            <div style="margin-top: 8px;"><span style="background: #dc2626; color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px;">U/A 13+ • Hindi • Horror</span></div>
+        </div>
+        <div style="padding: 24px; background: #ffffff;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Booking Ref:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">TKT-20260720-0CE7B2</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Theater Venue:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0d6efd; text-align: right;">SMART BIG BOX</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Screen / Format:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">YAMUNA (2D)</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Show Date & Time:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">20 Jul 2026 (Mon) @ 05:30 PM</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Assigned Seats (1):</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #dc2626; font-size: 16px; text-align: right;">G3</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Total Paid:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #16a34a; font-size: 16px; text-align: right;">₹615.00</td>
+                </tr>
+            </table>
+
+            <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 16px; text-align: center; margin-top: 10px;">
+                <div style="font-size: 12px; color: #64748b; text-transform: uppercase; margin-bottom: 4px;">Gate Verification QR Pass Token</div>
+                <div style="font-family: monospace; font-size: 14px; font-weight: bold; color: #0f172a;">QR-THEATER-BC6E30D258524718</div>
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Show this pass token or your app QR code at the entrance scanner.</div>
+            </div>
+        </div>
+        <div style="background: #f1f5f9; padding: 12px; text-align: center; color: #64748b; font-size: 12px;">
+            Enjoy your movie experience at Clubhouse Theater!
+        </div>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-20T23:52:57.956991
+TO: clusterfms@gmail.com
+SUBJECT: Your Cinema Ticket Pass - Raaz (TKT-20260720-0CE7B2)
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; padding: 24px; text-align: center;">
+            <div style="font-size: 12px; color: #fbbf24; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">Clubhouse Cinema Pass</div>
+            <h2 style="margin: 8px 0 0 0; font-size: 24px; color: white;">Raaz</h2>
+            <div style="margin-top: 8px;"><span style="background: #dc2626; color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px;">U/A 13+ • Hindi • Horror</span></div>
+        </div>
+        <div style="padding: 24px; background: #ffffff;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Booking Ref:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">TKT-20260720-0CE7B2</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Theater Venue:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0d6efd; text-align: right;">SMART BIG BOX</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Screen / Format:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">YAMUNA (2D)</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Show Date & Time:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">20 Jul 2026 (Mon) @ 05:30 PM</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Assigned Seats (1):</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #dc2626; font-size: 16px; text-align: right;">G3</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Total Paid:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #16a34a; font-size: 16px; text-align: right;">₹615.00</td>
+                </tr>
+            </table>
+
+            <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; margin-top: 15px;">
+                <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; margin-bottom: 8px;">Entrance Gate QR Code Pass</div>
+                <div style="margin: 10px auto;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=QR-THEATER-BC6E30D258524718" alt="QR Gate Pass" width="180" height="180" style="display: block; margin: 0 auto; border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.12); border-radius: 8px;">
+                </div>
+                <div style="font-family: monospace; font-size: 13px; font-weight: bold; color: #0f172a; margin-top: 8px; letter-spacing: 0.5px;">QR-THEATER-BC6E30D258524718</div>
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Scan this QR code image at the entrance scanner for entry verification.</div>
+            </div>
+        </div>
+        <div style="background: #f1f5f9; padding: 12px; text-align: center; color: #64748b; font-size: 12px;">
+            Enjoy your movie experience at Clubhouse Theater!
+        </div>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-21T08:35:28.418718
+TO: clusterfms@gmail.com
+SUBJECT: Your Cinema Ticket Pass - Raaz (TKT-20260720-0CE7B2)
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; padding: 24px; text-align: center;">
+            <div style="font-size: 12px; color: #fbbf24; text-transform: uppercase; font-weight: bold; letter-spacing: 1px;">Clubhouse Cinema Pass</div>
+            <h2 style="margin: 8px 0 0 0; font-size: 24px; color: white;">Raaz</h2>
+            <div style="margin-top: 8px;"><span style="background: #dc2626; color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px;">U/A 13+ • Hindi • Horror</span></div>
+        </div>
+        <div style="padding: 24px; background: #ffffff;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Booking Ref:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">TKT-20260720-0CE7B2</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Theater Venue:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0d6efd; text-align: right;">SMART BIG BOX</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Screen / Format:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">YAMUNA (2D)</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Show Date & Time:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #0f172a; text-align: right;">21 Jul 2026 (Tue) @ 05:30 PM</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Assigned Seats (1):</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #dc2626; font-size: 16px; text-align: right;">G3</td>
+                </tr>
+                <tr>
+                    <td style="padding: 8px 0; color: #64748b; font-size: 13px;">Total Paid:</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: #16a34a; font-size: 16px; text-align: right;">₹615.00</td>
+                </tr>
+            </table>
+
+            <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; margin-top: 15px;">
+                <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; margin-bottom: 8px;">Entrance Gate QR Code Pass</div>
+                <div style="margin: 10px auto;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=QR-THEATER-BC6E30D258524718" alt="QR Gate Pass" width="180" height="180" style="display: block; margin: 0 auto; border: 4px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.12); border-radius: 8px;">
+                </div>
+                <div style="font-family: monospace; font-size: 13px; font-weight: bold; color: #0f172a; margin-top: 8px; letter-spacing: 0.5px;">QR-THEATER-BC6E30D258524718</div>
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Scan this QR code image at the entrance scanner for entry verification.</div>
+            </div>
+        </div>
+        <div style="background: #f1f5f9; padding: 12px; text-align: center; color: #64748b; font-size: 12px;">
+            Enjoy your movie experience at Clubhouse Theater!
+        </div>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-21T22:52:43.378428
+TO: ravi.eisai@gmail.com
+SUBJECT: Booking Request Approved — ID #690004
+BODY:
+
+    <html>
+    <head>
+        <style>
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                color: #334155;
+                background-color: #f8fafc;
+                margin: 0;
+                padding: 0;
+            }
+            .container {
+                max-width: 600px;
+                margin: 30px auto;
+                background-color: #ffffff;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                border: 1px solid #e2e8f0;
+            }
+            .header {
+                background: linear-gradient(135deg, #4f46e5, #7c3aed);
+                padding: 30px;
+                text-align: center;
+                color: #ffffff;
+            }
+            .header h1 {
+                margin: 0;
+                font-size: 24px;
+                font-weight: 700;
+                letter-spacing: -0.025em;
+            }
+            .header p {
+                margin: 5px 0 0 0;
+                font-size: 14px;
+                opacity: 0.9;
+            }
+            .content {
+                padding: 30px;
+            }
+            .greeting {
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 15px;
+            }
+            .message {
+                font-size: 15px;
+                line-height: 1.6;
+                margin-bottom: 25px;
+            }
+            .table-container {
+                border: 1px solid #e2e8f0;
+                border-radius: 8px;
+                overflow: hidden;
+                margin-bottom: 25px;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            th, td {
+                padding: 12px 16px;
+                font-size: 14px;
+                text-align: left;
+            }
+            th {
+                background-color: #f1f5f9;
+                color: #475569;
+                font-weight: 600;
+                width: 40%;
+                border-bottom: 1px solid #e2e8f0;
+                border-right: 1px solid #e2e8f0;
+            }
+            td {
+                color: #0f172a;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            tr:last-child th, tr:last-child td {
+                border-bottom: none;
+            }
+            .footer {
+                background-color: #f8fafc;
+                padding: 20px;
+                text-align: center;
+                font-size: 12px;
+                color: #64748b;
+                border-top: 1px solid #e2e8f0;
+            }
+            .badge {
+                display: inline-block;
+                padding: 2px 8px;
+                font-size: 12px;
+                font-weight: 600;
+                color: #15803d;
+                background-color: #dcfce7;
+                border-radius: 9999px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Clubhouse RWA</h1>
+                <p>Facilities Management Society Portal</p>
+            </div>
+            <div class="content">
+                <div class="greeting">Dear Mr./Ms. Ravi Shukla,</div>
+                <div class="message">
+                    We are pleased to inform you that your facility booking request has been <strong>approved</strong>. Below is a detailed summary of your approved reservation:
+                </div>
+                <div class="table-container">
+                    <table>
+                        <tr>
+                            <th>Booking ID</th>
+                            <td>#690004</td>
+                        </tr>
+                        <tr>
+                            <th>Facility Name</th>
+                            <td>Party Hall</td>
+                        </tr>
+                        <tr>
+                            <th>Event Name</th>
+                            <td>Birthday Party</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Date</th>
+                            <td>2026-07-20 18:13:52</td>
+                        </tr>
+                        <tr>
+                            <th>Event Date</th>
+                            <td>2026-07-21</td>
+                        </tr>
+                        <tr>
+                            <th>Time Slot</th>
+                            <td>18:00 - 22:00</td>
+                        </tr>
+                        <tr>
+                            <th>Duration</th>
+                            <td>4 hours</td>
+                        </tr>
+                        <tr>
+                            <th>Number of Guests</th>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <th>Property / Flat Number</th>
+                            <td>Flat 101 (T1, Cluster FMS)</td>
+                        </tr>
+                        <tr>
+                            <th>Booking Status</th>
+                            <td><span class="badge">Approved</span></td>
+                        </tr>
+                        <tr>
+                            <th>Approved By</th>
+                            <td>clusterfms_4</td>
+                        </tr>
+                        <tr>
+                            <th>Approval Date & Time</th>
+                            <td>2026-07-21 22:52:43</td>
+                        </tr>
+                        <tr>
+                            <th>Remarks</th>
+                            <td>N/A</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="message">
+                    Please ensure you adhere to the society rules and guidelines during the event. For any queries, please reach out to the management office.
+                </div>
+            </div>
+            <div class="footer">
+                &copy; 2026 Clubhouse Cluster RWA. All rights reserved.
+            </div>
+        </div>
+    </body>
+    </html>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-27T09:17:29.849637
+TO: clusterfms@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-002
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-002</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================
+
+========================================
+TIMESTAMP: 2026-07-27T09:17:29.900417
+TO: ravi.eisai@gmail.com
+SUBJECT: Parking Slot Rental Request - Slot P1-002
+BODY:
+
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+        <h2 style="color: #0284c7; margin-bottom: 20px;">Parking Slot Rental Request</h2>
+        <p>Dear Sir/Madam,</p>
+        <p>I would like to request the parking slot below on rent, if available:</p>
+        
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b; width: 40%;">Slot Number:</td>
+                <td style="padding: 10px; color: #0f172a; font-weight: bold;">P1-002</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Floor Level:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Zone:</td>
+                <td style="padding: 10px; color: #0f172a;">P1</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Category:</td>
+                <td style="padding: 10px; color: #0f172a;">Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Status:</td>
+                <td style="padding: 10px; color: #16a34a; font-weight: bold;">Available</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Type of Parking:</td>
+                <td style="padding: 10px; color: #0f172a;">Rent from Resident</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #f8fafc;">
+                <td style="padding: 10px; font-weight: bold; color: #64748b;">Assigned Resident:</td>
+                <td style="padding: 10px; color: #0f172a;">None</td>
+            </tr>
+        </table>
+        
+        <p>Kindly let me know the rental terms, charges, and the process for allotment.</p>
+        <p>Thank you.</p>
+        
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+        
+        <p style="margin-bottom: 5px; color: #0f172a;">Regards,</p>
+        <p style="font-weight: bold; color: #0f172a; margin-top: 0;">Ravi Shukla</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[Tower T1 / Flat 101]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">[9664313233]</p>
+        <p style="color: #64748b; font-size: 0.9rem; margin: 2px 0;">Email: ravi.eisai@gmail.com</p>
+    </div>
+    
+========================================

@@ -1,0 +1,17 @@
+# Credentials
+demo_credentials.txt
+demo-login.txt
+db_credentials.py
+.env
+.env.*
+.env tidb
+# Python
+__pycache__/
+*.pyc
+
+# Database
+*.db
+instance/
+
+# Vercel
+.vercel/

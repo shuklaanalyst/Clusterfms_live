@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{% if sub_developer %}Edit{% else %}Create{% endif %} Sub-Developer — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="max-width: 800px;">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 mb-0 text-slate-800 fw-bold">{% if sub_developer %}Edit{% else %}Add{% endif %} Sub-Developer</h1>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">Define credential details, allowed portal sections, and tenant scopes.</p>
+        </div>
+        <a href="{{ url_for('developer.list_sub_developers') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4">
+            <form method="POST" action="{% if sub_developer %}{{ url_for('developer.edit_sub_developer', id=sub_developer.id) }}{% else %}{{ url_for('developer.create_sub_developer') }}{% endif %}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="row g-3 mb-4">
+                    <!-- Username -->
+                    <div class="col-md-6">
+                        <label for="username" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Username</label>
+                        <input type="text" class="form-control form-control-sm" id="username" name="username" 
+                               value="{{ sub_developer.username if sub_developer else '' }}" required 
+                               {% if sub_developer %}readonly class="form-control-plaintext bg-light"{% endif %} placeholder="e.g. employee1">
+                    </div>
+                    
+                    <!-- Email Address -->
+                    <div class="col-md-6">
+                        <label for="email" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Email Address</label>
+                        <input type="email" class="form-control form-control-sm" id="email" name="email" 
+                               value="{{ sub_developer.email if sub_developer else '' }}" required placeholder="e.g. employee@company.com">
+                    </div>
+                    
+                    <!-- Password -->
+                    <div class="col-md-6">
+                        <label for="password" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Password</label>
+                        <input type="password" class="form-control form-control-sm" id="password" name="password" 
+                               {% if not sub_developer %}required{% endif %} placeholder="{% if sub_developer %}Leave blank to keep current{% else %}Password (Min 6 chars){% endif %}">
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-6">
+                        <label for="status" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Account Status</label>
+                        <select class="form-select form-select-sm" id="status" name="status">
+                            <option value="Active" {% if sub_developer and sub_developer.status == 'Active' %}selected{% endif %}>Active</option>
+                            <option value="Suspended" {% if sub_developer and sub_developer.status == 'Suspended' %}selected{% endif %}>Suspended</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="text-slate-200 my-4">
+
+                <!-- Role Permissions Configurations -->
+                <div class="row g-4">
+                    <!-- Module Permissions Checkboxes -->
+                    <div class="col-md-6 border-end">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-folder-open text-primary me-2"></i>Module Access</h6>
+                        <p class="text-muted" style="font-size: 0.75rem;">Check the system administration modules this user is authorized to manage:</p>
+                        
+                        {% set active_mods = perms.get('allowed_modules', []) if perms else [] %}
+                        <div class="d-flex flex-column gap-2 mt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="modules" value="tenants" id="mod_tenants" 
+                                       {% if 'tenants' in active_mods %}checked{% endif %}>
+                                <label class="form-check-label text-slate-800" for="mod_tenants" style="font-size: 0.8rem;">
+                                    <strong>Tenants</strong> — Create, edit, and manage societies
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="modules" value="subscriptions" id="mod_subs" 
+                                       {% if 'subscriptions' in active_mods %}checked{% endif %}>
+                                <label class="form-check-label text-slate-800" for="mod_subs" style="font-size: 0.8rem;">
+                                    <strong>Subscriptions</strong> — Edit plans and enforce limits
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="modules" value="features" id="mod_features" 
+                                       {% if 'features' in active_mods %}checked{% endif %}>
+                                <label class="form-check-label text-slate-800" for="mod_features" style="font-size: 0.8rem;">
+                                    <strong>Features</strong> — Toggle modules for individual RWAs
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="modules" value="users" id="mod_users" 
+                                       {% if 'users' in active_mods %}checked{% endif %}>
+                                <label class="form-check-label text-slate-800" for="mod_users" style="font-size: 0.8rem;">
+                                    <strong>Users & Impersonation</strong> — Reset logins and impersonate roles
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="modules" value="settings" id="mod_settings" 
+                                       {% if 'settings' in active_mods %}checked{% endif %}>
+                                <label class="form-check-label text-slate-800" for="mod_settings" style="font-size: 0.8rem;">
+                                    <strong>Developer Settings</strong> — Platform Branding & Global configurations
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Allowed Tenants (Societies) -->
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-city text-primary me-2"></i>Society Boundaries</h6>
+                        <p class="text-muted" style="font-size: 0.75rem;">Limit this user to specific societies. Hold Ctrl to select multiple. If none are selected, they will have access to <strong>all</strong> societies:</p>
+                        
+                        {% set active_tids = perms.get('allowed_tenant_ids', []) if perms else [] %}
+                        <div class="mt-3">
+                            <select class="form-select" name="tenants" id="tenants-select" multiple style="height: 160px; font-size: 0.8rem;">
+                                {% for t in tenants %}
+                                    <option value="{{ t.id }}" {% if t.id in active_tids %}selected{% endif %}>{{ t.name }} (Subdomain: {{ t.subdomain }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ url_for('developer.list_sub_developers') }}" class="btn btn-sm btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-sm btn-primary px-4">Save Configuration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Option to bind select2 if needed, but standard multi-select is cleaner for keyboard users with ctrl
+    });
+</script>
+{% endblock %}

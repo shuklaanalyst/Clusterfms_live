@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Developer Portal - Cluster FMS">
+    <meta name="theme-color" content="#1e293b">
+    
+    <title>Developer Portal Login - Cluster FMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <script>
+        (function() {
+            var theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    
+    <style>
+        :root {
+            --bg-dark-radial: radial-gradient(circle at 50% 50%, #f8fafc 0%, #e2e8f0 100%);
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-blue: #0284c7;
+            --accent-purple: #8b5cf6;
+        }
+
+        [data-theme="dark"] {
+            --bg-dark-radial: radial-gradient(circle at 50% 50%, #0a0d16 0%, #020305 100%);
+            --glass-bg: rgba(11, 15, 25, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #64748b;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a78bfa;
+        }
+
+        body {
+            background: var(--bg-dark-radial);
+            min-height: 100vh;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        /* Ambient glowing background blobs with animation */
+        .bg-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+        .blob-1 {
+            top: 15%;
+            left: 10%;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+            animation: float-blob-1 15s ease-in-out infinite alternate;
+        }
+        .blob-2 {
+            bottom: 15%;
+            right: 10%;
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, rgba(2, 132, 199, 0.1) 0%, transparent 70%);
+            animation: float-blob-2 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes float-blob-1 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(40px, -30px) scale(1.1); }
+            100% { transform: translate(-20px, 10px) scale(0.95); }
+        }
+        @keyframes float-blob-2 {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-30px, 40px) scale(0.9); }
+            100% { transform: translate(20px, -10px) scale(1.1); }
+        }
+
+        .bg-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .login-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 440px;
+            z-index: 10;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .logo-wrapper {
+            background: #f1f5f9;
+            width: 76px;
+            height: 76px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gradient-primary {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.2);
+        }
+        .btn-gradient-primary:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+        }
+
+        .form-control-custom {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .form-control-custom:focus {
+            background: #ffffff;
+            border-color: var(--accent-purple);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .custom-alert {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #dc2626;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            padding: 0.75rem 1rem;
+        }
+
+        .link-back-home {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            text-decoration: none;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 1.5rem;
+        }
+        .link-back-home:hover {
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient glows -->
+    <div class="bg-blob blob-1"></div>
+    <div class="bg-blob blob-2"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Login card structure -->
+    <div class="login-card">
+        <div class="p-4 p-md-5 text-center">
+            
+            <!-- Logo -->
+            <div class="logo-wrapper">
+                <i class="fa-solid fa-code text-gradient" style="font-size: 2.2rem;"></i>
+            </div>
+
+            <!-- Headers -->
+            <h4 class="fw-bold mb-1" style="letter-spacing: -0.02em;">Developer <span class="text-gradient">Portal</span></h4>
+            <p class="small mb-4 mx-auto" style="max-width: 320px; line-height: 1.4; color: var(--text-secondary) !important;">
+                Secure access for tenant management, subscription configuration, and platform diagnostics.
+            </p>
+
+            <!-- Flash messages block -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert custom-alert d-flex align-items-center mb-4 text-start" role="alert">
+                            <i class="fa-solid fa-circle-exclamation me-2"></i>
+                            <div>{{ message }}</div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form method="POST" action="{{ url_for('developer.developer_login') }}" class="text-start">
+                {{ form.csrf_token }}
+
+                <!-- Username input -->
+                <div class="mb-4">
+                    <label for="username" class="form-label small fw-semibold">Developer Username</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        {{ form.username(class="form-control-custom", placeholder="Enter username", id="username") }}
+                    </div>
+                    {% if form.username.errors %}
+                        {% for error in form.username.errors %}
+                            <small class="text-danger d-block mt-2 small"><i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Password input -->
+                <div class="mb-4">
+                    <label for="password" class="form-label small fw-semibold">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        {{ form.password(class="form-control-custom", placeholder="Enter password", id="password") }}
+                    </div>
+                    {% if form.password.errors %}
+                        {% for error in form.password.errors %}
+                            <small class="text-danger d-block mt-2 small"><i class="fa-solid fa-circle-exclamation me-1"></i>{{ error }}</small>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Action Button -->
+                <button type="submit" class="btn btn-gradient-primary w-100 mb-3">
+                    <i class="fa-solid fa-terminal me-2"></i>Sign In Console
+                </button>
+            </form>
+
+            <!-- Link back to main portal -->
+            <div>
+                <a href="{{ url_for('auth.login') }}" class="link-back-home">
+                    <i class="fa-solid fa-circle-arrow-left"></i> Go to Tenant Portal
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

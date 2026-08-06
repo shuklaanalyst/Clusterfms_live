@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Tenant Management — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Tenant Management</h1>
+            <p class="text-muted">Manage all registered residential complexes / societies.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('developer.create_tenant') }}" class="btn btn-primary">
+                <i class="fa-solid fa-plus me-2"></i> Create New Society
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle custom-beautified-table text-nowrap" id="tenants-table" style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>RWA Name</th>
+                            <th>Society / Apartment Name</th>
+                            <th>Subdomain</th>
+                            <th>City / State</th>
+                            <th>Plan</th>
+                            <th>Expiry</th>
+                            <th>SMTP Config Status</th>
+                            <th>SMTP Fallback</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Single Clone Modal -->
+<div class="modal fade" id="cloneModal" tabindex="-1" aria-labelledby="cloneModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="clone-form" action="" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="cloneModalLabel">Clone Society: <span id="clone-society-title" class="fw-bold"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">New Society Name</label>
+                        <input type="text" class="form-control" name="clone_name" required placeholder="e.g. RWA Omega">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Subdomain</label>
+                        <input type="text" class="form-control" name="clone_subdomain" required placeholder="e.g. omega">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Clone Society</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.85); backdrop-filter:blur(8px); z-index:9999; justify-content:center; align-items:center; flex-direction:column; color:#fff; font-family:'Segoe UI',system-ui,sans-serif;">
+    <div style="background:rgba(30, 41, 59, 0.7); padding:40px; border-radius:24px; border:1px solid rgba(255,255,255,0.1); box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); text-align:center; max-width:450px; width:90%;">
+        <div class="spinner-border text-success mb-4" role="status" style="width: 4rem; height: 4rem; border-width: 0.35em;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h4 class="fw-bold mb-2" id="loaderTitle">Cloning & Seeding Tenant</h4>
+        <p class="text-white-50 mb-3" style="font-size: 0.9rem;">We are copying the RWA databases, setting up secure admin credentials, and building the physical infrastructure (towers and flats).</p>
+        <div style="background:rgba(0,0,0,0.2); padding:15px; border-radius:12px; border:1px solid rgba(255,255,255,0.05);">
+            <span class="d-block text-uppercase tracking-wider text-success fw-semibold mb-1" style="font-size: 0.75rem;">Estimated Completion Time</span>
+            <span class="fs-2 fw-bold" id="countdownTimer">~ -- seconds</span>
+        </div>
+        <div class="mt-4 progress" style="height: 6px; background: rgba(255,255,255,0.1);">
+            <div id="loaderProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function getTenantStyle(tenantName) {
+        if (!tenantName) return '';
+        let hash = 0;
+        for (let i = 0; i < tenantName.length; i++) {
+            hash = tenantName.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const hue = Math.abs(hash) % 360;
+        return `background-color: hsl(${hue}, 85%, 96%) !important; color: hsl(${hue}, 80%, 22%) !important; border: 1px solid hsl(${hue}, 80%, 75%) !important;`;
+    }
+
+    $(document).ready(function() {
+        $('#tenants-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ url_for('developer.tenants_data') }}",
+                type: "GET"
+            },
+            pageLength: 10,
+            lengthMenu: [ [10, 25, 50, -1], [10, 25, 50, "All"] ],
+            order: [[0, 'asc']],
+            columns: [
+                { data: 'id' },
+                { 
+                    data: 'name',
+                    render: function(data, type, row) {
+                        return '<strong class="text-primary">' + data + '</strong>';
+                    }
+                },
+                { 
+                    data: 'society_name',
+                    render: function(data, type, row) {
+                        let style = getTenantStyle(data);
+                        return '<span class="badge border px-2.5 py-1" style="' + style + '">' +
+                               '<i class="fa-solid fa-building me-1"></i>' + data +
+                               '</span>';
+                    }
+                },
+                { 
+                    data: 'subdomain',
+                    render: function(data, type, row) {
+                        return '<code>' + data + '</code>';
+                    }
+                },
+                { 
+                    data: null,
+                    render: function(data, type, row) {
+                        return row.city + ', ' + row.state;
+                    }
+                },
+                { 
+                    data: 'subscription_plan',
+                    render: function(data, type, row) {
+                        return '<span class="badge bg-secondary">' + data + '</span>';
+                    }
+                },
+                { data: 'subscription_expiry_date' },
+                { 
+                    data: 'smtp_configured',
+                    orderable: false,
+                    searchable: false,
+                    render: function(data, type, row) {
+                        if (data) {
+                            return '<span class="badge bg-success bg-opacity-10 text-success border border-success px-2.5 py-1" style="font-size: 0.72rem;"><i class="fa-solid fa-circle-check me-1"></i>Configured</span>';
+                        } else {
+                            return '<span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary px-2.5 py-1" style="font-size: 0.72rem;"><i class="fa-solid fa-circle-minus me-1"></i>Not Configured</span>';
+                        }
+                    }
+                },
+                {
+                    data: 'smtp_fallback_enabled',
+                    orderable: false,
+                    searchable: false,
+                    render: function(data, type, row) {
+                        const checked = data ? 'checked' : '';
+                        return `
+                            <div class="form-check form-switch d-inline-block">
+                                <input class="form-check-input fallback-toggle" type="checkbox" role="switch" data-id="${row.id}" ${checked}>
+                            </div>
+                        `;
+                    }
+                },
+                { 
+                    data: 'status',
+                    render: function(data, type, row) {
+                        if (data === 'Active') {
+                            return '<span class="badge bg-success">Active</span>';
+                        } else if (data === 'Suspended') {
+                            return '<span class="badge bg-danger">Suspended</span>';
+                        } else {
+                            return '<span class="badge bg-warning text-dark">' + data + '</span>';
+                        }
+                    }
+                },
+                { 
+                    data: null,
+                    orderable: false,
+                    searchable: false,
+                    render: function(data, type, row) {
+                        const editUrl = `/developer/tenants/edit/${row.id}`;
+                        const featuresUrl = `/developer/features/${row.id}`;
+                        const deleteUrl = `/developer/tenants/delete/${row.id}`;
+                        
+                        let toggleStatusUrl = '';
+                        let toggleStatusTitle = '';
+                        let toggleStatusIcon = '';
+                        let toggleStatusBtnClass = '';
+                        
+                        if (row.status === 'Active') {
+                            toggleStatusUrl = `/developer/tenants/status/${row.id}/Suspended`;
+                            toggleStatusTitle = 'Suspend';
+                            toggleStatusIcon = 'fa-ban';
+                            toggleStatusBtnClass = 'btn-secondary text-white';
+                        } else {
+                            toggleStatusUrl = `/developer/tenants/status/${row.id}/Active`;
+                            toggleStatusTitle = 'Activate';
+                            toggleStatusIcon = 'fa-check';
+                            toggleStatusBtnClass = 'btn-success';
+                        }
+                        
+                        return `
+                            <div class="d-flex gap-1">
+                                <a href="${editUrl}" class="btn btn-sm btn-warning text-white" title="Edit details">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </a>
+                                <a href="${featuresUrl}" class="btn btn-sm btn-info text-white" title="Manage Features">
+                                    <i class="fa-solid fa-cubes"></i>
+                                </a>
+                                <button class="btn btn-sm btn-primary" onclick="openCloneModal(${row.id}, '${row.name.replace(/'/g, "\\'")}')" title="Clone Society">
+                                    <i class="fa-solid fa-copy"></i>
+                                </button>
+                                <a href="${toggleStatusUrl}" class="btn btn-sm ${toggleStatusBtnClass}" title="${toggleStatusTitle}">
+                                    <i class="fa-solid ${toggleStatusIcon}"></i>
+                                </a>
+                                 <a href="${deleteUrl}" class="btn btn-sm btn-danger" onclick="return confirm('Warning: This is a permanent (hard) delete. Once deleted, all tenant data cannot be recovered. We recommend suspending the account instead of deleting it unless permanent removal is absolutely necessary.');" title="Delete">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            </div>
+                        `;
+                    }
+                }
+            ]
+        });
+    });
+
+    function openCloneModal(id, name) {
+        const actionUrl = `/developer/tenants/clone/${id}`;
+        $('#clone-form').attr('action', actionUrl);
+        $('#clone-society-title').text(name);
+        const cloneModal = new bootstrap.Modal(document.getElementById('cloneModal'));
+        cloneModal.show();
+    }
+
+    document.getElementById('clone-form').addEventListener('submit', function(e) {
+        const modalEl = document.getElementById('cloneModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) {
+            modal.hide();
+        }
+        
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+
+        const estimatedSeconds = 8;
+        let secondsLeft = estimatedSeconds;
+        const timerText = document.getElementById('countdownTimer');
+        const progressBar = document.getElementById('loaderProgressBar');
+        const loaderTitle = document.getElementById('loaderTitle');
+
+        timerText.textContent = `~ ${secondsLeft} seconds`;
+        
+        const interval = setInterval(function() {
+            secondsLeft--;
+            if (secondsLeft > 0) {
+                timerText.textContent = `~ ${secondsLeft} seconds`;
+                const elapsedPercent = ((estimatedSeconds - secondsLeft) / estimatedSeconds) * 100;
+                progressBar.style.width = `${Math.min(95, elapsedPercent)}%`;
+            } else {
+                clearInterval(interval);
+                timerText.textContent = 'Finalizing...';
+                loaderTitle.textContent = 'Almost Ready!';
+                progressBar.style.width = '99%';
+            }
+        }, 1000);
+        $(document).on('change', '.fallback-toggle', function() {
+            const tenantId = $(this).data('id');
+            const toggleEl = $(this);
+            toggleEl.prop('disabled', true);
+            $.ajax({
+                url: `/developer/tenants/smtp-fallback/${tenantId}`,
+                type: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                success: function(response) {
+                    toggleEl.prop('disabled', false);
+                    if (!response.success) {
+                        alert(response.message || 'Error updating SMTP fallback settings.');
+                        toggleEl.prop('checked', !toggleEl.prop('checked'));
+                    }
+                },
+                error: function(xhr) {
+                    toggleEl.prop('disabled', false);
+                    alert('Request failed. Check developer console.');
+                    toggleEl.prop('checked', !toggleEl.prop('checked'));
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

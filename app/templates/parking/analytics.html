@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Parking Analytics - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('parking.dashboard') }}">Parking Management</a></li>
+<li class="breadcrumb-custom-item active">Parking Analytics</li>
+{% endblock %}
+
+{% block page_title %}Parking Usage & Occupancy Analytics{% endblock %}
+
+{% block content %}
+<!-- Include Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="row g-3">
+    <!-- Chart 1: Slot Category Distribution -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm" style="border-radius:16px;">
+            <div class="card-header bg-white p-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Slot Category Distribution</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center align-items-center" style="height: 320px;">
+                <canvas id="typeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Slot Status Distribution -->
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm" style="border-radius:16px;">
+            <div class="card-header bg-white p-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-donut me-2 text-primary"></i>Current Slot Status</h6>
+            </div>
+            <div class="card-body d-flex justify-content-center align-items-center" style="height: 320px;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 3: Peak Parking Check-in Hours (Bar Chart) -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius:16px;">
+            <div class="card-header bg-white p-3 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-chart-column me-2 text-primary"></i>Check-in Distribution by Hour (Peak Hours)</h6>
+            </div>
+            <div class="card-body" style="height: 350px;">
+                <canvas id="hourlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. Slot Types Chart
+    const typeCtx = document.getElementById('typeChart').getContext('2d');
+    new Chart(typeCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ type_labels | tojson }},
+            datasets: [{
+                data: {{ type_data | tojson }},
+                backgroundColor: ['#1E3A5F', '#0284C7', '#10B981', '#F59E0B'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // 2. Status Chart
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    new Chart(statusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ status_labels | tojson }},
+            datasets: [{
+                data: {{ status_data | tojson }},
+                backgroundColor: ['#10B981', '#EF4444', '#3B82F6', '#6B7280'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+
+    // 3. Hourly Check-in Distribution Chart
+    const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
+    new Chart(hourlyCtx, {
+        type: 'bar',
+        data: {
+            labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+            datasets: [{
+                label: 'Check-in counts',
+                data: {{ hourly_counts | tojson }},
+                backgroundColor: '#3B82F6',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

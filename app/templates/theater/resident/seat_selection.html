@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Select Seats - {{ movie.title }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Movie & Show Summary Bar -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4 bg-gradient-dark text-white" style="background: linear-gradient(135deg, #0f172a, #1e293b);">
+        <div class="card-body p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h4 class="fw-bold mb-1 text-white">{{ movie.title }}</h4>
+                <div class="small text-light opacity-75">
+                    <span><i class="fa-solid fa-building me-1"></i>{{ theater.name }} ({{ screen.screen_name }})</span> • 
+                    <span><i class="fa-solid fa-calendar me-1"></i>{{ schedule.show_date.strftime('%a, %d %b') }} @ {{ schedule.start_time.strftime('%I:%M %p') }}</span>
+                </div>
+            </div>
+            <div>
+                <a href="{{ url_for('theater.movie_details', movie_id=movie.id) }}" class="btn btn-outline-light btn-sm rounded-pill">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Change Show
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seat Matrix Container Card -->
+    <div class="card shadow-sm border-0 rounded-4 text-center p-4 p-md-5 mb-5 bg-white">
+        
+        <!-- Curved Cinema Screen Header -->
+        <div class="cinema-screen-box mb-5">
+            <div class="cinema-screen-bar"></div>
+            <div class="small text-muted text-uppercase tracking-widest mt-2 fw-semibold">
+                <i class="fa-solid fa-eye me-1"></i> ALL EYES THIS WAY (SCREEN)
+            </div>
+        </div>
+
+        <!-- Interactive Seat Grid -->
+        <div class="seat-grid-container d-inline-block mx-auto mb-4" id="seatMatrixCanvas">
+            <!-- Seat grid rendered via Jinja & JS -->
+            {% set row_letters = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'] %}
+            {% set rows = screen.row_count %}
+            {% set cols = screen.column_count %}
+            
+            {% for r in range(rows) %}
+            {% set row_letter = row_letters[r] if r < 26 else (65 + r)|chr %}
+            <div class="seat-row">
+                <div class="row-badge">{{ row_letter }}</div>
+                {% for c in range(1, cols + 1) %}
+                {% set seat_num = row_letter ~ c %}
+                {% set matching_seats = all_seats|selectattr("seat_number", "equalto", seat_num)|list %}
+                
+                {% if matching_seats %}
+                    {% set seat_obj = matching_seats[0] %}
+                    {% set is_locked = seat_obj.id in locked_seat_ids %}
+                    {% set lock_user = locked_seat_ids.get(seat_obj.id) %}
+                    {% set is_sold = seat_obj.id in booked_seat_ids %}
+                    {% set is_blocked = seat_obj.is_blocked %}
+                    {% set is_accessible = seat_obj.is_accessible %}
+                    
+                    {% set cat_price = pricing_map.get(seat_obj.category_id, seat_obj.category.default_price if seat_obj.category else 150.0) %}
+                    {% set color_code = seat_obj.category.color_code if seat_obj.category else '#0d6efd' %}
+                    
+                    <div class="seat-cell 
+                        {% if is_sold %}sold{% elif is_locked and lock_user != current_user.id %}locked{% elif is_blocked %}blocked{% else %}available{% endif %}
+                        {% if is_accessible %}accessible{% endif %}"
+                        data-seat-id="{{ seat_obj.id }}"
+                        data-seat-num="{{ seat_num }}"
+                        data-price="{{ cat_price }}"
+                        data-category="{{ seat_obj.category.name if seat_obj.category else 'Regular' }}"
+                        style="{% if not is_sold and not is_blocked and not (is_locked and lock_user != current_user.id) %}--seat-color: {{ color_code }};{% endif %}"
+                        title="{{ seat_num }} - {{ seat_obj.category.name if seat_obj.category else 'Regular' }} (₹{{ '%.2f'|format(cat_price) }})">
+                        {{ c }}
+                    </div>
+                {% endif %}
+                {% endfor %}
+                <div class="row-badge">{{ row_letter }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Legend Ribbon -->
+        <div class="d-flex flex-wrap justify-content-center gap-3 py-3 border-top border-bottom my-3">
+            <div class="d-flex align-items-center gap-2 small">
+                <span class="legend-badge bg-selected"></span>
+                <span class="fw-semibold">Selected</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 small">
+                <span class="legend-badge bg-sold"></span>
+                <span class="fw-semibold">Sold / Booked</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 small">
+                <span class="legend-badge bg-locked"></span>
+                <span class="fw-semibold">Locked by another</span>
+            </div>
+            {% for cat in categories %}
+            <div class="d-flex align-items-center gap-2 small">
+                <span class="legend-badge" style="background-color: {{ cat.color_code }};"></span>
+                <span class="fw-semibold">{{ cat.name }} (₹{{ "%.2f"|format(pricing_map.get(cat.id, cat.default_price)) }})</span>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <!-- Sticky Bottom Bar for Selection & Payment proceed -->
+    <div class="sticky-bottom-bar bg-dark text-white p-3 shadow-lg rounded-top-4 border-top border-primary border-4">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div>
+                <div class="small text-muted">Selected Seats: <strong class="text-white" id="selectedSeatsLabel">None</strong></div>
+                <div class="h4 mb-0 fw-bold text-success" id="totalPriceLabel">₹0.00</div>
+            </div>
+            <button id="btnProceedLock" class="btn btn-danger btn-lg px-5 rounded-pill shadow fw-bold" disabled>
+                Proceed to Checkout <i class="fa-solid fa-arrow-right ms-2"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.cinema-screen-box {
+    perspective: 400px;
+}
+.cinema-screen-bar {
+    height: 14px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8, #38bdf8);
+    border-radius: 50% / 100% 100% 0 0;
+    box-shadow: 0 10px 30px rgba(56, 189, 248, 0.6);
+    width: 75%;
+    margin: 0 auto;
+}
+.seat-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.row-badge {
+    width: 28px;
+    font-weight: bold;
+    color: #94a3b8;
+}
+.seat-cell {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+    user-select: none;
+    cursor: pointer;
+    background-color: var(--seat-color, #0d6efd);
+    color: white;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.seat-cell.available:hover {
+    transform: scale(1.2);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 5;
+}
+.seat-cell.selected {
+    background-color: #22c55e !important;
+    transform: scale(1.15);
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.8);
+}
+.seat-cell.sold {
+    background-color: #64748b !important;
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+.seat-cell.locked {
+    background-color: #eab308 !important;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+.seat-cell.blocked {
+    background-color: #334155 !important;
+    visibility: hidden;
+}
+.legend-badge {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: inline-block;
+}
+.legend-badge.bg-selected { background-color: #22c55e; }
+.legend-badge.bg-sold { background-color: #64748b; }
+.legend-badge.bg-locked { background-color: #eab308; }
+
+.sticky-bottom-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 1040;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const scheduleId = {{ schedule.id }};
+let selectedSeats = [];
+
+$(document).ready(function() {
+    $('.seat-cell.available').click(function() {
+        const seatId = parseInt($(this).attr('data-seat-id'));
+        const seatNum = $(this).attr('data-seat-num');
+        const price = floatVal($(this).attr('data-price'));
+
+        if ($(this).hasClass('selected')) {
+            $(this).removeClass('selected');
+            selectedSeats = selectedSeats.filter(s => s.id !== seatId);
+        } else {
+            if (selectedSeats.length >= 10) {
+                alert('You can select a maximum of 10 seats per booking.');
+                return;
+            }
+            $(this).addClass('selected');
+            selectedSeats.push({ id: seatId, num: seatNum, price: price });
+        }
+
+        updateSummaryBar();
+    });
+
+    function updateSummaryBar() {
+        if (selectedSeats.length === 0) {
+            $('#selectedSeatsLabel').text('None');
+            $('#totalPriceLabel').text('₹0.00');
+            $('#btnProceedLock').prop('disabled', true);
+        } else {
+            const numbers = selectedSeats.map(s => s.num).join(', ');
+            const total = selectedSeats.reduce((acc, curr) => acc + curr.price, 0);
+            $('#selectedSeatsLabel').text(numbers);
+            $('#totalPriceLabel').text(`₹${total.toFixed(2)}`);
+            $('#btnProceedLock').prop('disabled', false);
+        }
+    }
+
+    function floatVal(val) {
+        return parseFloat(val) || 0;
+    }
+
+    // Lock seats & proceed to checkout
+    $('#btnProceedLock').click(function() {
+        if (selectedSeats.length === 0) return;
+
+        const seatIds = selectedSeats.map(s => s.id);
+        $(this).prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-2"></i> Lock Reservations...');
+
+        $.ajax({
+            url: "{{ url_for('theater.api_lock_seats') }}",
+            type: "POST",
+            contentType: "application/json",
+            headers: { "X-CSRFToken": "{{ csrf_token() }}" },
+            data: JSON.stringify({
+                schedule_id: scheduleId,
+                seat_ids: seatIds
+            }),
+            success: function(resp) {
+                if (resp.success) {
+                    window.location.href = resp.redirect_url;
+                } else {
+                    alert(resp.message || 'Seat lock failed.');
+                    location.reload();
+                }
+            },
+            error: function(xhr) {
+                const msg = xhr.responseJSON ? xhr.responseJSON.message : 'Error locking seats. Please try again.';
+                alert(msg);
+                location.reload();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

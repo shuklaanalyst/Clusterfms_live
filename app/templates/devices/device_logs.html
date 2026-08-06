@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Device Transaction Logs - Smart Attendance Integration{% endblock %}
+
+{% block extra_css %}
+<style>
+    .font-monospace-sm {
+        font-family: var(--bs-font-monospace);
+        font-size: 0.76rem;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active">Device Logs</li>
+{% endblock %}
+
+{% block page_title %}System Diagnostics Log Registry{% endblock %}
+
+{% block content %}
+    <!-- Tenant Selector for Developers -->
+    {% if tenants %}
+    <div class="card glass-card p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <label for="tenant_id_filter" class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-1"></i> Filter Logs For Tenant:</label>
+            <select class="form-select form-select-sm" id="tenant_id_filter" style="width: auto; min-width: 250px;" onchange="window.location.href = '{{ url_for('devices.device_logs') }}?tenant_id=' + this.value">
+                <option value="">-- All Tenants --</option>
+                {% for t in tenants %}
+                <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.subdomain }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    {% endif %}
+
+<div class="card glass-card">
+    <div class="card-header bg-transparent border-0 pt-3 px-4 pb-0">
+        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-terminal text-primary me-2"></i> Raw API &amp; Connection Transactions</h6>
+    </div>
+
+    <div class="card-body px-4 py-3">
+        <div class="table-responsive">
+            <table class="table table-xls align-middle" id="raw-logs-table">
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Device / Serial No</th>
+                        <th>Log Type</th>
+                        <th>Direction</th>
+                        <th>Latency</th>
+                        <th>Status</th>
+                        <th>Diagnostics Message</th>
+                        <th class="no-sort">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td class="small">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                        <td>
+                            {% if log.device %}
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold text-dark">{{ log.device.name }}</span>
+                                <small class="text-muted small">S/N: {{ log.device.serial_no }}</small>
+                            </div>
+                            {% else %}
+                            <span class="text-muted small">System level</span>
+                            {% endif %}
+                        </td>
+                        <td><span class="badge bg-light text-dark border fw-semibold">{{ log.log_type }}</span></td>
+                        <td>
+                            {% if log.direction == 'Inbound' %}
+                            <span class="badge bg-secondary text-white"><i class="fa-solid fa-arrow-left me-1"></i> Inbound</span>
+                            {% else %}
+                            <span class="badge bg-light text-secondary border"><i class="fa-solid fa-arrow-right me-1"></i> Outbound</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if log.response_time_ms %}
+                            <span class="fw-semibold text-dark">{{ log.response_time_ms }} ms</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if log.status == 'Success' %}
+                            <span class="badge bg-success text-white"><i class="fa-solid fa-circle-check"></i> Success</span>
+                            {% else %}
+                            <span class="badge bg-danger text-white"><i class="fa-solid fa-triangle-exclamation"></i> Failed</span>
+                            {% endif %}
+                        </td>
+                        <td class="small">
+                            {% if log.error_message %}
+                            <span class="text-danger fw-semibold">{{ log.error_message }}</span>
+                            {% elif log.log_type == 'Heartbeat' %}
+                            <span class="text-muted">Keepalive Ping Received</span>
+                            {% elif log.log_type == 'Connection' %}
+                            <span class="text-success">Device responded Online</span>
+                            {% else %}
+                            <span class="text-muted">Transaction Mapped</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if log.payload %}
+                            <button type="button" class="btn btn-sm btn-outline-primary px-2 py-0.5" style="border-radius: 4px; font-size: 0.7rem; line-height: 1.2;" onclick="showPayload(this)" data-payload="{{ log.payload | escape }}">
+                                <i class="fa-solid fa-eye me-1"></i> Payload
+                            </button>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Viewer -->
+<div class="modal fade" id="payloadModal" tabindex="-1" aria-labelledby="payloadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content glass-card p-2">
+            <div class="modal-header border-0 pb-1">
+                <h6 class="modal-title fw-bold text-dark" id="payloadModalLabel"><i class="fa-solid fa-code text-primary me-2"></i> Raw Payload Details</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body bg-dark text-success p-3 rounded font-monospace-sm" style="max-height: 480px; overflow-y: auto;">
+                <pre class="m-0" id="raw-payload-content" style="white-space: pre-wrap; word-break: break-all;"></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#raw-logs-table').DataTable({
+            "order": [[ 0, "desc" ]],
+            "pageLength": 15,
+            "columnDefs": [
+                { "targets": 'no-sort', "orderable": false }
+            ]
+        });
+    });
+
+    function showPayload(button) {
+        let payload = $(button).attr('data-payload');
+        
+        try {
+            // Attempt to parse and format JSON nicely
+            const parsed = JSON.parse(payload);
+            payload = JSON.stringify(parsed, null, 2);
+        } catch (e) {
+            // Leave as string if not valid JSON
+        }
+        
+        $('#raw-payload-content').text(payload);
+        const modal = new bootstrap.Modal(document.getElementById('payloadModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

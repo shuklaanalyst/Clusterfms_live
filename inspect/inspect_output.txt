@@ -1,0 +1,3 @@
+Total Tenants: 2
+ - ID: 1, Name: SMART CITY, Society: Smart City, Subdomain: smartcity
+ - ID: 2, Name: BLOSSOM CITY, Society: BLOSSOM CITY, Subdomain: blossomcity

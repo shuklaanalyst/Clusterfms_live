@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Book Bus Ticket - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-header bg-white py-3 border-0">
+                    <h4 class="fw-bold text-dark m-0">
+                        <i class="fa-solid fa-ticket text-primary me-2"></i>Book Single-Trip Bus Ticket
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('bus.book_ticket') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Select Travel Schedule *</label>
+                            <select name="schedule_id" id="scheduleSelect" class="form-select form-select-lg" required>
+                                <option value="">-- Select Departure Time & Route --</option>
+                                {% for s in schedules %}
+                                    <option value="{{ s.id }}" data-route="{{ s.route_id }}">
+                                        {{ s.departure_time.strftime('%I:%M %p') }} - {{ s.route.route_code if s.route else '' }}: {{ s.route.route_name if s.route else 'Route' }} (Bus: {{ s.bus.bus_number if s.bus else 'Shuttle' }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Boarding Stop (Origin) *</label>
+                                <select name="origin_stop_id" id="originStopSelect" class="form-select" required>
+                                    <option value="">-- Choose Boarding Stop --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Drop-off Stop (Destination) *</label>
+                                <select name="destination_stop_id" id="destStopSelect" class="form-select" required>
+                                    <option value="">-- Choose Drop-off Stop --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Travel Date *</label>
+                                <input type="date" name="travel_date" class="form-control" value="{{ today_date }}" min="{{ today_date }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Number of Passengers *</label>
+                                <input type="number" name="total_passengers" id="passengersInput" class="form-control" value="1" min="1" max="10" required>
+                            </div>
+                        </div>
+
+                        <!-- Estimated Fare Box -->
+                        <div class="p-3 bg-light rounded-3 mb-4 border d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold text-dark d-block">Estimated Total Ticket Fare</span>
+                                <small class="text-muted">Includes GST & platform fees</small>
+                            </div>
+                            <div class="h3 fw-bold text-success m-0" id="fareDisplay">₹20.00</div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3">
+                                Proceed to Payment & Generate Pass <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const routesData = {
+    {% for r in routes %}
+        "{{ r.id }}": [
+            {% for s in r.stops %}
+            { id: {{ s.id }}, name: "{{ s.stop_name }}", fare: {{ s.fare_from_origin }} },
+            {% endfor %}
+        ],
+    {% endfor %}
+};
+
+$(document).ready(function() {
+    $('#scheduleSelect').change(function() {
+        const routeId = $(this).find('option:selected').data('route');
+        const stops = routesData[routeId] || [];
+
+        let originHtml = '<option value="">-- Choose Boarding Stop --</option>';
+        let destHtml = '<option value="">-- Choose Drop-off Stop --</option>';
+
+        stops.forEach((s, idx) => {
+            originHtml += `<option value="${s.id}" data-fare="${s.fare}">${s.name}</option>`;
+            destHtml += `<option value="${s.id}" data-fare="${s.fare}">${s.name}</option>`;
+        });
+
+        $('#originStopSelect').html(originHtml);
+        $('#destStopSelect').html(destHtml);
+    });
+
+    function updateFare() {
+        const originFare = parseFloat($('#originStopSelect option:selected').data('fare') || 0);
+        const destFare = parseFloat($('#destStopSelect option:selected').data('fare') || 20);
+        const passengers = parseInt($('#passengersInput').val() || 1);
+
+        let singleFare = Math.abs(destFare - originFare);
+        if (singleFare <= 0) singleFare = destFare || 20;
+
+        const base = singleFare * passengers;
+        const total = base * 1.05; // 5% GST
+        $('#fareDisplay').text(`₹${total.toFixed(2)}`);
+    }
+
+    $('#originStopSelect, #destStopSelect, #passengersInput').change(updateFare);
+});
+</script>
+{% endblock %}

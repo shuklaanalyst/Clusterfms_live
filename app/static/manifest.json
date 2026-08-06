@@ -1,0 +1,51 @@
+{
+  "name": "Cluster FMS",
+  "short_name": "ClusterFMS",
+  "description": "RWA Facilities Management Software",
+  "start_url": "/login",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "url": "/dashboard",
+      "description": "View facility dashboard and metrics"
+    },
+    {
+      "name": "Book Facility",
+      "url": "/bookings",
+      "description": "View and request facility bookings"
+    },
+    {
+      "name": "Attendance",
+      "url": "/attendance",
+      "description": "View and manage attendance"
+    },
+    {
+      "name": "Change Password",
+      "url": "/change-password",
+      "description": "Update user security credentials"
+    }
+  ]
+}

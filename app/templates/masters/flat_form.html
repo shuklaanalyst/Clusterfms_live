@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Master Data</li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('masters.list_flats') }}">Flats</a></li>
+<li class="breadcrumb-custom-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    .glass-card {
+        border: 1px solid rgba(226, 232, 240, 0.8) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.05) !important;
+        background: #ffffff !important;
+        margin-bottom: 1.25rem;
+    }
+    .form-card {
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 14px !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        background: #ffffff !important;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01) !important;
+        overflow: hidden;
+    }
+    .form-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02) !important;
+        border-color: #6366f1 !important;
+    }
+    .card-header-custom {
+        background: linear-gradient(90deg, #f8fafc 0%, #ffffff 100%) !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        padding: 12px 18px !important;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+    }
+    .card-header-custom .section-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+    .icon-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        font-size: 0.9rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+    .badge-owners { background: rgba(13, 148, 136, 0.1); color: #0d9488; }
+    .badge-mortgage { background: rgba(225, 29, 72, 0.1); color: #e11d48; }
+
+    .toggle-icon-badge {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+    .card-header-custom:hover .toggle-icon-badge {
+        background: #e2e8f0;
+    }
+    .card-header-custom .fa-plus {
+        display: none;
+    }
+    .card-header-custom .fa-minus {
+        display: inline-block;
+        color: #64748b;
+        font-size: 0.75rem;
+    }
+    .card-header-custom.collapsed .fa-plus {
+        display: inline-block;
+        color: #6366f1;
+        font-size: 0.75rem;
+    }
+    .card-header-custom.collapsed .fa-minus {
+        display: none;
+    }
+    
+    .form-label-custom {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #475569;
+        margin-bottom: 0.4rem;
+        display: block;
+    }
+    .form-control-custom {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        padding: 8px 14px !important;
+        font-size: 0.85rem !important;
+        color: #1e293b !important;
+        transition: all 0.2s !important;
+        background-color: #f8fafc !important;
+    }
+    .form-control-custom:focus {
+        border-color: #6366f1 !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1) !important;
+    }
+    .btn-animate {
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-animate:hover {
+        transform: translateY(-1px);
+    }
+    .btn-animate:active {
+        transform: translateY(1px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="POST">
+    {{ form.csrf_token }}
+    <div class="row">
+        <!-- ═══ LEFT COLUMN ═══ -->
+        <div class="col-lg-6">
+            <div class="card glass-card">
+                <div class="card-body p-3 form-compact">
+                    <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-door-closed text-primary me-2"></i> Flat Property Details</h5>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="cluster_id" class="form-label-custom">Cluster Name <span class="text-danger">*</span></label>
+                            {{ form.cluster_id(class="form-select form-control-custom", id="cluster_id") }}
+                            {% if form.cluster_id.errors %}
+                                {% for error in form.cluster_id.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="tower_id" class="form-label-custom">Tower Name <span class="text-danger">*</span></label>
+                            {{ form.tower_id(class="form-select form-control-custom", id="tower_id") }}
+                            {% if form.tower_id.errors %}
+                                {% for error in form.tower_id.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="flat_number" class="form-label-custom">Flat Number <span class="text-danger">*</span></label>
+                            {{ form.flat_number(class="form-control form-control-custom", id="flat_number", placeholder="e.g. 101, 1506") }}
+                            {% if form.flat_number.errors %}
+                                {% for error in form.flat_number.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="flat_type" class="form-label-custom">Flat Configuration Type</label>
+                            {{ form.flat_type(class="form-select form-control-custom", id="flat_type") }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="area" class="form-label-custom">Carpet Area (Square Feet)</label>
+                            {{ form.area(class="form-control form-control-custom", id="area", type="number", placeholder="e.g. 1200") }}
+                            {% if form.area.errors %}
+                                {% for error in form.area.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="owner_name" class="form-label-custom">Primary Owner Name</label>
+                            {{ form.owner_name(class="form-control form-control-custom", id="owner_name", placeholder="e.g. Ranish Shukla") }}
+                            {% if form.owner_name.errors %}
+                                {% for error in form.owner_name.errors %}
+                                    <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="status" class="form-label-custom">Flat Occupancy Status</label>
+                            {{ form.status(class="form-select form-control-custom bg-light", id="status", disabled=True) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ RIGHT COLUMN ═══ -->
+        <div class="col-lg-6">
+            <!-- Card 2: Owners as per Agreement -->
+            <div class="card form-card">
+                <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#collapseOwners" aria-expanded="true">
+                    <span class="section-title">
+                        <span class="icon-badge badge-owners"><i class="fa-solid fa-signature"></i></span>Agreement Owners
+                    </span>
+                    <div class="toggle-icon-badge">
+                        <i class="fa-solid fa-minus"></i>
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                </div>
+                <div class="collapse show" id="collapseOwners">
+                    <div class="card-body p-3">
+                        <div class="row g-2 mb-2">
+                             <div class="col-md-12">
+                                 <label class="form-label-custom">Name of Owner as per Agreement - 1 <span class="text-danger">*</span></label>
+                                 {{ form.owner_name_1(class="form-control form-control-custom", id="owner_name_1", placeholder="Name of primary owner as per agreement", style="background-color: #fff5f5 !important;") }}
+                                 {% for error in form.owner_name_1.errors %}
+                                     <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                 {% endfor %}
+                             </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Name of Owner as per Agreement - 2 <span class="text-muted fw-normal">(Optional)</span></label>
+                                {{ form.owner_name_2(class="form-control form-control-custom", id="owner_name_2", placeholder="Second owner name") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Name of Owner as per Agreement - 3 <span class="text-muted fw-normal">(Optional)</span></label>
+                                {{ form.owner_name_3(class="form-control form-control-custom", id="owner_name_3", placeholder="Third owner name") }}
+                            </div>
+                        </div>
+                        <div class="row g-2 mt-2">
+                            <div class="col-md-12">
+                                <label class="form-label-custom">Date of Possession <span class="text-muted fw-normal">(Optional)</span></label>
+                                <div class="input-group shadow-sm" style="border-radius:10px; overflow:hidden;">
+                                    <span class="input-group-text bg-white border-end-0 text-muted" style="border-top-left-radius:10px; border-bottom-left-radius:10px;"><i class="fa-regular fa-calendar-days"></i></span>
+                                    {{ form.possession_date(class="form-control form-control-custom border-start-0 ps-0", id="possession_date", placeholder="dd-mm-yyyy or NA", style="border-top-right-radius:10px; border-bottom-right-radius:10px;") }}
+                                </div>
+                                {% for error in form.possession_date.errors %}
+                                    <div class="text-danger small mt-1" style="font-size: 0.7rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: Mortgage Details -->
+            <div class="card form-card">
+                <div class="card-header-custom" data-bs-toggle="collapse" data-bs-target="#collapseMortgage" aria-expanded="true">
+                    <span class="section-title">
+                        <span class="icon-badge badge-mortgage"><i class="fa-solid fa-file-invoice-dollar"></i></span>Mortgage Details
+                    </span>
+                    <div class="toggle-icon-badge">
+                        <i class="fa-solid fa-minus"></i>
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                </div>
+                <div class="collapse show" id="collapseMortgage">
+                    <div class="card-body p-3">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Lender Name <span class="text-muted fw-normal">(141 Available)</span></label>
+                                {{ form.lender_name(class="form-control form-control-custom", id="lender_name", placeholder="Search or type Lender Name", list="lenders-list") }}
+                                <datalist id="lenders-list">
+                                    <option value="Abhyudaya Cooperative Bank">
+                                    <option value="Airtel Payments Bank">
+                                    <option value="Andhra Pradesh Grameena Bank">
+                                    <option value="Andhra Pradesh Mahesh Cooperative Urban Bank">
+                                    <option value="Apna Sahakari Bank">
+                                    <option value="Arunachal Pradesh Rural Bank">
+                                    <option value="Assam Gramin Vikash Bank">
+                                    <option value="AU Small Finance Bank">
+                                    <option value="Axis Bank">
+                                    <option value="Bandhan Bank">
+                                    <option value="Bangiya Gramin Vikash Bank">
+                                    <option value="Bank of America">
+                                    <option value="Bank of Bahrain and Kuwait">
+                                    <option value="Bank of Baroda">
+                                    <option value="Bank of Ceylon">
+                                    <option value="Bank of India">
+                                    <option value="Bank of Maharashtra">
+                                    <option value="Barclays Bank">
+                                    <option value="Baroda Rajasthan Kshetriya Gramin Bank">
+                                    <option value="Bassein Catholic Cooperative Bank">
+                                    <option value="Bharat Cooperative Bank">
+                                    <option value="Bihar Gramin Bank">
+                                    <option value="BNP Paribas">
+                                    <option value="Bombay Mercantile Cooperative Bank">
+                                    <option value="Canara Bank">
+                                    <option value="Capital Small Finance Bank">
+                                    <option value="Central Bank of India">
+                                    <option value="Chhattisgarh Gramin Bank">
+                                    <option value="Citibank">
+                                    <option value="Citizencredit Cooperative Bank">
+                                    <option value="City Union Bank">
+                                    <option value="Coastal Local Area Bank">
+                                    <option value="Cosmos Cooperative Bank">
+                                    <option value="Credit Agricole">
+                                    <option value="CSB Bank">
+                                    <option value="Dakshin Bihar Gramin Bank">
+                                    <option value="DBS Bank India">
+                                    <option value="DCB Bank">
+                                    <option value="Deutsche Bank">
+                                    <option value="Dhanlaxmi Bank">
+                                    <option value="DNS Bank">
+                                    <option value="Doha Bank">
+                                    <option value="Ellaquai Dehati Bank">
+                                    <option value="Emirates NBD">
+                                    <option value="Equitas Small Finance Bank">
+                                    <option value="ESAF Small Finance Bank">
+                                    <option value="Federal Bank">
+                                    <option value="First Abu Dhabi Bank">
+                                    <option value="HDFC Bank">
+                                    <option value="Himachal Pradesh Gramin Bank">
+                                    <option value="HSBC">
+                                    <option value="ICICI Bank">
+                                    <option value="IDBI Bank">
+                                    <option value="IDFC FIRST Bank">
+                                    <option value="India Post Payments Bank">
+                                    <option value="Indian Bank">
+                                    <option value="Indian Overseas Bank">
+                                    <option value="Industrial and Commercial Bank of China (ICBC)">
+                                    <option value="IndusInd Bank">
+                                    <option value="J&K Grameen Bank">
+                                    <option value="Jammu & Kashmir Bank">
+                                    <option value="Jammu & Kashmir Small Finance Bank">
+                                    <option value="Jana Small Finance Bank">
+                                    <option value="Janata Sahakari Bank">
+                                    <option value="Jharkhand Rajya Gramin Bank">
+                                    <option value="Jio Payments Bank">
+                                    <option value="JPMorgan Chase Bank">
+                                    <option value="Kalupur Commercial Cooperative Bank">
+                                    <option value="Kalyan Janta Sahkari bank">
+                                    <option value="Karnataka Bank">
+                                    <option value="Karnataka Gramin Bank">
+                                    <option value="Karur Vysya Bank">
+                                    <option value="Kerala Gramin Bank">
+                                    <option value="Kotak Mahindra Bank">
+                                    <option value="Krishna Bhima Samruddhi Local Area Bank">
+                                    <option value="Krishna Cooperative Bank">
+                                    <option value="Madhya Pradesh Gramin Bank">
+                                    <option value="Madhyanchal Gramin Bank">
+                                    <option value="Maharashtra Gramin Bank">
+                                    <option value="Manipur Rural Bank">
+                                    <option value="Mashreq Bank">
+                                    <option value="Meghalaya Rural Bank">
+                                    <option value="Mehsana Urban Cooperative Bank">
+                                    <option value="Mizoram Rural Bank">
+                                    <option value="Mizuho Bank">
+                                    <option value="MUFG Bank">
+                                    <option value="Nagaland Rural Bank">
+                                    <option value="Nagpur Nagarik Sahakari Bank">
+                                    <option value="Nainital Bank">
+                                    <option value="New India Cooperative Bank">
+                                    <option value="NKGSB Cooperative Bank">
+                                    <option value="North East Small Finance Bank">
+                                    <option value="NSDL Payments Bank">
+                                    <option value="Nutan Nagarik Sahakari Bank">
+                                    <option value="Odisha Gramya Bank">
+                                    <option value="Paschim Banga Gramin Bank">
+                                    <option value="Prathama UP Gramin Bank">
+                                    <option value="Punjab & Sind Bank">
+                                    <option value="Punjab Gramin Bank">
+                                    <option value="Punjab National Bank">
+                                    <option value="Qatar National Bank">
+                                    <option value="Rajasthan Marudhara Gramin Bank">
+                                    <option value="Rajkot Nagarik Sahakari Bank">
+                                    <option value="RBL Bank">
+                                    <option value="Relative / Family friend">
+                                    <option value="Reserve Bank of India">
+                                    <option value="Rupee Cooperative Bank">
+                                    <option value="Saptagiri Grameena Bank">
+                                    <option value="Saraswat Cooperative Bank">
+                                    <option value="Sarva Haryana Gramin Bank">
+                                    <option value="Saurashtra Gramin Bank">
+                                    <option value="Shamrao Vithal Cooperative Bank (SVC Bank)">
+                                    <option value="Shivalik Small Finance Bank">
+                                    <option value="Societe Generale">
+                                    <option value="South Indian Bank">
+                                    <option value="Standard Chartered Bank">
+                                    <option value="State Bank of India">
+                                    <option value="State Bank of Mauritius">
+                                    <option value="Sumitomo Mitsui Banking Corporation (SMBC)">
+                                    <option value="Surat People's Cooperative Bank">
+                                    <option value="Suryoday Small Finance Bank">
+                                    <option value="Tamil Nadu Grama Bank">
+                                    <option value="Tamilnad Mercantile Bank">
+                                    <option value="Telangana Grameena Bank">
+                                    <option value="Thane Bharat Sahakari Bank">
+                                    <option value="TJSB Sahakari Bank">
+                                    <option value="Tripura Gramin Bank">
+                                    <option value="UCO Bank">
+                                    <option value="Ujjivan Small Finance Bank">
+                                    <option value="Union Bank of India">
+                                    <option value="United Overseas Bank">
+                                    <option value="Unity Small Finance Bank">
+                                    <option value="Utkal Grameen Bank">
+                                    <option value="Utkarsh Small Finance Bank">
+                                    <option value="Uttar Bihar Gramin Bank">
+                                    <option value="Uttar Bihar Rural Bank">
+                                    <option value="Uttarakhand Gramin Bank">
+                                    <option value="Uttarbanga Kshetriya Gramin Bank">
+                                    <option value="Vananchal Gramin Bank">
+                                    <option value="Vasai Vikas Sahakari Bank">
+                                    <option value="Vidharbha Konkan Gramin Bank">
+                                    <option value="Woori Bank">
+                                    <option value="YES Bank">
+                                </datalist>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Lender PAN / TAN</label>
+                                {{ form.lender_pan_tan(class="form-control form-control-custom", id="lender_pan_tan", placeholder="e.g. ABCDE1234F") }}
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Principal Amount (Lakhs)</label>
+                                {{ form.principal_amount(class="form-control form-control-custom", id="principal_amount", type="number", step="0.01", placeholder="e.g. 45.50") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Tenure</label>
+                                {{ form.tenure(class="form-control form-control-custom", id="tenure", placeholder="e.g. 15 Years") }}
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Owner PAN Card</label>
+                                {{ form.owner_pan(class="form-control form-control-custom", id="owner_pan", placeholder="e.g. WXYZD5678G") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Lender Address</label>
+                                {{ form.lender_address(class="form-control form-control-custom", id="lender_address", rows="1", placeholder="Branch location / address") }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── STICKY FORM ACTIONS ── -->
+    <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{{ url_for('masters.list_flats') }}" class="btn btn-light px-4 py-2 border" style="border-radius: 10px;">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+            Save Flat Profile
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Flatpickr for possession_date
+        flatpickr("#possession_date", {
+            dateFormat: "d-m-Y",
+            allowInput: true
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - {{ item_title }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 rounded-4 mb-4">
+                <div class="card-header bg-white py-3 border-0 fw-bold fs-5 text-dark">
+                    <i class="fa-solid fa-receipt text-primary me-2"></i>Order Summary: {{ item_title }}
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-1">{{ item_title }}</h5>
+                            {% if order_type == 'ticket' %}
+                                <div class="text-muted small">Travel Date: {{ order.travel_date.strftime('%d %b %Y') }} ({{ order.total_passengers }} Passenger)</div>
+                                <div class="text-primary small fw-semibold mt-1">Route: {{ order.schedule.route.route_name if order.schedule and order.schedule.route else 'Shuttle' }}</div>
+                            {% else %}
+                                <div class="text-muted small">Validity: {{ order.start_date.strftime('%d %b %Y') }} to {{ order.end_date.strftime('%d %b %Y') }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="h2 fw-bold text-success m-0">₹{{ "%.2f"|format(amount) }}</div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-credit-card text-success me-2"></i>Select Payment Method</h6>
+                    <div class="d-grid gap-3 mb-4">
+                        {% for pm in payment_methods %}
+                        <label class="btn btn-outline-primary p-3 text-start d-flex align-items-center justify-content-between rounded-3 cursor-pointer shadow-sm">
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="radio" name="payOption" value="{{ pm.id }}" {% if loop.first %}checked{% endif %}>
+                                <div>
+                                    <div class="fw-bold text-dark"><i class="{{ pm.icon }} me-1"></i> {{ pm.label }}</div>
+                                    <div class="small text-muted">{{ pm.sub }}</div>
+                                </div>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary border px-2 py-0.5 rounded-pill" style="font-size: 0.65rem;">{{ pm.badge }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <button id="btnPayNow" class="btn btn-success btn-lg w-100 py-3 rounded-pill fw-bold shadow">
+                        Pay ₹{{ "%.2f"|format(amount) }} & Confirm Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#btnPayNow').click(function() {
+        const payMethod = $('input[name="payOption"]:checked').val();
+        const btn = $(this);
+        btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-2"></i> Processing Payment...');
+
+        $.ajax({
+            url: "{{ url_for('bus.api_process_payment') }}",
+            type: "POST",
+            contentType: "application/json",
+            headers: { "X-CSRFToken": "{{ csrf_token() }}" },
+            data: JSON.stringify({
+                order_type: "{{ order_type }}",
+                order_id: {{ order.id }},
+                payment_method: payMethod
+            }),
+            success: function(resp) {
+                if (resp.success) {
+                    window.location.href = resp.redirect_url;
+                } else {
+                    alert(resp.message || 'Payment failed.');
+                    btn.prop('disabled', false).html('Try Payment Again');
+                }
+            },
+            error: function(xhr) {
+                alert('Error completing payment processing.');
+                btn.prop('disabled', false).html('Try Payment Again');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

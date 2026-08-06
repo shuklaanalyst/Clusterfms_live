@@ -1,0 +1,545 @@
+# Cleared compiler log
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.
+=== ERROR ===
+Traceback (most recent call last):
+  File "D:\Projects\clusterfms\app\models.py", line 280, in before_compile
+    query = query.filter(model.tenant_id == tenant_id)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\sql\base.py", line 284, in _generative
+    x = fn(self, *args, **kw)
+  File "<string>", line 2, in filter
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\base.py", line 303, in generate
+    assertion(self, fn.__name__)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Ranish Ravi Shukla\AppData\Local\Programs\Python\Python314\Lib\site-packages\sqlalchemy\orm\query.py", line 444, in _no_limit_offset
+    raise sa_exc.InvalidRequestError(
+    ...<3 lines>...
+    )
+sqlalchemy.exc.InvalidRequestError: Query.filter() being called on a Query which already has LIMIT or OFFSET applied.  Call filter() before limit() or offset() are applied.

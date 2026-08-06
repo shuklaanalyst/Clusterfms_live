@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}Membership Request Details #{{ request.id }} - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('service_requests.list_requests') }}">Membership Requests</a></li>
+<li class="breadcrumb-custom-item active">View Request</li>
+{% endblock %}
+
+{% block page_title %}Membership Request #{{ request.id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Main Request Details -->
+    <div class="col-lg-8 mb-4">
+        <div class="card glass-card h-100">
+            <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark"><i class="fa-solid fa-file-lines text-primary me-2"></i> Request Details</h5>
+                {% if request.status == 'Pending' %}
+                <span class="badge badge-custom badge-warning px-3 py-2"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                {% elif request.status == 'Approved' %}
+                <span class="badge badge-custom badge-active px-3 py-2"><i class="fa-solid fa-check-circle me-1"></i> Approved</span>
+                {% elif request.status == 'Rejected' %}
+                <span class="badge badge-custom badge-inactive px-3 py-2"><i class="fa-solid fa-times-circle me-1"></i> Rejected</span>
+                {% elif request.status == 'More Info' %}
+                <span class="badge badge-custom badge-danger px-3 py-2 bg-danger text-white"><i class="fa-solid fa-info-circle me-1"></i> More Info Required</span>
+                {% endif %}
+            </div>
+            <div class="card-body p-4">
+                
+                <h6 class="fw-bold text-muted mb-3 pb-2 border-bottom text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">Service Information</h6>
+                <div class="row mb-4">
+                    <div class="col-sm-6 mb-3">
+                        <small class="text-muted d-block fw-bold">Facility / Service</small>
+                        <span class="fw-semibold text-dark fs-6">{{ request.facility.name }}</span>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <small class="text-muted d-block fw-bold">Submission Date</small>
+                        <span class="fw-semibold text-dark">{{ request.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-muted mb-3 pb-2 border-bottom text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">Form Data Submitted</h6>
+                <div class="table-responsive">
+                    <table class="table table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 40%">Field</th>
+                                <th>Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for key, val in form_data.items() %}
+                            <tr>
+                                <td class="fw-semibold text-secondary">{{ key }}</td>
+                                <td class="fw-bold text-dark">{{ val if val else '<span class="text-muted fst-italic">N/A</span>'|safe }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted py-3">No dynamic data provided.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% if request.attachment_path %}
+                <div class="mt-4 pt-3 border-top">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-paperclip text-secondary me-2"></i>Attached Document:</h6>
+                    {% set is_pdf = request.attachment_path.lower().endswith('.pdf') %}
+                    {% if is_pdf %}
+                    <a href="{{ request.attachment_path }}" target="_blank" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2 px-3 py-2" style="border-radius: 8px;">
+                        <i class="fa-solid fa-file-pdf text-danger fs-5"></i>
+                        <span class="fw-semibold">View / Download PDF Document</span>
+                    </a>
+                    {% else %}
+                    <div class="border rounded-3 p-2 bg-light d-inline-block" style="max-width: 100%;">
+                        <a href="{{ request.attachment_path }}" target="_blank" title="View Full Screenshot">
+                            <img src="{{ request.attachment_path }}" class="img-fluid rounded" style="max-height: 250px; object-fit: contain;">
+                        </a>
+                        <div class="mt-2 text-center">
+                            <a href="{{ request.attachment_path }}" target="_blank" class="small fw-semibold text-primary"><i class="fa-solid fa-expand me-1"></i>View Full Size</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if request.admin_remarks %}
+                <div class="mt-4 p-3 bg-light border-start border-4 {% if request.status == 'Approved' %}border-success{% elif request.status == 'Rejected' %}border-danger{% else %}border-info{% endif %} rounded">
+                    <h6 class="fw-bold mb-2">Admin Remarks:</h6>
+                    <p class="mb-0 text-secondary">{{ request.admin_remarks }}</p>
+                    {% if request.approver %}
+                    <small class="text-muted d-block mt-2">By: {{ request.approver.username }}</small>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Sidebar: Resident Details & Action Panel -->
+    <div class="col-lg-4 mb-4">
+        <div class="card glass-card mb-4">
+            <div class="card-header bg-white border-bottom p-3">
+                <h6 class="mb-0 fw-bold"><i class="fa-solid fa-user-circle text-secondary me-2"></i> Resident Profile</h6>
+            </div>
+            <div class="card-body p-3">
+                {% if request.resident %}
+                <div class="d-flex align-items-center mb-3">
+                    {% set req_res_photo = request.resident.profile_photo or (request.resident.user.profile_picture if request.resident.user else None) %}
+                    {% if req_res_photo and req_res_photo not in ['', 'None', 'none', 'null', None] %}
+                    <img src="{{ url_for('static', filename='uploads/profile_pics/' + req_res_photo) }}" class="rounded-circle border me-3" style="width: 48px; height: 48px; object-fit: cover;" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.classList.replace('d-none', 'd-flex');">
+                    <div class="avatar bg-primary text-white rounded-circle d-none align-items-center justify-content-center me-3" style="width: 48px; height: 48px; font-size: 1.2rem; font-weight: 600;">
+                        {{ request.resident.name[0].upper() }}
+                    </div>
+                    {% else %}
+                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px; font-size: 1.2rem; font-weight: 600;">
+                        {{ request.resident.name[0].upper() }}
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h6 class="mb-0 fw-bold">{{ request.resident.name }}</h6>
+                        <span class="badge bg-light text-dark border mt-1">{{ request.resident.type }}</span>
+                    </div>
+                </div>
+                
+                <ul class="list-group list-group-flush small">
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted fw-bold">Tower</span>
+                        <span class="fw-semibold text-dark">{{ request.resident.tower.name }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted fw-bold">Flat Number</span>
+                        <span class="fw-semibold text-dark">{{ request.resident.flat.flat_number }}</span>
+                    </li>
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted fw-bold">Mobile</span>
+                        <span class="fw-semibold text-dark">{{ request.resident.mobile }}</span>
+                    </li>
+                    {% if request.resident.email %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <span class="text-muted fw-bold">Email</span>
+                        <span class="fw-semibold text-dark">{{ request.resident.email }}</span>
+                    </li>
+                    {% endif %}
+                </ul>
+                {% else %}
+                <div class="alert alert-light text-center py-4 mb-0 text-muted">
+                    <i class="fa-solid fa-user-shield fs-3 mb-2 d-block opacity-50"></i>
+                    No resident linked. This is a system/admin request.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+        <div class="card glass-card border-primary" style="border-width: 2px;">
+            <div class="card-header bg-white border-bottom p-3">
+                <h6 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-gavel me-2"></i> Admin Actions</h6>
+            </div>
+            <div class="card-body p-3">
+                <form method="POST" action="{{ url_for('service_requests.action_request', id=request.id) }}">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">{{ form.status.label }}</label>
+                        {{ form.status(class="form-select border-primary bg-light") }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">{{ form.remarks.label }}</label>
+                        {{ form.remarks(class="form-control", rows="3", placeholder="Enter reasons for approval/rejection...") }}
+                    </div>
+                    {% if request.resident %}
+                    <div class="mb-3 border rounded p-2 bg-light" id="email-notification-block">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            {{ form.send_email(class="form-check-input mt-0", id="send_email") }}
+                            <label class="form-check-label small fw-semibold mb-0" for="send_email">
+                                Send Email Notification
+                            </label>
+                        </div>
+                        <div id="email-recipients-box" style="display:none;">
+                            <div class="mb-1" style="font-size:0.72rem;" class="text-muted fw-bold">Recipients:</div>
+                            <div id="email-tags" class="d-flex flex-wrap gap-1 mb-2 p-2 bg-white border rounded" style="min-height:36px; cursor:text;" onclick="document.getElementById('new-email-input').focus()">
+                                {% if request.resident.email %}
+                                <span class="badge bg-primary d-flex align-items-center gap-1 email-tag" data-email="{{ request.resident.email }}" style="font-size:0.72rem; padding:4px 8px;">
+                                    <i class="fa-solid fa-user fa-xs"></i> {{ request.resident.email }}
+                                    <span onclick="removeTag(this)" style="cursor:pointer; opacity:0.8;" title="Remove">×</span>
+                                </span>
+                                {% endif %}
+                                {% if owner_email %}
+                                <span class="badge bg-success d-flex align-items-center gap-1 email-tag" data-email="{{ owner_email }}" style="font-size:0.72rem; padding:4px 8px;">
+                                    <i class="fa-solid fa-house fa-xs"></i> {{ owner_email }} <small style="opacity:0.8;">(Owner)</small>
+                                    <span onclick="removeTag(this)" style="cursor:pointer; opacity:0.8;" title="Remove">×</span>
+                                </span>
+                                {% endif %}
+                                <input type="text" id="new-email-input" placeholder="Add email + Enter" class="border-0 bg-transparent outline-0" style="font-size:0.75rem; outline:none; min-width:160px; flex:1;">
+                            </div>
+                            <input type="hidden" name="extra_emails" id="extra_emails_hidden">
+                            <div class="text-muted" style="font-size:0.68rem;"><i class="fa-solid fa-info-circle me-1"></i>Type an email and press <kbd>Enter</kbd> to add. Click <strong>×</strong> to remove.</div>
+                        </div>
+                    </div>
+                    <script>
+                    (function(){
+                        const chk = document.getElementById('send_email');
+                        const box = document.getElementById('email-recipients-box');
+                        const hiddenInput = document.getElementById('extra_emails_hidden');
+                        const newEmailInput = document.getElementById('new-email-input');
+                        
+                        function syncHidden() {
+                            const emails = [...document.querySelectorAll('.email-tag')].map(t => t.dataset.email);
+                            hiddenInput.value = emails.join(',');
+                        }
+                        
+                        chk.addEventListener('change', function() {
+                            box.style.display = this.checked ? 'block' : 'none';
+                            if(this.checked) syncHidden();
+                        });
+                        
+                        newEmailInput.addEventListener('keydown', function(e) {
+                            if(e.key === 'Enter' || e.key === ',') {
+                                e.preventDefault();
+                                const val = this.value.trim().replace(',','');
+                                if(val && val.includes('@')) {
+                                    const tag = document.createElement('span');
+                                    tag.className = 'badge bg-secondary d-flex align-items-center gap-1 email-tag';
+                                    tag.dataset.email = val;
+                                    tag.style.cssText = 'font-size:0.72rem; padding:4px 8px;';
+                                    tag.innerHTML = '<i class="fa-solid fa-envelope fa-xs"></i> ' + val + ' <span onclick="removeTag(this)" style="cursor:pointer;opacity:0.8;" title="Remove">×</span>';
+                                    document.getElementById('email-tags').insertBefore(tag, this);
+                                    this.value = '';
+                                    syncHidden();
+                                }
+                            }
+                        });
+                        
+                        syncHidden();
+                    })();
+                    
+                    function removeTag(span) {
+                        span.parentElement.remove();
+                        const hiddenInput = document.getElementById('extra_emails_hidden');
+                        const emails = [...document.querySelectorAll('.email-tag')].map(t => t.dataset.email);
+                        hiddenInput.value = emails.join(',');
+                    }
+                    </script>
+                    {% else %}
+                    <div class="alert alert-warning py-2 small mb-3">
+                        <i class="fa-solid fa-exclamation-triangle me-1"></i> No resident linked. Email notification unavailable.
+                    </div>
+                    {% endif %}
+                    
+                    <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">Save Decision</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

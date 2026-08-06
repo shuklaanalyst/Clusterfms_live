@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}{% if notice %}Edit Notice{% else %}Post Notice{% endif %} - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Communication</li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('communication.list_notices') }}">Notice Board</a></li>
+<li class="breadcrumb-custom-item active">{% if notice %}Edit Notice{% else %}Post Notice{% endif %}</li>
+{% endblock %}
+
+{% block page_title %}{% if notice %}Edit Announcement{% else %}Create Announcement{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+    /* Premium Title Input styling */
+    #title {
+        background-color: #ffebeb !important;
+        border: 1px solid #ffc9c9 !important;
+        padding: 8px 12px !important;
+        border-radius: 8px !important;
+        font-size: 1.1rem !important;
+        font-weight: 600 !important;
+        transition: all 0.22s ease-in-out !important;
+    }
+    #title:hover {
+        background-color: #ffe0e0 !important;
+        border-color: #ffa8a8 !important;
+    }
+    #title:focus {
+        border-color: #ff8787 !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.15) !important;
+    }
+    
+    /* File Upload wrapper improvements */
+    .file-upload-wrapper {
+        transition: all 0.2s ease-in-out;
+    }
+    .file-upload-wrapper:hover {
+        background-color: rgba(0,0,0,0.02) !important;
+        border-color: var(--primary) !important;
+    }
+    
+    /* TinyMCE Editor Outline Highlight */
+    .tox-tinymce {
+        border: 2px solid #b2caff !important;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
+        transition: all 0.22s ease-in-out !important;
+    }
+    .tox-tinymce:hover {
+        border-color: #0d6efd !important;
+        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.08) !important;
+    }
+    .tox-tinymce.tox-edit-focus {
+        border-color: #0d6efd !important;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15) !important;
+    }
+</style>
+
+<form method="POST" enctype="multipart/form-data" novalidate class="h-100">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    
+    <div class="row g-4">
+        <!-- Main Editor (Left) -->
+        <div class="col-xl-9 col-lg-8">
+            <div class="card shadow-sm border-0 h-100" style="border-radius: 16px;">
+                <div class="card-body p-4 d-flex flex-column">
+                    <!-- Title block -->
+                    <div class="mb-4">
+                        <label for="title" class="form-label small fw-bold text-uppercase tracking-wider px-2 py-1 rounded" style="background-color: #ffdede; color: #dc3545; display: inline-block;">Notice Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control text-dark" id="title" name="title" placeholder="e.g. Scheduled Water Maintenance" required value="{{ notice.title if notice else title }}">
+                    </div>
+                    
+                    <!-- Content block (TinyMCE) -->
+                    <div class="mb-0 flex-grow-1">
+                        <label for="content" class="form-label text-muted small fw-bold text-uppercase tracking-wider mb-2">Announcement Details <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="content" name="content">{{ notice.content if notice else content }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar Settings (Right) -->
+        <div class="col-xl-3 col-lg-4">
+            <div class="card shadow-sm border-0 position-sticky" style="top: 20px; border-radius: 16px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-4 d-flex align-items-center">
+                        <i class="fa-solid fa-gear text-primary me-2"></i>
+                        Publish Settings
+                    </h5>
+                    
+                    <!-- Visibility -->
+                    <div class="mb-4">
+                        <label for="target_role" class="form-label text-muted small fw-bold text-uppercase tracking-wider mb-2">Visibility Target</label>
+                        <select class="form-select form-control-custom bg-light" id="target_role" name="target_role">
+                            <option value="All" {% if (notice and notice.target_role == 'All') or target_role == 'All' %}selected{% endif %}>All Residents & Staff</option>
+                            <option value="Resident" {% if (notice and notice.target_role == 'Resident') or target_role == 'Resident' %}selected{% endif %}>Residents Only</option>
+                        </select>
+                        <div class="form-text text-muted mt-1" style="font-size: 0.72rem;">
+                            Choose who can view this announcement.
+                        </div>
+                    </div>
+                    
+                    <!-- Attachment -->
+                    <div class="mb-4">
+                        <label for="attachment" class="form-label text-muted small fw-bold text-uppercase tracking-wider mb-2">Attachment (Optional)</label>
+                        {% if notice and notice.attachment_path %}
+                        <div class="d-flex align-items-center gap-2 mb-3 p-2 bg-light border rounded-3" id="current-attachment-preview">
+                            <span class="small text-muted"><i class="fa-solid fa-paperclip me-1"></i> Current:</span>
+                            <a href="{{ notice.attachment_path }}" target="_blank" class="small fw-semibold text-primary text-truncate" style="max-width: 120px;">{{ notice.attachment_path.split('/')[-1] }}</a>
+                            <div class="form-check ms-auto">
+                                <input class="form-check-input" type="checkbox" name="delete_attachment" value="1" id="delete_attachment">
+                                <label class="form-check-label small text-danger fw-semibold" for="delete_attachment">
+                                    Remove
+                                </label>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="file-upload-wrapper border rounded-3 p-3 bg-light text-center" style="border-style: dashed !important; border-color: rgba(0,0,0,0.12) !important;">
+                            <i class="fa-solid fa-cloud-arrow-up text-muted mb-2 fs-4"></i>
+                            <input type="file" class="form-control form-control-sm bg-white" id="attachment" name="attachment" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf">
+                            <div class="form-text text-muted mt-2 text-start" style="font-size: 0.7rem; line-height: 1.4;">
+                                <i class="fa-solid fa-circle-info me-1"></i> <strong>Limit:</strong> 1 MB.<br>
+                                <strong>Types:</strong> Images, PDF.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4" style="color: rgba(0,0,0,0.08);">
+                    
+                    <!-- Actions -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary py-2.5 fw-semibold d-flex align-items-center justify-content-center gap-2" style="border-radius: 10px; background-color: var(--primary);">
+                            <i class="fa-solid fa-paper-plane"></i> {% if notice %}Update Notice{% else %}Publish Notice{% endif %}
+                        </button>
+                        <a href="{{ url_for('communication.list_notices') }}" class="btn btn-light border py-2.5" style="border-radius: 10px;">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    tinymce.init({
+        selector: '#content',
+        base_url: 'https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2',
+        suffix: '.min',
+        plugins: 'advlist autolink lists link image charmap preview anchor searchreplace visualblocks code fullscreen insertdatetime media table code help wordcount emoticons',
+        toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | numlist bullist | outdent indent | link image table | emoticons removeformat',
+        branding: false,
+        promotion: false,
+        height: 520,
+        setup: function(editor) {
+            editor.on('change', function() {
+                tinymce.triggerSave();
+            });
+        },
+        image_title: true,
+        automatic_uploads: true,
+        file_picker_types: 'image',
+        file_picker_callback: function (cb, value, meta) {
+            var input = document.createElement('input');
+            input.setAttribute('type', 'file');
+            input.setAttribute('accept', 'image/*');
+            input.onchange = function () {
+                var file = this.files[0];
+                if (file) {
+                    if (file.size > 1048576) {
+                        alert('Image size exceeds the maximum limit of 1 MB. Please select a smaller image.');
+                        return;
+                    }
+                }
+                var reader = new FileReader();
+                reader.onload = function () {
+                    var id = 'blobid' + (new Date()).getTime();
+                    var blobCache =  tinymce.activeEditor.editorUpload.blobCache;
+                    var base64 = reader.result.split(',')[1];
+                    var blobInfo = blobCache.create(id, file, base64);
+                    blobCache.add(blobInfo);
+                    cb(blobInfo.blobUri(), { title: file.name });
+                };
+                reader.readAsDataURL(file);
+            };
+            input.click();
+        }
+    });
+
+    const form = document.querySelector('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            tinymce.triggerSave();
+            
+            // Re-validate content since 'required' attribute was removed to prevent browser blocking
+            const contentVal = tinymce.activeEditor.getContent({format: 'text'}).trim();
+            if (!contentVal) {
+                alert('Announcement Details is required.');
+                e.preventDefault();
+                return false;
+            }
+
+            // Check for large embedded images in TinyMCE content
+            const contentHtml = tinymce.activeEditor.getContent();
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = contentHtml;
+            const images = tempDiv.getElementsByTagName('img');
+            for (let i = 0; i < images.length; i++) {
+                const src = images[i].getAttribute('src');
+                if (src && src.startsWith('data:')) {
+                    const commaIdx = src.indexOf(',');
+                    if (commaIdx !== -1) {
+                        const base64Str = src.substring(commaIdx + 1);
+                        const sizeInBytes = (base64Str.length * 3) / 4 - (base64Str.endsWith('==') ? 2 : (base64Str.endsWith('=') ? 1 : 0));
+                        if (sizeInBytes > 1048576) {
+                            alert('One of the embedded images exceeds the maximum limit of 1 MB. Please resize or upload a smaller image.');
+                            e.preventDefault();
+                            return false;
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+
+document.getElementById('attachment').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        // Check extension
+        const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        if (!allowedExtensions.includes(fileExtension)) {
+            alert('Invalid file type! Supported Files: Images and PDF only.');
+            this.value = ''; // Clear input
+            return;
+        }
+        
+        // Check size (1 MB = 1048576 bytes)
+        if (file.size > 1048576) {
+            alert('File exceeds the maximum limit of 1 MB.');
+            this.value = ''; // Clear input
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}

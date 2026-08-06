@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Check In / Check Out - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Staff Attendance</li>
+<li class="breadcrumb-custom-item active">Check In / Check Out</li>
+{% endblock %}
+
+{% block page_title %}Daily Attendance Gate{% endblock %}
+
+{% block extra_css %}
+<style>
+.fancy-id-card {
+    position: relative;
+    width: 300px;
+    height: 485px; /* 300 * 1.618 (Golden Ratio) */
+    background: linear-gradient(135deg, #fbbf24 0%, #fef08a 35%, #d97706 100%); /* Luxury Gold Gradient */
+    border: 3px solid #1e293b !important; /* Bold Dark Boundary */
+    border-top: 10px solid #1e293b !important; /* Bold Dark Top Boundary */
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3), 0 5px 15px rgba(0, 0, 0, 0.15) !important;
+    border-radius: 20px !important;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.fancy-id-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 8px 25px rgba(0, 0, 0, 0.25) !important;
+}
+
+.id-card-watermark {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 4rem;
+    color: rgba(30, 41, 59, 0.04);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.gold-text-glow {
+    color: #1e293b;
+    text-shadow: 0 0 10px rgba(30, 41, 59, 0.15);
+}
+
+.gold-border-glow {
+    border: 4px solid #1e293b !important; /* Dark contrast border for image */
+    box-shadow: 0 0 15px rgba(30, 41, 59, 0.2);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5 col-xl-4">
+        <div class="card glass-card text-center p-3 shadow-lg border-0" style="border-radius: 20px;">
+            <div class="card-body p-1">
+                <!-- Virtual ID Card -->
+                <div class="card shadow-sm position-relative mb-3 mx-auto overflow-hidden text-center fancy-id-card">
+                    <div class="id-card-watermark"><i class="fa-solid fa-building"></i></div>
+                    <div class="card-body p-3 position-relative d-flex flex-column justify-content-between h-100" style="z-index: 2;">
+                        <!-- Society Name on Top (Defaulting to Cluster FMS RWA) -->
+                        <div class="pt-1 pb-2 px-1 text-center">
+                            <h6 class="fw-bold mb-0 text-truncate text-uppercase" style="color: #1e293b; font-size: 0.82rem; letter-spacing: 0.08em;" title="{{ current_user.tenant.name if current_user.tenant else 'Cluster FMS RWA' }}">
+                                <i class="fa-solid fa-building me-1.5 text-secondary"></i>{{ current_user.tenant.name if current_user.tenant else 'Cluster FMS RWA' }}
+                            </h6>
+                            <small class="text-secondary tracking-widest text-uppercase" style="font-size: 0.55rem; letter-spacing: 0.2em; font-weight: 700; opacity: 0.85;">Official ID Card</small>
+                        </div>
+
+                        <!-- Profile Photo (Zoomed 200% to 150px, keep in circle only) -->
+                        <div class="my-2 d-flex justify-content-center">
+                            {% set base_photo = current_user.profile_picture or (current_user.resident.profile_photo if current_user.resident else None) %}
+                            {% if base_photo and base_photo not in ['', 'None', 'none', 'null', None] %}
+                            <img src="{{ url_for('static', filename='uploads/profile_pics/' + base_photo) }}" class="rounded-circle shadow-sm gold-border-glow" style="width: 150px; height: 150px; object-fit: cover;" onerror="this.style.display='none'; this.nextElementSibling.classList.replace('d-none', 'd-flex');">
+                            <div class="avatar bg-dark text-white rounded-circle d-none align-items-center justify-content-center shadow-sm gold-border-glow" style="width: 150px; height: 150px; font-weight: 700; font-size: 4.5rem;">
+                                {{ current_user.username[0].upper() }}
+                            </div>
+                            {% else %}
+                            <div class="avatar bg-dark text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm gold-border-glow" style="width: 150px; height: 150px; font-weight: 700; font-size: 4.5rem;">
+                                {{ current_user.username[0].upper() }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Personal Info (Primary Name Visual Element) -->
+                        <div class="text-center">
+                            <h4 class="fw-bold mb-1" style="color: #0f172a; font-size: 1.35rem; font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 0.01em; text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);">{{ current_user.full_name or current_user.username }}</h4>
+                        </div>
+
+                        <!-- Info Grid (Two-Column Layout) -->
+                        <div class="row g-2 px-1 pb-1 text-start align-items-center">
+                            <!-- Left Column: ID & Mobile -->
+                            <div class="col-6 d-flex flex-column gap-2" style="border-right: 1px solid rgba(30, 41, 59, 0.15);">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="d-flex align-items-center justify-content-center bg-dark bg-opacity-10 rounded-circle" style="width: 22px; height: 22px; flex-shrink: 0;">
+                                        <i class="fa-solid fa-id-card text-dark" style="font-size: 0.7rem; opacity: 0.85;"></i>
+                                    </div>
+                                    <div style="line-height: 1.15; min-width: 0;">
+                                        <small class="text-dark d-block" style="font-size: 0.52rem; text-uppercase; letter-spacing: 0.05em; font-weight: 700; opacity: 0.75;">Employee ID</small>
+                                        <span class="fw-bold text-dark text-truncate d-block" style="font-size: 0.7rem;">{{ current_user.employee_id or 'N/A' }}</span>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="d-flex align-items-center justify-content-center bg-dark bg-opacity-10 rounded-circle" style="width: 22px; height: 22px; flex-shrink: 0;">
+                                        <i class="fa-solid fa-phone text-dark" style="font-size: 0.7rem; opacity: 0.85;"></i>
+                                    </div>
+                                    <div style="line-height: 1.15; min-width: 0;">
+                                        <small class="text-dark d-block" style="font-size: 0.52rem; text-uppercase; letter-spacing: 0.05em; font-weight: 700; opacity: 0.75;">Mobile No</small>
+                                        <span class="fw-bold text-dark text-truncate d-block" style="font-size: 0.7rem;">{{ current_user.mobile_number or 'N/A' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Right Column: Chips & Badges -->
+                            <div class="col-6 d-flex flex-column gap-2 ps-3">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <small class="text-dark" style="font-size: 0.52rem; text-uppercase; letter-spacing: 0.05em; font-weight: 700; opacity: 0.75;">Type</small>
+                                    <span class="badge bg-dark text-warning border border-dark border-opacity-10 px-2 py-0.5" style="font-size: 0.62rem; border-radius: 4px; letter-spacing: 0.02em;">{{ current_user.role }}</span>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <small class="text-dark" style="font-size: 0.52rem; text-uppercase; letter-spacing: 0.05em; font-weight: 700; opacity: 0.75;">Shift</small>
+                                    <span class="badge bg-dark text-info border border-dark border-opacity-10 px-2 py-0.5" style="font-size: 0.62rem; border-radius: 4px; letter-spacing: 0.02em;">{{ current_user.shifts or 'Regular' }}</span>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <small class="text-dark" style="font-size: 0.52rem; text-uppercase; letter-spacing: 0.05em; font-weight: 700; opacity: 0.75;">Status</small>
+                                    {% if active_log %}
+                                        <span class="badge bg-dark text-success border border-dark border-opacity-10 px-2 py-0.5" style="font-size: 0.62rem; border-radius: 4px; letter-spacing: 0.02em;">IN</span>
+                                    {% else %}
+                                        <span class="badge bg-dark text-secondary border border-dark border-opacity-10 px-2 py-0.5" style="font-size: 0.62rem; border-radius: 4px; letter-spacing: 0.02em;">OUT</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clock / Time & Status in 2-column Compact layout -->
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <div class="border rounded p-1.5 bg-white bg-opacity-50 text-center h-100 d-flex flex-column justify-content-center">
+                            <span class="text-muted uppercase fw-bold" style="font-size: 0.6rem; letter-spacing: 0.05em;">Current Time</span>
+                            <span class="fw-bold text-primary" id="live-clock" style="font-size: 1.1rem; line-height: 1.2;">--:--:-- --</span>
+                            <span class="text-muted" id="live-date" style="font-size: 0.65rem;">Loading...</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-1.5 bg-white bg-opacity-50 text-center h-100 d-flex flex-column justify-content-center align-items-center">
+                            <span class="text-muted uppercase fw-bold mb-1" style="font-size: 0.6rem; letter-spacing: 0.05em;">Session Status</span>
+                            {% if active_log %}
+                                <div class="badge bg-success-subtle text-success border border-success-subtle rounded-pill py-1 px-2 d-inline-flex align-items-center" style="font-size: 0.68rem; line-height: 1.2;">
+                                    <span class="pulse-indicator bg-success me-1.5" style="width: 6px; height: 6px;"></span>
+                                    <span>In: {{ active_log.check_in_time.strftime('%I:%M %p') }}</span>
+                                </div>
+                            {% else %}
+                                <div class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill py-1 px-2 d-inline-flex align-items-center" style="font-size: 0.68rem; line-height: 1.2;">
+                                    <span>Checked Out</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Geolocation Info Banner -->
+                <div class="alert alert-info py-1.5 px-2 mb-2.5 rounded-3 border-0 text-start d-flex align-items-center gap-2" style="font-size: 0.72rem;">
+                    <i class="fa-solid fa-location-dot text-primary fs-6"></i>
+                    <p class="mb-0 text-dark leading-snug">GPS coordinates will be validated on punch. Allow permissions.</p>
+                </div>
+
+                <!-- Punch Buttons -->
+                <div id="punch-controls">
+                    {% if not active_log %}
+                        <button id="btn-punch" class="btn btn-success btn-lg w-100 py-2.5 fw-bold text-white shadow" style="border-radius: 12px; font-size: 1.15rem;" onclick="handlePunch('check-in')">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i> PUNCH IN
+                        </button>
+                    {% else %}
+                        <button id="btn-punch" class="btn btn-danger btn-lg w-100 py-2.5 fw-bold text-white shadow" style="border-radius: 12px; font-size: 1.15rem;" onclick="handlePunch('check-out')">
+                            <i class="fa-solid fa-right-from-bracket me-2"></i> PUNCH OUT
+                        </button>
+                    {% endif %}
+                </div>
+
+                <!-- Loading Spinner State -->
+                <div id="loading-state" class="d-none mt-3">
+                    <div class="spinner-border text-primary mb-2" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="text-muted small" id="loading-text">Getting GPS coordinates...</p>
+                </div>
+
+                <!-- Hidden Punch Form -->
+                <form id="punch-form" method="POST" action="" style="display:none;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="latitude" id="form-lat">
+                    <input type="hidden" name="longitude" id="form-lng">
+                    <input type="hidden" name="accuracy" id="form-accuracy">
+                </form>
+
+                <div id="error-message" class="alert alert-danger mt-3 py-2 px-3 small border-0 d-none"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for Pulse Effect -->
+<style>
+.pulse-indicator {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 8px rgba(40, 167, 69, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Live Clock Updates
+    function updateClock() {
+        const now = new Date();
+        const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+        const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        
+        $('#live-clock').text(now.toLocaleTimeString('en-US', optionsTime));
+        $('#live-date').text(now.toLocaleDateString('en-US', optionsDate));
+    }
+    
+    setInterval(updateClock, 1000);
+    updateClock();
+});
+
+function handlePunch(action) {
+    const $btn = $('#btn-punch');
+    const $loading = $('#loading-state');
+    const $err = $('#error-message');
+    
+    $btn.addClass('disabled').prop('disabled', true);
+    $loading.removeClass('d-none');
+    $err.addClass('d-none');
+    
+    if (!navigator.geolocation) {
+        $loading.addClass('d-none');
+        $btn.removeClass('disabled').prop('disabled', false);
+        $err.text("Geolocation is not supported by your browser.").removeClass('d-none');
+        return;
+    }
+    
+    $('#loading-text').text("Retrieving GPS location...");
+    
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            $('#form-lat').val(position.coords.latitude);
+            $('#form-lng').val(position.coords.longitude);
+            $('#form-accuracy').val(position.coords.accuracy);
+            
+            $('#loading-text').text("Submitting attendance punch...");
+            
+            const form = $('#punch-form');
+            form.attr('action', '/staff-attendance/' + action);
+            form.submit();
+        },
+        function(error) {
+            $loading.addClass('d-none');
+            $btn.removeClass('disabled').prop('disabled', false);
+            
+            let msg = "GPS/Location is turned off or unavailable on your device.";
+            if (error.code === error.PERMISSION_DENIED) {
+                msg = "Location access was denied. Please allow location permissions in your browser settings.";
+            } else if (error.code === error.TIMEOUT) {
+                msg = "Location request timed out. Please try again in a clearer area.";
+            }
+            
+            $err.text(msg).removeClass('d-none');
+            
+            // Persistently prompt user to enable GPS and try again
+            Swal.fire({
+                icon: 'error',
+                title: 'GPS Location Required',
+                text: msg + ' Please make sure GPS/Location services are turned ON on your device and browser permission is granted, then click Try Again.',
+                confirmButtonText: '<i class="fa-solid fa-rotate-right me-1"></i> Try Again',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                confirmButtonColor: 'var(--primary)'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    handlePunch(action);
+                }
+            });
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+}
+</script>
+{% endblock %}

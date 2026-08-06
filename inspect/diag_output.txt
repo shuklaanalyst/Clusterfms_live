@@ -1,0 +1,4 @@
+=== STARTUP DIAGNOSTICS ===
+ID: 1, Name: Default Tenant, Subdomain: default, Status: Active, Features: ["visitor_mgmt", "facility_hub", "parking", "communication", "operations", "device_integration", "master_data"]
+ID: 3, Name: VISTA CITY, Subdomain: vistacity, Status: Active, Features: ["visitor_mgmt", "facility_hub", "parking", "communication", "operations", "master_data"]
+ID: 4, Name: Cluster FMS, Subdomain: clusterfms, Status: Active, Features: ["visitor_mgmt", "facility_hub", "parking", "communication", "operations", "master_data"]

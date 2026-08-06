@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}My Bus Passes & Tickets - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1"><i class="fa-solid fa-wallet text-primary me-2"></i>My Digital Bus Passes & Tickets</h3>
+            <p class="text-muted mb-0">Manage your active subscription passes and ride tickets with QR gate passes.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('bus.book_ticket') }}" class="btn btn-primary btn-sm rounded-pill fw-bold px-3 me-1">
+                <i class="fa-solid fa-ticket me-1"></i> Book Ticket
+            </a>
+            <a href="{{ url_for('bus.buy_pass') }}" class="btn btn-danger btn-sm rounded-pill fw-bold px-3">
+                <i class="fa-solid fa-id-card me-1"></i> Buy Pass
+            </a>
+        </div>
+    </div>
+
+    <!-- Nav Tabs -->
+    <ul class="nav nav-tabs border-bottom-0 mb-3" id="walletTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active fw-bold" id="user-passes-tab" data-bs-toggle="tab" data-bs-target="#user-passes-pane" type="button">
+                <i class="fa-solid fa-id-card text-danger me-1"></i> Subscriptions & Passes ({{ passes|length }})
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-bold" id="user-tickets-tab" data-bs-toggle="tab" data-bs-target="#user-tickets-pane" type="button">
+                <i class="fa-solid fa-ticket text-primary me-1"></i> Ride Tickets ({{ tickets|length }})
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="walletTabsContent">
+        <!-- Passes Tab -->
+        <div class="tab-pane fade show active" id="user-passes-pane">
+            <div class="row g-4">
+                {% if passes %}
+                    {% for p in passes %}
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100">
+                            <div class="card-header bg-gradient bg-danger text-white py-3 border-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-white text-danger font-monospace uppercase fw-bold">BUS PASS</span>
+                                    <div class="fw-bold fs-5 text-white mt-1">{{ p.package.package_name if p.package else 'Pass' }}</div>
+                                </div>
+                                <div class="text-end">
+                                    {% if p.is_currently_valid() %}
+                                        <span class="badge bg-success px-3 py-1 rounded-pill">Active & Valid</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary px-3 py-1 rounded-pill">Expired</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row align-items-center">
+                                    <div class="col-8">
+                                        <div class="small text-muted mb-1">Pass Ref: <strong class="text-dark">{{ p.pass_ref }}</strong></div>
+                                        <div class="small text-muted mb-1">Route: <strong>{{ p.route.route_name if p.route else 'All Society Routes' }}</strong></div>
+                                        <div class="small text-muted mb-2">Valid: <strong>{{ p.start_date.strftime('%d %b %Y') }}</strong> to <strong>{{ p.end_date.strftime('%d %b %Y') }}</strong></div>
+                                        <div class="fw-bold text-success">Price Paid: ₹{{ "%.2f"|format(p.price) }}</div>
+                                    </div>
+                                    <div class="col-4 text-center border-start ps-3">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ p.qr_code_token }}" width="90" height="90" class="rounded border p-1 mb-2" alt="QR Pass">
+                                        <a href="{{ url_for('bus.view_pass', pass_ref=p.pass_ref) }}" class="btn btn-sm btn-outline-danger w-100 rounded-pill fw-bold" style="font-size:0.75rem;">View Digital Pass</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="fa-solid fa-id-card fa-3x mb-3 text-secondary"></i>
+                        <h5>No Bus Passes Purchased Yet</h5>
+                        <a href="{{ url_for('bus.buy_pass') }}" class="btn btn-danger btn-sm rounded-pill fw-bold mt-2">Browse Pass Packages</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tickets Tab -->
+        <div class="tab-pane fade" id="user-tickets-pane">
+            <div class="row g-4">
+                {% if tickets %}
+                    {% for t in tickets %}
+                    <div class="col-lg-6">
+                        <div class="card shadow-sm border-0 rounded-4 overflow-hidden h-100">
+                            <div class="card-header bg-gradient bg-primary text-white py-3 border-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge bg-white text-primary font-monospace fw-bold">BUS TICKET</span>
+                                    <div class="fw-bold fs-5 text-white mt-1">{{ t.ticket_ref }}</div>
+                                </div>
+                                <div>
+                                    {% if t.booking_status == 'Confirmed' %}
+                                        <span class="badge bg-success px-3 py-1 rounded-pill">Confirmed</span>
+                                    {% elif t.booking_status == 'Used' %}
+                                        <span class="badge bg-secondary px-3 py-1 rounded-pill">Used</span>
+                                    {% else %}
+                                        <span class="badge bg-danger px-3 py-1 rounded-pill">{{ t.booking_status }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row align-items-center">
+                                    <div class="col-8">
+                                        <div class="small text-muted mb-1">Travel Date: <strong class="text-dark">{{ t.travel_date.strftime('%A, %d %b %Y') }}</strong></div>
+                                        <div class="small text-muted mb-1">Route: <strong>{{ t.schedule.route.route_name if t.schedule and t.schedule.route else 'Shuttle Service' }}</strong></div>
+                                        <div class="small text-muted mb-1">Departure: <strong>{{ t.schedule.departure_time.strftime('%I:%M %p') if t.schedule else '' }}</strong></div>
+                                        <div class="small text-muted mb-2">Passengers: <strong>{{ t.total_passengers }} Seat(s)</strong></div>
+                                        <div class="fw-bold text-success">Total: ₹{{ "%.2f"|format(t.total_amount) }}</div>
+                                    </div>
+                                    <div class="col-4 text-center border-start ps-3">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ t.qr_code_token }}" width="90" height="90" class="rounded border p-1 mb-2" alt="QR Ticket">
+                                        <a href="{{ url_for('bus.view_ticket', ticket_ref=t.ticket_ref) }}" class="btn btn-sm btn-outline-primary w-100 rounded-pill fw-bold" style="font-size:0.75rem;">View Pass Ticket</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12 text-center py-5 text-muted">
+                        <i class="fa-solid fa-ticket fa-3x mb-3 text-secondary"></i>
+                        <h5>No Bus Tickets Booked Yet</h5>
+                        <a href="{{ url_for('bus.book_ticket') }}" class="btn btn-primary btn-sm rounded-pill fw-bold mt-2">Book a Ride Ticket</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

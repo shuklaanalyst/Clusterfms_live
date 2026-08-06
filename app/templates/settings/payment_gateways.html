@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}Universal Payment Gateway Settings - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800 fw-bold">
+                <i class="fa-solid fa-credit-card text-primary me-2"></i>Universal Payment Gateway Settings
+            </h1>
+            <p class="text-muted mb-0">Centralized payment engine & webhook integration hub for all ClusterFMS modules.</p>
+        </div>
+        <div>
+            <span class="badge bg-primary px-3 py-2 fs-6 rounded-pill">
+                <i class="fa-solid fa-shield-halved me-1"></i> Super Admin Control
+            </span>
+        </div>
+    </div>
+
+    <!-- Gateway Selector Tabs -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-header bg-light border-0">
+            <ul class="nav nav-tabs card-header-tabs" id="gatewayTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="razorpay-tab" data-bs-toggle="tab" data-bs-target="#razorpay" type="button" role="tab">
+                        <i class="fa-solid fa-bolt text-info me-1"></i> Razorpay
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="stripe-tab" data-bs-toggle="tab" data-bs-target="#stripe" type="button" role="tab">
+                        <i class="fa-brands fa-stripe text-primary me-1"></i> Stripe
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="cashfree-tab" data-bs-toggle="tab" data-bs-target="#cashfree" type="button" role="tab">
+                        <i class="fa-solid fa-indian-rupee-sign text-warning me-1"></i> Cashfree
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="paytm-tab" data-bs-toggle="tab" data-bs-target="#paytm" type="button" role="tab">
+                        <i class="fa-solid fa-wallet text-secondary me-1"></i> Paytm
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="upi-tab" data-bs-toggle="tab" data-bs-target="#upi" type="button" role="tab">
+                        <i class="fa-solid fa-qrcode text-success me-1"></i> Manual UPI / QR
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-4">
+            <div class="tab-content" id="gatewayTabsContent">
+                
+                <!-- 1. RAZORPAY CONFIG -->
+                <div class="tab-pane fade show active" id="razorpay" role="tabpanel">
+                    {% set rzp = configs.get('Razorpay') %}
+                    <form action="{{ url_for('payments.gateway_settings') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="gateway_name" value="Razorpay">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold">Mode:</span>
+                                <span class="badge {% if rzp and not rzp.is_test_mode %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+                                    {% if rzp and not rzp.is_test_mode %}LIVE MODE{% else %}TEST / SANDBOX MODE{% endif %}
+                                </span>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_test_mode" id="rzp_test_mode" {% if not rzp or rzp.is_test_mode %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold ms-1" for="rzp_test_mode">Enable Test Mode (Sandbox)</label>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Merchant / Account ID</label>
+                                <input type="text" name="merchant_id" class="form-control" value="{{ rzp.merchant_id if rzp else '' }}" placeholder="acc_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Key ID (Public Key)</label>
+                                <input type="text" name="api_key" class="form-control" value="{{ rzp.api_key if rzp else '' }}" placeholder="rzp_test_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Key Secret (Private Secret)</label>
+                                <input type="password" name="api_secret" class="form-control" value="{{ rzp.get_masked_api_secret() if rzp else '' }}" placeholder="••••••••••••••••">
+                                <small class="text-muted">Leave unchanged or clear to keep existing secret.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Webhook Secret</label>
+                                <input type="password" name="webhook_secret" class="form-control" value="{{ rzp.get_masked_webhook_secret() if rzp else '' }}" placeholder="whsec_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Default Currency</label>
+                                <select name="currency" class="form-select">
+                                    <option value="INR" {% if rzp and rzp.currency == 'INR' %}selected{% endif %}>INR (₹)</option>
+                                    <option value="USD" {% if rzp and rzp.currency == 'USD' %}selected{% endif %}>USD ($)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Gateway Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="Active" {% if rzp and rzp.status == 'Active' %}selected{% endif %}>Active</option>
+                                    <option value="Inactive" {% if rzp and rzp.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                                </select>
+                            </div>
+
+                            <!-- Webhook URL Box -->
+                            <div class="col-12 mt-3">
+                                <label class="form-label fw-bold text-dark"><i class="fa-solid fa-link me-1 text-primary"></i> Webhook Callback Endpoint (Configured in Razorpay Dashboard)</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-white font-monospace" readonly value="{{ base_url }}/payments/webhook/razorpay" id="webhook_rzp">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyWebhook('webhook_rzp')">
+                                        <i class="fa-solid fa-copy me-1"></i> Copy URL
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <label class="form-label fw-bold d-block">Enabled Payment Options for Checkout Pages</label>
+                                {% set active_methods = rzp.get_enabled_methods_list() if rzp else ['UPI', 'Cards', 'NetBanking', 'Wallets', 'EMI'] %}
+                                <div class="d-flex flex-wrap gap-3 p-3 bg-light rounded-3 border">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="enabled_methods" value="UPI" id="rzp_upi" {% if 'UPI' in active_methods %}checked{% endif %}>
+                                        <label class="form-check-label fw-semibold text-dark" for="rzp_upi"><i class="fa-solid fa-qrcode text-success me-1"></i> Instant UPI</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="enabled_methods" value="Cards" id="rzp_cards" {% if 'Cards' in active_methods %}checked{% endif %}>
+                                        <label class="form-check-label fw-semibold text-dark" for="rzp_cards"><i class="fa-solid fa-credit-card text-primary me-1"></i> Credit / Debit Cards</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="enabled_methods" value="NetBanking" id="rzp_netbanking" {% if 'NetBanking' in active_methods %}checked{% endif %}>
+                                        <label class="form-check-label fw-semibold text-dark" for="rzp_netbanking"><i class="fa-solid fa-building-columns text-info me-1"></i> Net Banking</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="enabled_methods" value="Wallets" id="rzp_wallets" {% if 'Wallets' in active_methods %}checked{% endif %}>
+                                        <label class="form-check-label fw-semibold text-dark" for="rzp_wallets"><i class="fa-solid fa-wallet text-warning me-1"></i> Mobile Wallets</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="enabled_methods" value="EMI" id="rzp_emi" {% if 'EMI' in active_methods %}checked{% endif %}>
+                                        <label class="form-check-label fw-semibold text-dark" for="rzp_emi"><i class="fa-solid fa-clock-rotate-left text-danger me-1"></i> EMI & Pay Later</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save Razorpay Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 2. STRIPE CONFIG -->
+                <div class="tab-pane fade" id="stripe" role="tabpanel">
+                    {% set stp = configs.get('Stripe') %}
+                    <form action="{{ url_for('payments.gateway_settings') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="gateway_name" value="Stripe">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold">Mode:</span>
+                                <span class="badge {% if stp and not stp.is_test_mode %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+                                    {% if stp and not stp.is_test_mode %}LIVE MODE{% else %}TEST / SANDBOX MODE{% endif %}
+                                </span>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_test_mode" id="stp_test_mode" {% if not stp or stp.is_test_mode %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold ms-1" for="stp_test_mode">Enable Test Mode (Sandbox)</label>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Publishable Key</label>
+                                <input type="text" name="api_key" class="form-control" value="{{ stp.api_key if stp else '' }}" placeholder="pk_test_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Secret Key</label>
+                                <input type="password" name="api_secret" class="form-control" value="{{ stp.get_masked_api_secret() if stp else '' }}" placeholder="sk_test_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Webhook Signing Secret</label>
+                                <input type="password" name="webhook_secret" class="form-control" value="{{ stp.get_masked_webhook_secret() if stp else '' }}" placeholder="whsec_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Gateway Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="Active" {% if stp and stp.status == 'Active' %}selected{% endif %}>Active</option>
+                                    <option value="Inactive" {% if stp and stp.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <label class="form-label fw-bold text-dark"><i class="fa-solid fa-link me-1 text-primary"></i> Stripe Webhook Endpoint URL</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-white font-monospace" readonly value="{{ base_url }}/payments/webhook/stripe" id="webhook_stp">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyWebhook('webhook_stp')">
+                                        <i class="fa-solid fa-copy me-1"></i> Copy URL
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save Stripe Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 3. CASHFREE CONFIG -->
+                <div class="tab-pane fade" id="cashfree" role="tabpanel">
+                    {% set cf = configs.get('Cashfree') %}
+                    <form action="{{ url_for('payments.gateway_settings') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="gateway_name" value="Cashfree">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold">Mode:</span>
+                                <span class="badge {% if cf and not cf.is_test_mode %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+                                    {% if cf and not cf.is_test_mode %}LIVE MODE{% else %}TEST / SANDBOX MODE{% endif %}
+                                </span>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_test_mode" id="cf_test_mode" {% if not cf or cf.is_test_mode %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold ms-1" for="cf_test_mode">Enable Sandbox Environment</label>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">App ID</label>
+                                <input type="text" name="api_key" class="form-control" value="{{ cf.api_key if cf else '' }}" placeholder="CF_APP_ID_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Secret Key</label>
+                                <input type="password" name="api_secret" class="form-control" value="{{ cf.get_masked_api_secret() if cf else '' }}" placeholder="••••••••••••••••">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Gateway Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="Active" {% if cf and cf.status == 'Active' %}selected{% endif %}>Active</option>
+                                    <option value="Inactive" {% if cf and cf.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <label class="form-label fw-bold text-dark"><i class="fa-solid fa-link me-1 text-primary"></i> Cashfree Webhook Listener Endpoint</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-white font-monospace" readonly value="{{ base_url }}/payments/webhook/cashfree" id="webhook_cf">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyWebhook('webhook_cf')">
+                                        <i class="fa-solid fa-copy me-1"></i> Copy URL
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-warning text-dark px-4 font-weight-bold">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save Cashfree Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 4. PAYTM CONFIG -->
+                <div class="tab-pane fade" id="paytm" role="tabpanel">
+                    {% set ptm = configs.get('Paytm') %}
+                    <form action="{{ url_for('payments.gateway_settings') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="gateway_name" value="Paytm">
+
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold">Mode:</span>
+                                <span class="badge {% if ptm and not ptm.is_test_mode %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+                                    {% if ptm and not ptm.is_test_mode %}LIVE MODE{% else %}STAGING / TEST MODE{% endif %}
+                                </span>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_test_mode" id="ptm_test_mode" {% if not ptm or ptm.is_test_mode %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold ms-1" for="ptm_test_mode">Enable Staging Mode</label>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Paytm Merchant ID (MID)</label>
+                                <input type="text" name="merchant_id" class="form-control" value="{{ ptm.merchant_id if ptm else '' }}" placeholder="PAYTM_MID_xxxxxx">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Merchant Key</label>
+                                <input type="password" name="api_key" class="form-control" value="{{ ptm.api_key if ptm else '' }}" placeholder="••••••••••••••••">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Gateway Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="Active" {% if ptm and ptm.status == 'Active' %}selected{% endif %}>Active</option>
+                                    <option value="Inactive" {% if ptm and ptm.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <label class="form-label fw-bold text-dark"><i class="fa-solid fa-link me-1 text-primary"></i> Paytm Webhook Notification Endpoint</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control bg-white font-monospace" readonly value="{{ base_url }}/payments/webhook/paytm" id="webhook_ptm">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="copyWebhook('webhook_ptm')">
+                                        <i class="fa-solid fa-copy me-1"></i> Copy URL
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-secondary px-4">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save Paytm Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 5. MANUAL UPI / QR CONFIG -->
+                <div class="tab-pane fade" id="upi" role="tabpanel">
+                    {% set upi = configs.get('Manual_UPI') %}
+                    <form action="{{ url_for('payments.gateway_settings') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="gateway_name" value="Manual_UPI">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Society VPA / UPI ID</label>
+                                <input type="text" name="merchant_id" class="form-control" value="{{ upi.merchant_id if upi else '' }}" placeholder="societyname@upi">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Payee Account Name</label>
+                                <input type="text" name="api_key" class="form-control" value="{{ upi.api_key if upi else '' }}" placeholder="Cluster FMS Society Account">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Gateway Status</label>
+                                <select name="status" class="form-select">
+                                    <option value="Active" {% if upi and upi.status == 'Active' %}selected{% endif %}>Active</option>
+                                    <option value="Inactive" {% if upi and upi.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 text-end">
+                            <button type="submit" class="btn btn-success px-4">
+                                <i class="fa-solid fa-floppy-disk me-1"></i> Save Manual UPI Settings
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT TRANSACTIONS LEDGER TABLE -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="card-title fw-bold mb-0 text-dark">
+                <i class="fa-solid fa-list-check me-2 text-primary"></i>Universal Transaction Ledger
+            </h5>
+            <span class="badge bg-light text-dark border">Real-time Payment Audit</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="paymentsLedgerTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Transaction Ref</th>
+                            <th>Module</th>
+                            <th>Gateway</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                            <th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recent_transactions %}
+                            {% for t in recent_transactions %}
+                            <tr>
+                                <td class="fw-bold text-primary">{{ t.transaction_ref }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ t.module_name }}</span>
+                                </td>
+                                <td><span class="fw-semibold">{{ t.gateway_name }}</span></td>
+                                <td class="fw-bold">₹{{ "%.2f"|format(t.amount) }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fa-solid fa-receipt me-1 text-muted"></i>{{ t.payment_method }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if t.status == 'Paid' %}
+                                        <span class="badge bg-success"><i class="fa-solid fa-circle-check me-1"></i>Paid</span>
+                                    {% elif t.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark"><i class="fa-solid fa-clock me-1"></i>Pending</span>
+                                    {% elif t.status == 'Refunded' %}
+                                        <span class="badge bg-info text-dark"><i class="fa-solid fa-rotate-left me-1"></i>Refunded</span>
+                                    {% else %}
+                                        <span class="badge bg-danger"><i class="fa-solid fa-circle-xmark me-1"></i>{{ t.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small text-muted">{{ t.created_at.strftime('%d %b %Y, %I:%M %p') if t.created_at else 'N/A' }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">No payment transactions recorded yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyWebhook(inputId) {
+    var copyText = document.getElementById(inputId);
+    copyText.select();
+    copyText.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(copyText.value).then(function() {
+        alert("Webhook URL copied to clipboard!");
+    });
+}
+
+$(document).ready(function() {
+    // Prevent DataTables TN18 alert on empty table
+    if ($('#paymentsLedgerTable tbody tr').first().find('td[colspan]').length === 0) {
+        $('#paymentsLedgerTable').DataTable({
+            "pageLength": 10,
+            "order": [[6, "desc"]]
+        });
+    }
+});
+</script>
+{% endblock %}

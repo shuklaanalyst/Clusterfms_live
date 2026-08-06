@@ -1,0 +1,881 @@
+{% extends "base.html" %}
+
+{% block title %}Gate Entry Console - Security Guard{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Gate Console</li>
+{% endblock %}
+
+{% block page_title %}Security Gate Operations Console{% endblock %}
+
+{% block content %}
+<style>
+    .big-btn-grid-2x2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .big-check-in-btn-2x2 {
+        height: 51px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 10px;
+        font-weight: 700;
+        border: 2px solid #cbd5e1 !important;
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        transition: all 0.15s ease;
+        cursor: pointer;
+        font-size: 0.85rem;
+    }
+    .big-check-in-btn-2x2:hover {
+        background: rgba(2, 132, 199, 0.05);
+        border-color: #0284c7;
+        color: #0284c7;
+        transform: translateY(-1px);
+    }
+    .big-check-in-btn-2x2.active[data-cat="Guest"] {
+        background: #8b5cf6 !important;
+        border-color: #8b5cf6 !important;
+        color: white !important;
+    }
+    .big-check-in-btn-2x2.active[data-cat="Delivery"] {
+        background: #f59e0b !important;
+        border-color: #f59e0b !important;
+        color: white !important;
+    }
+    .big-check-in-btn-2x2.active[data-cat="Service Provider"] {
+        background: #0d9488 !important;
+        border-color: #0d9488 !important;
+        color: white !important;
+    }
+    .big-check-in-btn-2x2.active[data-cat="Emergency"] {
+        background: #e11d48 !important;
+        border-color: #e11d48 !important;
+        color: white !important;
+    }
+    .big-check-in-btn-2x2 i {
+        font-size: 1rem;
+    }
+    .autocomplete-wrap {
+        position: relative;
+    }
+    .autocomplete-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        z-index: 1000;
+        max-height: 220px;
+        overflow-y: auto;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        display: none;
+    }
+    [data-theme="dark"] .autocomplete-results {
+        background: #1e293b;
+        border-color: #334155;
+    }
+    .autocomplete-item {
+        padding: 10px 14px;
+        cursor: pointer;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .autocomplete-item:hover {
+        background-color: rgba(2, 132, 199, 0.08);
+    }
+    .camera-box {
+        width: 100%;
+        max-width: 180px;
+        height: 110px;
+        background: #000;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        margin: 0 auto;
+        border: 2px solid var(--border-color);
+    }
+    #webcam-feed {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    #captured-preview {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+    }
+    .brand-delivery-btn {
+        transition: all 0.2s ease;
+        border: 2px solid transparent !important;
+        opacity: 0.95;
+    }
+    .brand-delivery-btn:hover {
+        transform: scale(1.05);
+        opacity: 1 !important;
+    }
+    .active-brand-btn {
+        border-color: #000000 !important;
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2) !important;
+        opacity: 1 !important;
+        transform: scale(1.05);
+    }
+    [data-theme="dark"] .active-brand-btn {
+        border-color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3) !important;
+    }
+    .active-service-btn {
+        border-color: #000000 !important;
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2) !important;
+        opacity: 1 !important;
+        transform: scale(1.05);
+    }
+    [data-theme="dark"] .active-service-btn {
+        border-color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3) !important;
+    }
+    
+    /* Pulsing animations and glow styles for Light-Theme QR scanner HUD */
+    .pulsing-glow-dot-blue {
+        width: 6px;
+        height: 6px;
+        background-color: #0284c7;
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 6px #0284c7;
+        animation: pulse-glow-dot-blue-ani 1.5s infinite;
+        vertical-align: middle;
+    }
+    @keyframes pulse-glow-dot-blue-ani {
+        0% { transform: scale(0.9); opacity: 0.6; }
+        50% { transform: scale(1.3); opacity: 1; box-shadow: 0 0 10px #0284c7; }
+        100% { transform: scale(0.9); opacity: 0.6; }
+    }
+    .pulsing-blue-icon {
+        animation: pulse-blue-icon-ani 1.5s infinite;
+    }
+    @keyframes pulse-blue-icon-ani {
+        0% { opacity: 0.8; }
+        50% { opacity: 1; transform: scale(1.1); }
+        100% { opacity: 0.8; }
+    }
+    
+    /* Scanner Overlay Corner Guides - Blue */
+    .scanner-reticle-top-left-blue, .scanner-reticle-top-right-blue, .scanner-reticle-bottom-left-blue, .scanner-reticle-bottom-right-blue {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border: 3px solid #0284c7;
+        z-index: 10;
+        pointer-events: none;
+    }
+    .scanner-reticle-top-left-blue { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+    .scanner-reticle-top-right-blue { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+    .scanner-reticle-bottom-left-blue { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+    .scanner-reticle-bottom-right-blue { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+    
+    /* Neon Laser Scan Line - Blue */
+    .scanner-laser-line-blue {
+        position: absolute;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(180deg, rgba(2, 132, 199, 0) 0%, #0284c7 50%, rgba(2, 132, 199, 0) 100%);
+        box-shadow: 0 0 8px #0284c7;
+        z-index: 9;
+        animation: laser-scan-ani 2.5s linear infinite;
+        pointer-events: none;
+    }
+    @keyframes laser-scan-ani {
+        0% { top: 0%; }
+        50% { top: 100%; }
+        100% { top: 0%; }
+    }
+</style>
+
+<div class="row g-3">
+    <!-- LEFT SIDE: Verification & Entry form -->
+    <div class="col-lg-6">
+        <!-- 1. Pass Verification Block (Modern Light Scanner Theme) -->
+        <div class="card shadow-sm border-0 mb-3" style="border-radius:16px; background: #ffffff; border: 1px solid rgba(0,0,0,0.08) !important;">
+            <div class="card-body p-3">
+                <!-- Header with Scanner Title & Pulsing Live Badge -->
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h6 class="fw-bold mb-0 text-primary d-flex align-items-center gap-2" style="font-family: 'Outfit', sans-serif;">
+                        <i class="fa-solid fa-qrcode fs-5"></i> Verify Resident Pass (OTP / QR)
+                    </h6>
+                    <span class="badge bg-light text-primary border d-flex align-items-center gap-1.5 px-2 py-1 rounded-pill" style="font-size: 0.7rem; font-weight: 600;">
+                        <span class="pulsing-glow-dot-blue"></span> Live Scanner
+                    </span>
+                </div>
+                
+                <p class="text-muted mb-2.5" style="font-size: 0.75rem;">Enter the 6-digit OTP passcode or scan the visitor pass QR code below:</p>
+                
+                <!-- Modern Input Group (Inline, Taller, Rectangular Style) -->
+                <div class="input-group" style="height: 48px; border-radius: 10px; overflow: hidden; border: 2px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                    <span class="input-group-text border-0 bg-light text-muted" style="border-radius: 0;">
+                        <i class="fa-solid fa-keyboard"></i>
+                    </span>
+                    <input type="text" class="form-control border-0 fw-bold text-dark h-100" id="pass-code-input" placeholder="Enter OTP or QR Token (e.g. VMS-ABC123XYZ)" style="font-family: monospace; font-size: 0.95rem; box-shadow: none; border-radius: 0;">
+                    <button class="btn border-0 d-flex align-items-center justify-content-center gap-1.5 px-3 h-100" id="scan-qr-btn" type="button" title="Scan QR Code" style="font-size: 0.88rem; font-weight: 700; color: #0284c7; background: #f0f9ff; border-radius: 0; border-left: 2px solid #cbd5e1 !important; border-right: 2px solid #cbd5e1 !important;">
+                        <i class="fa-solid fa-qrcode fs-5 pulsing-blue-icon"></i> SCAN PASS
+                    </button>
+                    <button class="btn btn-primary border-0 d-flex align-items-center justify-content-center gap-1.5 px-4 h-100" id="verify-pass-btn" type="button" style="font-size: 0.88rem; font-weight: 700; background: #0284c7; border-radius: 0;">
+                        <i class="fa-solid fa-shield-check"></i> VERIFY
+                    </button>
+                </div>
+                
+                <!-- Verification results -->
+                <div id="pass-verify-result" class="mt-2 small fw-bold"></div>
+                
+                <!-- QR Scanner Container with light blue reticle scanner box -->
+                <div id="qr-reader-container" class="mt-3 p-3 border rounded-3 text-center d-none" style="background: #f8fafc; border: 2px dashed #0284c7 !important; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.08);">
+                    <div style="position: relative; max-width: 280px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #cbd5e1; background: #ffffff;">
+                        <!-- Reticle Corner guides overlay -->
+                        <div class="scanner-reticle-top-left-blue"></div>
+                        <div class="scanner-reticle-top-right-blue"></div>
+                        <div class="scanner-reticle-bottom-left-blue"></div>
+                        <div class="scanner-reticle-bottom-right-blue"></div>
+                        <!-- Laser scan line animation -->
+                        <div class="scanner-laser-line-blue"></div>
+                        
+                        <div id="qr-reader" style="width: 100%; height: 100%;"></div>
+                    </div>
+                    <button type="button" class="btn btn-outline-danger btn-sm mt-3 px-4 py-1.5 rounded-pill fw-bold" id="stop-qr-scan-btn" style="font-size: 0.75rem;"><i class="fa-solid fa-circle-xmark me-1"></i>Stop Camera</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Fast Entry Form -->
+        <div class="card shadow-sm border-0" style="border-radius:16px;">
+            <div class="card-header bg-white p-3 border-bottom">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-user-plus me-2 text-primary"></i>Visitor Check-In Registration</h5>
+            </div>
+            
+            <form method="POST" action="{{ url_for('visitor.create_entry') }}" class="card-body p-4 bg-light" id="entry-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Category Select & Photo Capture Side-by-Side (Compact Row) -->
+                <div class="row g-2 mb-3">
+                    <div class="{% if enable_photo %}col-md-7 col-12{% else %}col-12{% endif %}">
+                        <div class="bg-white p-3 border rounded-3 h-100 d-flex flex-column justify-content-between">
+                            <label class="form-label fw-bold text-dark mb-2">Select Visitor Category</label>
+                            <div class="big-btn-grid-2x2">
+                                <div class="big-check-in-btn-2x2 active" data-cat="Guest" onclick="selectCategory('Guest', this)">
+                                    <i class="fa-solid fa-user-tie"></i> Guest
+                                </div>
+                                <div class="big-check-in-btn-2x2" data-cat="Delivery" onclick="selectCategory('Delivery', this)">
+                                    <i class="fa-solid fa-truck"></i> Delivery
+                                </div>
+                                <div class="big-check-in-btn-2x2" data-cat="Service Provider" onclick="selectCategory('Service Provider', this)">
+                                    <i class="fa-solid fa-screwdriver-wrench"></i> Service
+                                </div>
+                                <div class="big-check-in-btn-2x2" data-cat="Emergency" onclick="selectCategory('Emergency', this)">
+                                    <i class="fa-solid fa-truck-medical"></i> Emergency
+                                </div>
+                            </div>
+                            <input type="hidden" name="visitor_type" id="visitor_type_field" value="Guest">
+                        </div>
+                    </div>
+                    {% if enable_photo %}
+                    <div class="col-md-5 col-12">
+                        <div class="bg-white p-3 border rounded-3 text-center h-100">
+                            <label class="form-label fw-bold text-dark mb-1.5"><i class="fa-solid fa-camera me-1"></i>Visitor Photo Capture</label>
+                            <div class="camera-box mb-2">
+                                <video id="webcam-feed" autoplay playsinline></video>
+                                <img id="captured-preview" alt="Snapshot">
+                            </div>
+                            <div class="d-flex justify-content-center gap-1.5">
+                                <button type="button" class="btn btn-dark btn-sm px-2.5 py-1" id="snap-btn" onclick="takeSnapshot()" style="font-size:0.7rem; border-radius:6px;"><i class="fa-solid fa-camera me-1"></i>Capture</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm px-2.5 py-1" id="retake-btn" onclick="resetCamera()" style="display:none; font-size:0.7rem; border-radius:6px;">Retake</button>
+                            </div>
+                            <input type="hidden" name="visitor_photo_data" id="visitor_photo_data">
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Conditional Panels (Delivery and Service lists) -->
+                <div class="bg-white p-3 border rounded-3 mb-3 d-none" id="delivery-panel">
+                    <label class="form-label fw-bold text-dark small">Select Delivery Company</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for comp in delivery_companies %}
+                            {% set icon_class = 'fa-solid fa-box' %}
+                            {% set btn_style = '' %}
+                            {% if comp.lower() == 'amazon' %}
+                                {% set icon_class = 'fa-brands fa-amazon' %}
+                                {% set btn_style = 'background-color: #232f3e; color: #ff9900;' %}
+                            {% elif comp.lower() == 'flipkart' %}
+                                {% set icon_class = 'fa-solid fa-cart-shopping' %}
+                                {% set btn_style = 'background-color: #2874f0; color: #ffffff;' %}
+                            {% elif comp.lower() == 'swiggy' %}
+                                {% set icon_class = 'fa-solid fa-motorcycle' %}
+                                {% set btn_style = 'background-color: #fc8019; color: #ffffff;' %}
+                            {% elif comp.lower() == 'zomato' %}
+                                {% set icon_class = 'fa-solid fa-utensils' %}
+                                {% set btn_style = 'background-color: #cb202d; color: #ffffff;' %}
+                            {% elif comp.lower() == 'blinkit' %}
+                                {% set icon_class = 'fa-solid fa-bolt' %}
+                                {% set btn_style = 'background-color: #f7e315; color: #000000;' %}
+                            {% elif comp.lower() == 'zepto' %}
+                                {% set icon_class = 'fa-solid fa-stopwatch' %}
+                                {% set btn_style = 'background-color: #5c15c4; color: #ffffff;' %}
+                            {% elif comp.lower() == 'bigbasket' %}
+                                {% set icon_class = 'fa-solid fa-basket-shopping' %}
+                                {% set btn_style = 'background-color: #84c225; color: #ffffff;' %}
+                            {% elif comp.lower() == 'dunzo' %}
+                                {% set icon_class = 'fa-solid fa-motorcycle' %}
+                                {% set btn_style = 'background-color: #00bfa5; color: #ffffff;' %}
+                            {% elif comp.lower() == 'delhivery' %}
+                                {% set icon_class = 'fa-solid fa-truck-moving' %}
+                                {% set btn_style = 'background-color: #1a1a1a; color: #ffffff;' %}
+                            {% elif comp.lower() == 'blue dart' %}
+                                {% set icon_class = 'fa-solid fa-plane-departure' %}
+                                {% set btn_style = 'background-color: #ffe600; color: #0033a0;' %}
+                            {% elif comp.lower() == 'courier' %}
+                                {% set icon_class = 'fa-solid fa-envelope' %}
+                                {% set btn_style = 'background-color: #6c757d; color: #ffffff;' %}
+                            {% endif %}
+                            <button type="button" class="btn btn-sm fw-semibold rounded-pill px-3 d-flex align-items-center gap-2 shadow-sm brand-delivery-btn" style="{{ btn_style }}" onclick="setCompany('{{ comp }}', this)">
+                                <i class="{{ icon_class }}"></i> {{ comp }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 border rounded-3 mb-3 d-none" id="service-panel">
+                    <label class="form-label fw-bold text-dark small">Select Service Category</label>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for serv in service_categories %}
+                            {% set serv_lower = serv.lower() %}
+                            {% set btn_style = 'background-color: #f1f5f9; color: #475569; border: 2px solid #cbd5e1; transition: all 0.2s ease;' %}
+                            {% if 'electrician' in serv_lower %}
+                                {% set btn_style = 'background-color: #fef3c7; color: #b45309; border: 2px solid #f59e0b; transition: all 0.2s ease;' %}
+                            {% elif 'plumber' in serv_lower %}
+                                {% set btn_style = 'background-color: #e0e7ff; color: #4338ca; border: 2px solid #6366f1; transition: all 0.2s ease;' %}
+                            {% elif 'housekeeping' in serv_lower %}
+                                {% set btn_style = 'background-color: #d1fae5; color: #047857; border: 2px solid #10b981; transition: all 0.2s ease;' %}
+                            {% elif 'painter' in serv_lower %}
+                                {% set btn_style = 'background-color: #fce7f3; color: #be185d; border: 2px solid #ec4899; transition: all 0.2s ease;' %}
+                            {% elif 'interior' in serv_lower %}
+                                {% set btn_style = 'background-color: #ffe4e6; color: #be123c; border: 2px solid #f43f5e; transition: all 0.2s ease;' %}
+                            {% elif 'internet' in serv_lower %}
+                                {% set btn_style = 'background-color: #f3e8ff; color: #6d28d9; border: 2px solid #8b5cf6; transition: all 0.2s ease;' %}
+                            {% elif 'gas' in serv_lower %}
+                                {% set btn_style = 'background-color: #fee2e2; color: #b91c1c; border: 2px solid #ef4444; transition: all 0.2s ease;' %}
+                            {% elif 'carpenter' in serv_lower %}
+                                {% set btn_style = 'background-color: #ffedd5; color: #c2410c; border: 2px solid #f97316; transition: all 0.2s ease;' %}
+                            {% elif 'appliance' in serv_lower %}
+                                {% set btn_style = 'background-color: #ccfbf1; color: #0f766e; border: 2px solid #14b8a6; transition: all 0.2s ease;' %}
+                            {% elif 'ac' in serv_lower %}
+                                {% set btn_style = 'background-color: #e0f2fe; color: #0369a1; border: 2px solid #0ea5e9; transition: all 0.2s ease;' %}
+                            {% endif %}
+                            <button type="button" class="btn btn-sm fw-semibold rounded-pill px-3 shadow-sm service-category-btn" style="{{ btn_style }}" onclick="setCompany('{{ serv }}', this)">
+                                {{ serv }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Main Fields -->
+                <div class="row g-3">
+                    <div class="col-md-6 autocomplete-wrap">
+                        <label class="form-label fw-bold small text-dark mb-1">Resident &amp; Flat Lookup <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control border-2" id="flat-search-input" placeholder="Type Flat # or Resident Name..." style="border-radius:8px;" autocomplete="off" required>
+                        <div class="autocomplete-results" id="search-results"></div>
+                        
+                        <!-- Hidden inputs populated on selection -->
+                        <input type="hidden" name="resident_id" id="resident_id">
+                        <input type="hidden" name="flat_id" id="flat_id">
+                        <input type="hidden" name="tower_id" id="tower_id">
+                        <input type="hidden" name="cluster_id" id="cluster_id">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark mb-1">Company / Organization</label>
+                        <input type="text" class="form-control border-2" name="company_name" id="company_name" placeholder="e.g. Amazon, Airtel, Personal" style="border-radius:8px;">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark mb-1">Visitor Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control border-2" name="visitor_name" required style="border-radius:8px;" placeholder="Full Name">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark mb-1">Mobile Number <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control border-2" name="mobile_number" required style="border-radius:8px;" placeholder="10-digit number" pattern="[0-9]{10}" title="Please enter a 10-digit mobile number.">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small text-dark mb-1">Purpose</label>
+                        <select class="form-select border-2" name="purpose_of_visit" style="border-radius:8px;">
+                            {% for p in purposes %}
+                                <option value="{{ p }}">{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small text-dark mb-1">Expected Stay (Min)</label>
+                        <input type="number" class="form-control border-2" name="expected_duration" value="30" min="5" max="480" style="border-radius:8px;">
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold small text-dark mb-1">Vehicle Number <span class="text-danger">*</span></label>
+                        <small class="text-muted d-block mb-1" style="font-size: 0.75rem;">Enter NA if the visitor has no vehicle.</small>
+                        <input type="text" class="form-control border-2" name="vehicle_number" placeholder="e.g. MH-12-AB-1234 or NA" required style="border-radius:8px;">
+                    </div>
+
+                    <!-- Material and Guards metadata -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark mb-1">Carrying Material?</label>
+                        <select class="form-select border-2" name="carrying_material" id="material_select" onchange="toggleMaterial(this)" style="border-radius:8px;">
+                            <option value="No">No Material</option>
+                            <option value="Yes">Yes (Details required)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark mb-1">Material Details</label>
+                        <input type="text" class="form-control border-2" name="material_details" id="material_details" disabled style="border-radius:8px;" placeholder="e.g. Toolbox, pipes, ladder">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-bold small text-dark mb-1">Security Remarks</label>
+                        <input type="text" class="form-control border-2" name="remarks" style="border-radius:8px;" placeholder="Optional entry notes">
+                    </div>
+                </div>
+
+                <div class="mt-4 d-flex justify-content-end gap-2 border-top pt-3">
+                    <button type="reset" class="btn btn-light px-4 border" style="border-radius:10px;">Clear Form</button>
+                    <button type="submit" class="btn btn-success px-5 fw-bold" id="submit-checkin-btn" style="border-radius:10px;">
+                        <i class="fa-solid fa-circle-check me-2"></i>Register Entry
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE: Active entries list -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 h-100" style="border-radius:16px; overflow:hidden;">
+            <div class="card-header bg-white p-3 border-bottom d-flex align-items-center justify-content-between">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-house-laptop me-2 text-primary"></i>Active Gate Logs</h5>
+                <span class="badge bg-primary rounded-pill">{{ active_visitors|length }}</span>
+            </div>
+            
+            <div class="card-body p-0" style="max-height: 700px; overflow-y: auto;">
+                {% if active_visitors %}
+                    <ul class="list-group list-group-flush">
+                        {% for av in active_visitors %}
+                            <li class="list-group-item p-3 border-bottom d-flex align-items-start gap-3" id="log-card-{{ av.id }}">
+                                {% if av.visitor.photo_url %}
+                                    <img src="{{ av.visitor.photo_url }}" alt="Visitor Photo" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded border bg-light text-muted d-flex align-items-center justify-content-center" style="width:50px; height:50px; font-size:1.4rem;">
+                                        <i class="fa-solid fa-user-clock"></i>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="fw-bold text-dark mb-0">{{ av.visitor.name }}</h6>
+                                            <small class="text-muted">{{ av.visitor.mobile }}</small>
+                                        </div>
+                                        <div>
+                                            {% if av.status == 'Awaiting Approval' %}
+                                                <span class="badge bg-warning text-dark status-badge-vms" data-entry-id="{{ av.id }}">Awaiting Approval</span>
+                                            {% elif av.status == 'Checked In' %}
+                                                <span class="badge bg-success">Inside</span>
+                                            {% elif av.status == 'Denied' %}
+                                                <span class="badge bg-danger">Denied</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ av.status }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mt-2 small text-secondary">
+                                        <div><strong>Dest:</strong> Flat {{ av.flat.flat_number }} (Tower {{ av.tower.name }})</div>
+                                        <div><strong>Purpose:</strong> {{ av.purpose or 'Meeting' }}</div>
+                                        <div class="mt-1 d-flex justify-content-between text-muted">
+                                            <span>In: {{ av.entry_time | localtime('%I:%M %p') }}</span>
+                                            <span>Type: {{ av.visitor_type }}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Checkout action -->
+                                    {% if av.status == 'Checked In' %}
+                                        <form method="POST" action="{{ url_for('visitor.check_out', entry_id=av.id) }}" class="mt-3">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <div class="input-group input-group-sm">
+                                                <input type="text" class="form-control" name="exit_remarks" placeholder="Exit remarks (optional)">
+                                                <button class="btn btn-outline-danger font-semibold" type="submit">Check Out</button>
+                                            </div>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="p-5 text-center text-muted">
+                        <i class="fa-solid fa-door-closed fs-1 mb-2"></i>
+                        <p class="mb-0">No active visitors currently registered at the gate.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function selectCategory(cat, btn) {
+        document.querySelectorAll('.big-check-in-btn-2x2').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('visitor_type_field').value = cat;
+
+        // Reset inputs
+        document.getElementById('company_name').value = '';
+        
+        // Toggle panel panels
+        if (cat === 'Delivery') {
+            document.getElementById('delivery-panel').classList.remove('d-none');
+            document.getElementById('service-panel').classList.add('d-none');
+        } else if (cat === 'Service Provider') {
+            document.getElementById('service-panel').classList.remove('d-none');
+            document.getElementById('delivery-panel').classList.add('d-none');
+        } else {
+            document.getElementById('delivery-panel').classList.add('d-none');
+            document.getElementById('service-panel').classList.add('d-none');
+        }
+
+        // Toggle required validation for Resident & Flat Lookup
+        const searchInput = document.getElementById('flat-search-input');
+        if (cat === 'Emergency') {
+            searchInput.removeAttribute('required');
+            searchInput.placeholder = "Type Flat # or Resident Name (Optional for Emergency)...";
+        } else {
+            searchInput.setAttribute('required', 'required');
+            searchInput.placeholder = "Type Flat # or Resident Name...";
+        }
+
+        // Reset active style on delivery and service buttons
+        document.querySelectorAll('#delivery-panel .brand-delivery-btn').forEach(b => {
+            b.classList.remove('active-brand-btn');
+            b.style.opacity = '1';
+        });
+        document.querySelectorAll('#service-panel button').forEach(b => {
+            b.classList.remove('active-service-btn');
+            b.style.opacity = '1';
+        });
+
+        // Auto-select purpose dropdown based on category selection
+        const purposeSel = document.querySelector('select[name="purpose_of_visit"]');
+        if (purposeSel) {
+            if (cat === 'Guest') {
+                purposeSel.value = 'Personal';
+            } else if (cat === 'Delivery') {
+                purposeSel.value = 'Delivery';
+            } else if (cat === 'Service Provider') {
+                purposeSel.value = 'Maintenance';
+            } else if (cat === 'Emergency') {
+                purposeSel.value = 'Personal';
+            }
+        }
+    }
+
+    function setCompany(name, btn) {
+        document.getElementById('company_name').value = name;
+        if (btn) {
+            if (btn.classList.contains('brand-delivery-btn')) {
+                document.querySelectorAll('#delivery-panel .brand-delivery-btn').forEach(b => {
+                    b.classList.remove('active-brand-btn');
+                    b.style.opacity = '0.5';
+                });
+                btn.classList.add('active-brand-btn');
+                btn.style.opacity = '1';
+            } else {
+                document.querySelectorAll('#service-panel button').forEach(b => {
+                    b.classList.remove('active-service-btn');
+                    b.style.opacity = '0.5';
+                });
+                btn.classList.add('active-service-btn');
+                btn.style.opacity = '1';
+            }
+        }
+    }
+
+    function toggleMaterial(select) {
+        document.getElementById('material_details').disabled = (select.value === 'No');
+        if (select.value === 'No') {
+            document.getElementById('material_details').value = '';
+        }
+    }
+
+    // 2. Autocomplete lookup
+    const searchInput = document.getElementById('flat-search-input');
+    const resultsBox = document.getElementById('search-results');
+
+    searchInput.addEventListener('input', function() {
+        const val = this.value.trim();
+        if (val.length < 1) {
+            resultsBox.style.display = 'none';
+            return;
+        }
+
+        fetch(`/visitors/api/search-flats?query=${encodeURIComponent(val)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.length === 0) {
+                    resultsBox.innerHTML = '<div class="autocomplete-item text-muted">No resident found</div>';
+                    resultsBox.style.display = 'block';
+                    return;
+                }
+
+                let html = '';
+                data.forEach(item => {
+                    html += `
+                        <div class="autocomplete-item" onclick="selectFlat(${JSON.stringify(item).replace(/"/g, '&quot;')})">
+                            <div class="fw-bold text-dark">${item.resident_name} (${item.resident_mobile})</div>
+                            <div class="small text-secondary">Flat: ${item.flat_number} | Tower: ${item.tower_name} | Cluster: ${item.cluster_name}</div>
+                        </div>
+                    `;
+                });
+                resultsBox.innerHTML = html;
+                resultsBox.style.display = 'block';
+            });
+    });
+
+    function selectFlat(item) {
+        searchInput.value = `${item.resident_name} - Flat ${item.flat_number} (${item.tower_name})`;
+        document.getElementById('resident_id').value = item.resident_id;
+        document.getElementById('flat_id').value = item.flat_id;
+        document.getElementById('tower_id').value = item.tower_id;
+        document.getElementById('cluster_id').value = item.cluster_id;
+        resultsBox.style.display = 'none';
+    }
+
+    document.addEventListener('click', function(e) {
+        if (e.target !== searchInput) {
+            resultsBox.style.display = 'none';
+        }
+    });
+
+    // Form submission validation
+    document.getElementById('entry-form').addEventListener('submit', function(e) {
+        const cat = document.getElementById('visitor_type_field').value;
+        if (cat !== 'Emergency') {
+            const resId = document.getElementById('resident_id').value;
+            const flatId = document.getElementById('flat_id').value;
+            if (!resId || !flatId) {
+                e.preventDefault();
+                alert("Please select a target Resident & Flat from the lookup results.");
+                document.getElementById('flat-search-input').focus();
+            }
+        }
+    });
+
+    // 3. Webcam photo capture functionality
+    const webcamFeed = document.getElementById('webcam-feed');
+    const capturedPreview = document.getElementById('captured-preview');
+    const snapBtn = document.getElementById('snap-btn');
+    const retakeBtn = document.getElementById('retake-btn');
+    const visitorPhotoData = document.getElementById('visitor_photo_data');
+    let localStream = null;
+
+    if (webcamFeed) {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } })
+            .then(stream => {
+                localStream = stream;
+                webcamFeed.srcObject = stream;
+            })
+            .catch(err => {
+                console.warn("Camera blocked or unavailable. Falling back to text-only mode.", err);
+                const cameraBox = document.querySelector('.camera-box');
+                if (cameraBox) {
+                    cameraBox.innerHTML = `<div class="p-4 text-center text-muted"><i class="fa-solid fa-camera-slash fs-2 mb-2"></i><br>Camera permissions blocked or unsupported on this device.</div>`;
+                }
+                if (snapBtn) snapBtn.style.display = 'none';
+            });
+    }
+
+    function takeSnapshot() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 640;
+        canvas.height = 480;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(webcamFeed, 0, 0, canvas.width, canvas.height);
+        
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        visitorPhotoData.value = dataUrl;
+        
+        webcamFeed.style.display = 'none';
+        capturedPreview.src = dataUrl;
+        capturedPreview.style.display = 'block';
+        
+        snapBtn.style.display = 'none';
+        retakeBtn.style.display = 'block';
+    }
+
+    function resetCamera() {
+        visitorPhotoData.value = '';
+        capturedPreview.style.display = 'none';
+        webcamFeed.style.display = 'block';
+        snapBtn.style.display = 'block';
+        retakeBtn.style.display = 'none';
+    }
+
+    // 4. Pass validation lookup
+    document.getElementById('verify-pass-btn').addEventListener('click', function() {
+        const code = document.getElementById('pass-code-input').value.trim();
+        const resultDiv = document.getElementById('pass-verify-result');
+        if (!code) return;
+
+        resultDiv.className = 'mt-2 small fw-bold text-muted';
+        resultDiv.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i>Verifying...';
+
+        const formData = new FormData();
+        formData.append('code', code);
+        formData.append('csrf_token', '{{ csrf_token() }}');
+
+        fetch('/visitors/api/verify-pass', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                resultDiv.className = 'mt-2 small fw-bold text-success';
+                resultDiv.innerHTML = `<i class="fa-solid fa-circle-check me-1"></i>${data.message}`;
+                setTimeout(() => window.location.reload(), 2000);
+            } else {
+                resultDiv.className = 'mt-2 small fw-bold text-danger';
+                resultDiv.innerHTML = `<i class="fa-solid fa-circle-exclamation me-1"></i>${data.message}`;
+            }
+        });
+    });
+
+    // 5. Polling for approval status changes (Guard View)
+    function pollApprovalStatuses() {
+        const badges = document.querySelectorAll('.status-badge-vms');
+        badges.forEach(badge => {
+            const entryId = badge.getAttribute('data-entry-id');
+            fetch(`/visitors/api/poll-status/${entryId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'Checked In') {
+                        badge.className = 'badge bg-success';
+                        badge.textContent = 'Inside';
+                        setTimeout(() => window.location.reload(), 1500);
+                    } else if (data.status === 'Denied') {
+                        badge.className = 'badge bg-danger';
+                        badge.textContent = 'Denied';
+                        setTimeout(() => window.location.reload(), 1500);
+                    }
+                });
+        });
+    }
+
+    setInterval(pollApprovalStatuses, 3000);
+</script>
+
+<!-- Include html5-qrcode library -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    let html5QrScanner = null;
+    const scanQrBtn = document.getElementById('scan-qr-btn');
+    const stopQrScanBtn = document.getElementById('stop-qr-scan-btn');
+    const qrReaderContainer = document.getElementById('qr-reader-container');
+    const passCodeInput = document.getElementById('pass-code-input');
+
+    if (scanQrBtn) {
+        scanQrBtn.addEventListener('click', function() {
+            qrReaderContainer.classList.remove('d-none');
+            if (!html5QrScanner) {
+                // Restrict to QR_CODE only + enable native BarcodeDetector API
+                html5QrScanner = new Html5Qrcode("qr-reader", {
+                    formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ],
+                    experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+                });
+            }
+            
+            // Responsive qrbox based on container size
+            const readerEl = document.getElementById('qr-reader');
+            const readerW = readerEl ? readerEl.clientWidth : 280;
+            const qrboxSide = Math.min(Math.floor(readerW * 0.75), 220);
+
+            const config = {
+                fps: 20,
+                qrbox: { width: qrboxSide, height: qrboxSide },
+                disableFlip: true,
+                aspectRatio: 1.0
+            };
+            html5QrScanner.start(
+                { facingMode: "environment" },
+                config,
+                onQrScanSuccess,
+                onQrScanFailure
+            ).catch(err => {
+                alert("Camera access error: " + err);
+                qrReaderContainer.classList.add('d-none');
+            });
+        });
+    }
+
+    if (stopQrScanBtn) {
+        stopQrScanBtn.addEventListener('click', stopQrScanner);
+    }
+
+    function stopQrScanner() {
+        if (html5QrScanner && html5QrScanner.isScanning) {
+            html5QrScanner.stop().then(() => {
+                qrReaderContainer.classList.add('d-none');
+            }).catch(err => {
+                console.error("Failed to stop QR scanner", err);
+            });
+        } else {
+            qrReaderContainer.classList.add('d-none');
+        }
+    }
+
+    function onQrScanSuccess(decodedText, decodedResult) {
+        passCodeInput.value = decodedText;
+        playScannerBeep();
+        stopQrScanner();
+        // Automatically trigger verification click
+        document.getElementById('verify-pass-btn').click();
+    }
+
+    function onQrScanFailure(error) {
+        // Silent fail
+    }
+
+    function playScannerBeep() {
+        try {
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = context.createOscillator();
+            const gain = context.createGain();
+            osc.frequency.setValueAtTime(900, context.currentTime); // high scan beep
+            gain.gain.setValueAtTime(0, context.currentTime);
+            gain.gain.linearRampToValueAtTime(0.15, context.currentTime + 0.01);
+            gain.gain.linearRampToValueAtTime(0, context.currentTime + 0.12);
+            osc.connect(gain);
+            gain.connect(context.destination);
+            osc.start();
+            osc.stop(context.currentTime + 0.12);
+        } catch (e) {
+            console.error("Audio beep failed", e);
+        }
+    }
+</script>
+{% endblock %}

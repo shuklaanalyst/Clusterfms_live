@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Response Detail - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('survey.list_surveys') }}">Surveys</a></li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('survey.view_responses', survey_id=survey.id) }}">Responses</a></li>
+<li class="breadcrumb-custom-item active">Response #{{ response.id }}</li>
+{% endblock %}
+
+{% block page_title %}Response Detail #{{ response.id }} <span class="text-muted fs-6 fw-normal ms-2">({{ response.ip_address or 'Anonymous' }})</span>{% endblock %}
+
+
+{% block content %}
+<style>
+    .excel-detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #cbd5e1 !important;
+        margin-bottom: 0;
+    }
+    .excel-detail-table td {
+        font-size: 0.76rem !important;
+        padding: 6px 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        vertical-align: middle;
+    }
+    .excel-label-col {
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #475569;
+        background-color: #f1f5f9 !important;
+        width: 16.66%;
+    }
+    .excel-val-col {
+        color: #1e293b;
+        background-color: #ffffff;
+        font-weight: 600;
+        width: 16.66%;
+    }
+    /* Floating action button (FAB) for Metadata Offcanvas trigger */
+    .btn-fab-info {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50% !important;
+        background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+        color: white;
+        border: none;
+        box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+        z-index: 1040;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-fab-info:hover {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 12px 30px rgba(59, 130, 246, 0.45);
+        color: white;
+    }
+    .btn-back-green {
+        background-color: #14532d !important;
+        color: #ffffff !important;
+        border: none !important;
+        transition: all 0.2s ease;
+    }
+    .btn-back-green:hover {
+        background-color: #166534 !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(22, 101, 52, 0.2);
+    }
+    
+    @media print {
+        /* Hide sidebar, navbar, buttons, footer, breadcrumbs, and FAB when printing */
+        .sidebar, .navbar, .footer, .btn, .btn-fab-info, .breadcrumb-custom, #global-action-buttons, .offcanvas {
+            display: none !important;
+        }
+        /* Remove body margins/paddings */
+        .app-wrapper, .main-content, .content-body {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        /* Style card container for flat printing */
+        .card {
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        /* Excel grid adjustments for clean monochrome contrast */
+        .excel-detail-table {
+            border: 1px solid #000000 !important;
+        }
+        .excel-detail-table td {
+            border: 1px solid #000000 !important;
+            color: #000000 !important;
+        }
+        .excel-label-col {
+            background-color: #f3f4f6 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+</style>
+
+<div class="row g-3">
+    <!-- Answers Details List in Full Width Layout -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <a href="{{ url_for('survey.view_responses', survey_id=survey.id) }}" class="btn btn-sm btn-back-green px-2.5 fw-bold" style="border-radius: 8px;">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back
+                    </a>
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="fa-solid fa-list-check text-success me-2"></i>Questions &amp; Submitted Answers
+                    </h5>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button onclick="downloadPDF()" class="btn btn-outline-danger btn-sm fw-bold px-2.5" style="border-radius: 8px;" title="Download PDF">
+                        <i class="fa-solid fa-file-pdf me-1"></i> Download PDF
+                    </button>
+                    <button onclick="window.print()" class="btn btn-outline-dark btn-sm fw-bold px-2.5" style="border-radius: 8px;" title="Print Detail">
+                        <i class="fa-solid fa-print me-1"></i> Print
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-2.5" data-bs-toggle="offcanvas" data-bs-target="#metadataDrawer" style="border-radius: 8px;">
+                        <i class="fa-solid fa-circle-info me-1"></i> Metadata
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-bordered excel-detail-table align-middle">
+                    <tbody>
+                        {% for row in grouped_rows %}
+                        <tr>
+                            {% if row | length == 1 and row[0].field_type in ('textarea', 'signature', 'address', 'file') %}
+                                <!-- Large Field spans all remaining columns -->
+                                <td class="excel-label-col" style="width: 16.66%;">{{ row[0].label }}</td>
+                                <td class="excel-val-col" colspan="5">
+                                    {% set ans = row[0] %}
+                                    {% if not ans.value %}
+                                        <em class="text-muted small"><i class="fa-solid fa-face-meh me-1 opacity-50"></i> No response</em>
+                                    {% elif ans.field_type == 'signature' %}
+                                        <div class="text-center bg-white p-1 rounded border border-light shadow-xs d-inline-block">
+                                            <img src="{{ ans.value }}" alt="Signature" style="max-height: 55px; max-width: 100%;">
+                                            <div class="text-muted text-uppercase" style="font-size: 0.58rem; margin-top: 2px; letter-spacing: 0.3px;"><i class="fa-solid fa-shield-check text-success"></i> Digitally Signed</div>
+                                        </div>
+                                    {% elif ans.field_type == 'file' %}
+                                        <a href="{{ ans.value }}" target="_blank" class="btn btn-xs btn-white border shadow-sm text-start py-1 px-2 d-inline-flex align-items-center justify-content-between" style="border-radius: 6px; background: white; max-width: 240px;">
+                                            <span class="text-primary fw-bold" style="font-size: 0.72rem;"><i class="fa-solid fa-file-arrow-down me-1"></i> Attachment</span>
+                                        </a>
+                                    {% else %}
+                                        <div style="white-space: pre-wrap; word-break: break-word;">{{ ans.value }}</div>
+                                    {% endif %}
+                                </td>
+                            {% else %}
+                                <!-- 3 Fields per row (6 columns) -->
+                                {% for ans in row %}
+                                <td class="excel-label-col" style="width: 16.66%;">{{ ans.label }}</td>
+                                <td class="excel-val-col" style="width: 16.66%;">
+                                    {% if not ans.value %}
+                                        <em class="text-muted small"><i class="fa-solid fa-face-meh me-1 opacity-50"></i> No response</em>
+                                    {% elif ans.field_type == 'rating' %}
+                                        <div class="d-flex gap-0.5 align-items-center">
+                                            {% set rating_val = (ans.value | int) if ans.value else 0 %}
+                                            {% for i in range(1, 6) %}
+                                                {% if i <= rating_val %}
+                                                    <i class="fa-solid fa-star text-warning" style="font-size: 0.75rem;"></i>
+                                                {% else %}
+                                                    <i class="fa-regular fa-star text-muted opacity-40" style="font-size: 0.75rem;"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="ms-1 fw-bold text-dark" style="font-size: 0.7rem;">{{ ans.value }}</span>
+                                        </div>
+                                    {% elif ans.field_type == 'yes_no' %}
+                                        {% if ans.value == 'Yes' %}
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill" style="font-size: 0.65rem;"><i class="fa-solid fa-circle-check me-0.5"></i> Yes</span>
+                                        {% else %}
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5 rounded-pill" style="font-size: 0.65rem;"><i class="fa-solid fa-circle-xmark me-0.5"></i> No</span>
+                                        {% endif %}
+                                    {% elif ans.field_type == 'checkbox' or ans.field_type == 'multiselect' %}
+                                        {% if ans.value is iterable and ans.value is not string %}
+                                            <div class="d-flex flex-wrap gap-1">
+                                                {% for v in ans.value %}
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-0.5" style="font-size: 0.65rem; border-radius: 4px;">{{ v }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            {{ ans.value }}
+                                        {% endif %}
+                                    {% else %}
+                                        <div style="word-break: break-word;">{{ ans.value }}</div>
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                                
+                                <!-- Padding columns if row has less than 3 fields -->
+                                {% if row | length == 1 %}
+                                <td class="excel-label-col" style="width: 16.66%;"></td>
+                                <td class="excel-val-col" style="width: 16.66%;"></td>
+                                <td class="excel-label-col" style="width: 16.66%;"></td>
+                                <td class="excel-val-col" style="width: 16.66%;"></td>
+                                {% elif row | length == 2 %}
+                                <td class="excel-label-col" style="width: 16.66%;"></td>
+                                <td class="excel-val-col" style="width: 16.66%;"></td>
+                                {% endif %}
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                        
+                        <!-- Submission Details Section Divider (Included in PDF & Print outputs) -->
+                        <tr>
+                            <td colspan="6" class="excel-label-col text-center fw-bold py-2" style="background-color: #e2e8f0 !important; font-size: 0.76rem; letter-spacing: 1px;">Submission Details &amp; Metadata</td>
+                        </tr>
+                        <tr>
+                            <td class="excel-label-col" style="width: 16.66%;">Submitted At</td>
+                            <td class="excel-val-col" style="width: 16.66%;">{{ response.submission_date | localtime }}</td>
+                            <td class="excel-label-col" style="width: 16.66%;">IP Address</td>
+                            <td class="excel-val-col" style="width: 16.66%;">{{ response.ip_address or 'Anonymous' }}</td>
+                            <td class="excel-label-col" style="width: 16.66%;">Device Type</td>
+                            <td class="excel-val-col" style="width: 16.66%;">{{ response.device or 'Unknown' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="excel-label-col" style="width: 16.66%;">Browser / OS</td>
+                            <td class="excel-val-col" style="width: 16.66%;">{{ response.browser or 'Unknown' }}</td>
+                            <td class="excel-label-col" style="width: 16.66%;">Full User Agent</td>
+                            <td class="excel-val-col" colspan="3" style="font-family: monospace; font-size: 0.68rem; line-height: 1.35;">{{ response.user_agent or 'N/A' }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Action Button (FAB) for Metadata Drawer -->
+<button type="button" class="btn btn-fab-info shadow-lg" data-bs-toggle="offcanvas" data-bs-target="#metadataDrawer" title="View Submission Info">
+    <i class="fa-solid fa-circle-info fs-3"></i>
+</button>
+
+<!-- Offcanvas Sidebar Drawer for Submission Metadata -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="metadataDrawer" aria-labelledby="metadataDrawerLabel" style="border-top-left-radius: 16px; border-bottom-left-radius: 16px; width: 380px;">
+    <div class="offcanvas-header bg-light border-bottom p-3">
+        <h5 class="offcanvas-title fw-bold text-dark" id="metadataDrawerLabel"><i class="fa-solid fa-circle-info text-primary me-2"></i>Submission Details</h5>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-4">
+        <p class="text-muted small mb-4">Metadata recorded at the moment of public survey submission:</p>
+        
+        <div class="d-flex flex-column gap-3.5">
+            <!-- Survey Name -->
+            <div class="p-3 bg-light-subtle border rounded-3">
+                <div class="text-muted small fw-semibold mb-1"><i class="fa-solid fa-square-poll-vertical me-1"></i> Survey Title</div>
+                <div class="fw-bold text-dark">{{ survey.name }}</div>
+            </div>
+            
+            <!-- Date Time -->
+            <div class="p-3 bg-light-subtle border rounded-3">
+                <div class="text-muted small fw-semibold mb-1"><i class="fa-solid fa-calendar-check me-1"></i> Submitted At</div>
+                <div class="fw-bold text-dark">{{ response.submission_date | localtime }}</div>
+            </div>
+
+            <!-- IP Address -->
+            <div class="p-3 bg-light-subtle border rounded-3">
+                <div class="text-muted small fw-semibold mb-1"><i class="fa-solid fa-globe me-1"></i> IP Address</div>
+                <div class="fw-bold text-dark">{{ response.ip_address or 'Anonymous' }}</div>
+            </div>
+
+            <!-- Browser and OS -->
+            <div class="p-3 bg-light-subtle border rounded-3">
+                <div class="text-muted small fw-semibold mb-1"><i class="fa-solid fa-window-restore me-1"></i> Browser / OS</div>
+                <div class="fw-bold text-dark">{{ response.browser or 'Unknown' }}</div>
+            </div>
+
+            <!-- Device Type -->
+            <div class="p-3 bg-light-subtle border rounded-3">
+                <div class="text-muted small fw-semibold mb-1"><i class="fa-solid fa-mobile-screen-button me-1"></i> Device</div>
+                <div class="fw-bold text-dark">{{ response.device or 'Unknown' }}</div>
+            </div>
+
+            <!-- User Agent -->
+            {% if response.user_agent %}
+            <div class="p-3 bg-light-subtle border rounded-3">
+                <div class="text-muted small fw-semibold mb-1"><i class="fa-solid fa-user-gear me-1"></i> Full User Agent</div>
+                <div class="font-monospace text-dark text-break small" style="font-size: 0.72rem; line-height: 1.4;">{{ response.user_agent }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- html2pdf.js CDN library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    function downloadPDF() {
+        const element = document.querySelector('.excel-detail-table');
+        const opt = {
+            margin:       [10, 10, 10, 10],
+            filename:     'Response_Detail_{{ response.id }}.pdf',
+            image:        { type: 'jpeg', quality: 0.98 },
+            html2canvas:  { scale: 2, useCORS: true },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        };
+        
+        // Generate PDF directly in client-side using html2pdf
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+{% endblock %}

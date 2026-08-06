@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Survey Dashboard - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('survey.list_surveys') }}">Surveys</a></li>
+<li class="breadcrumb-custom-item active">Dashboard</li>
+{% endblock %}
+
+{% block page_title %}Survey Overview & Analytics{% endblock %}
+
+{% block content %}
+<style>
+    .analytics-card {
+        border: 1px solid #f1f5f9;
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.015);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .analytics-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.035);
+    }
+    .analytics-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+    .accent-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+    }
+</style>
+
+<div class="row g-3 mb-4">
+    <!-- Stat 1: Total Surveys -->
+    <div class="col-6 col-lg-3">
+        <div class="card analytics-card p-3">
+            <div class="accent-bar" style="background: linear-gradient(90deg, #3b82f6, #60a5fa);"></div>
+            <div class="d-flex align-items-center justify-content-between mb-3 mt-1">
+                <span class="text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Total Surveys</span>
+                <div class="analytics-icon-wrapper" style="background-color: #eff6ff; color: #3b82f6;">
+                    <i class="fa-solid fa-square-poll-vertical"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1 text-dark">{{ total_surveys }}</h2>
+            <div class="text-muted small"><i class="fa-solid fa-folder me-1 text-primary"></i>Configured surveys</div>
+        </div>
+    </div>
+    
+    <!-- Stat 2: Active Surveys -->
+    <div class="col-6 col-lg-3">
+        <div class="card analytics-card p-3">
+            <div class="accent-bar" style="background: linear-gradient(90deg, #10b981, #34d399);"></div>
+            <div class="d-flex align-items-center justify-content-between mb-3 mt-1">
+                <span class="text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Active</span>
+                <div class="analytics-icon-wrapper" style="background-color: #ecfdf5; color: #10b981;">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1 text-dark">{{ active_surveys }}</h2>
+            <div class="text-muted small"><i class="fa-solid fa-circle-play me-1 text-success"></i>Accepting responses</div>
+        </div>
+    </div>
+
+    <!-- Stat 3: Total Responses -->
+    <div class="col-6 col-lg-3">
+        <div class="card analytics-card p-3">
+            <div class="accent-bar" style="background: linear-gradient(90deg, #8b5cf6, #a78bfa);"></div>
+            <div class="d-flex align-items-center justify-content-between mb-3 mt-1">
+                <span class="text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Responses</span>
+                <div class="analytics-icon-wrapper" style="background-color: #f5f3ff; color: #8b5cf6;">
+                    <i class="fa-solid fa-reply-all"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1 text-dark">{{ total_responses }}</h2>
+            <div class="text-muted small"><i class="fa-solid fa-people-group me-1 text-purple" style="color: #8b5cf6;"></i>Total submissions</div>
+        </div>
+    </div>
+
+    <!-- Stat 4: Today's Responses -->
+    <div class="col-6 col-lg-3">
+        <div class="card analytics-card p-3">
+            <div class="accent-bar" style="background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+            <div class="d-flex align-items-center justify-content-between mb-3 mt-1">
+                <span class="text-muted fw-bold small text-uppercase" style="letter-spacing: 0.5px;">Today</span>
+                <div class="analytics-icon-wrapper" style="background-color: #fffbeb; color: #f59e0b;">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+            </div>
+            <h2 class="fw-bold mb-1 text-dark">{{ today_responses }}</h2>
+            <div class="text-muted small"><i class="fa-solid fa-bolt me-1 text-warning"></i>Recent activity</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Chart 1: Submission Trend -->
+    <div class="col-12 col-lg-8">
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+            <h6 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-line text-primary me-2"></i>Submission Trend (Last 7 Days)</h6>
+            <div style="height: 300px; position: relative;">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Distribution per Survey -->
+    <div class="col-12 col-lg-4">
+        <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+            <h6 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-bar text-success me-2"></i>Response Distribution</h6>
+            <div style="height: 300px; position: relative;">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    $(document).ready(function() {
+        $.ajax({
+            url: "{{ url_for('survey.dashboard_chart_data') }}",
+            method: "GET",
+            success: function(data) {
+                // Initialize Trend Chart
+                const ctxTrend = document.getElementById('trendChart').getContext('2d');
+                new Chart(ctxTrend, {
+                    type: 'line',
+                    data: {
+                        labels: data.trend.labels,
+                        datasets: [{
+                            label: 'Submissions',
+                            data: data.trend.data,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#3b82f6',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 1.5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 10 } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1, font: { size: 10 } },
+                                grid: { color: '#f1f5f9' }
+                            }
+                        }
+                    }
+                });
+
+                // Initialize Distribution Chart
+                const ctxDist = document.getElementById('distributionChart').getContext('2d');
+                new Chart(ctxDist, {
+                    type: 'bar',
+                    data: {
+                        labels: data.distribution.labels,
+                        datasets: [{
+                            label: 'Responses',
+                            data: data.distribution.data,
+                            backgroundColor: '#10b981',
+                            borderRadius: 6,
+                            barThickness: 24
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 10 } }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                ticks: { stepSize: 1, font: { size: 10 } },
+                                grid: { color: '#f1f5f9' }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

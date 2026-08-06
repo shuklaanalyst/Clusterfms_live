@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnostics - Smart Attendance Integration{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ─── Top-level page tabs ─── */
+    .page-tabs .nav-link {
+        color: #57606a;
+        border: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+        padding: 10px 22px;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        transition: all 0.2s ease;
+    }
+    .page-tabs .nav-link.active {
+        color: var(--primary, #4361ee);
+        background-color: transparent;
+        border-bottom: 3px solid var(--primary, #4361ee);
+    }
+    .page-tabs .nav-link:hover {
+        color: #24292f;
+        background-color: rgba(0,0,0,0.03);
+    }
+    .font-monospace-sm {
+        font-family: var(--bs-font-monospace);
+        font-size: 0.76rem;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active">Diagnostics</li>
+{% endblock %}
+
+{% block page_title %}Diagnostics{% endblock %}
+
+{% block content %}
+    <!-- Tenant Selector for Developers -->
+    {% if tenants %}
+    <div class="card glass-card p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <label for="tenant_id_filter" class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-1"></i> Filter For Tenant:</label>
+            <select class="form-select form-select-sm" id="tenant_id_filter" style="width: auto; min-width: 250px;" onchange="window.location.href = '{{ url_for('devices.testing') }}?tab={{ active_tab }}&tenant_id=' + this.value">
+                <option value="">-- All Tenants --</option>
+                {% for t in tenants %}
+                <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.subdomain }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    {% endif %}
+
+<!-- ═══════════════ TOP-LEVEL PAGE TABS ═══════════════ -->
+<ul class="nav nav-tabs page-tabs mb-4 border-bottom" id="diagnosticsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'device-testing' %}active{% endif %}" id="tab-device-testing" data-bs-toggle="tab" data-bs-target="#pane-device-testing" type="button" role="tab">
+            <i class="fa-solid fa-flask me-1"></i> Device Testing
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if active_tab == 'device-logs' %}active{% endif %}" id="tab-device-logs" data-bs-toggle="tab" data-bs-target="#pane-device-logs" type="button" role="tab" onclick="initLogsTable()">
+            <i class="fa-solid fa-terminal me-1"></i> Device Logs
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="diagnosticsTabContent">
+    <!-- ═══════════════ TAB 1: DEVICE TESTING ═══════════════ -->
+    <div class="tab-pane fade {% if active_tab == 'device-testing' %}show active{% endif %}" id="pane-device-testing" role="tabpanel">
+        <div class="row g-4">
+            <!-- Simulator Widgets -->
+            <div class="col-lg-6">
+                <div class="card glass-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-flask text-primary me-2"></i> Connection Diagnostics</h5>
+                    <p class="text-muted small mb-3">Ping checking verifies the outbound network connection from the server to the device IP or domain endpoint.</p>
+
+                    <div class="row g-2 align-items-center mb-3">
+                        <div class="col-sm-8">
+                            <select class="form-select" id="ping_device_id">
+                                <option value="">-- Select Target Device --</option>
+                                {% for d in devices %}
+                                <option value="{{ d.id }}">{{ d.name }} (S/N: {{ d.serial_no }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="button" class="btn btn-primary w-100 fw-semibold" onclick="runPing()" style="background-color: var(--primary);">
+                                <i class="fa-solid fa-wifi me-1"></i> Ping Check
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 align-items-center">
+                        <div class="col-sm-8">
+                            <select class="form-select" id="heartbeat_device_id">
+                                <option value="">-- Select Target Device --</option>
+                                {% for d in devices %}
+                                <option value="{{ d.id }}">{{ d.name }} (S/N: {{ d.serial_no }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="button" class="btn btn-outline-primary w-100 fw-semibold" onclick="runHeartbeat()">
+                                <i class="fa-solid fa-heartpulse me-1"></i> Send Heartbeat
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card p-4">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-cloud-arrow-up text-primary me-2"></i> Sync &amp; Mappings Simulator</h5>
+                    <p class="text-muted small mb-4">Simulate operations like reading attendance records or writing resident credentials directly to devices.</p>
+
+                    <!-- Read Logs -->
+                    <div class="border-bottom pb-3 mb-3">
+                        <span class="fw-bold text-dark d-block mb-1.5" style="font-size: 0.82rem;">1. Simulated Attendance Poll</span>
+                        <div class="row g-2">
+                            <div class="col-sm-8">
+                                <select class="form-select" id="poll_device_id">
+                                    <option value="">-- Select Target Device --</option>
+                                    {% for d in devices %}
+                                    <option value="{{ d.id }}">{{ d.name }} (S/N: {{ d.serial_no }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-sm-4">
+                                <button type="button" class="btn btn-sm btn-outline-primary w-100 fw-semibold h-100" onclick="pollAttendance()">
+                                    <i class="fa-solid fa-download me-1"></i> Poll Records
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload User -->
+                    <div>
+                        <span class="fw-bold text-dark d-block mb-1.5" style="font-size: 0.82rem;">2. Register Biometric Template</span>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <select class="form-select select2" id="write_resident_id" data-placeholder="-- Choose Resident --">
+                                    <option value="">-- Choose Resident --</option>
+                                    {% for r in residents %}
+                                    <option value="{{ r.id }}">{{ r.name }} (ID: {{ r.id }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <select class="form-select mb-2" id="write_device_id">
+                                    <option value="">-- Choose Device --</option>
+                                    {% for d in devices %}
+                                    <option value="{{ d.id }}">{{ d.name }} (S/N: {{ d.serial_no }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12 mt-1">
+                                <button type="button" class="btn btn-sm btn-outline-success w-100 fw-semibold" onclick="writeUser()">
+                                    <i class="fa-solid fa-user-plus me-1"></i> Upload Template to Device
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnostic Terminal / Console -->
+            <div class="col-lg-6">
+                <div class="card glass-card p-4 h-100 d-flex flex-column">
+                    <h5 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-terminal text-primary me-2"></i> Diagnostics Terminal Console</h5>
+                    <p class="text-muted small mb-3">Live transaction tracking and terminal diagnostics logging window.</p>
+
+                    <div class="bg-dark text-success p-3 rounded font-monospace flex-grow-1 overflow-y-auto mb-3" id="terminal-console" style="min-height: 280px; max-height: 400px; font-size: 0.82rem; border: 1px solid #22c55e;">
+                        <div class="text-muted">[Terminal Initialized at {{ now.strftime('%H:%M:%S') }}]</div>
+                        <div class="text-muted">Awaiting test instructions...</div>
+                    </div>
+
+                    <button type="button" class="btn btn-sm btn-outline-secondary w-100 fw-semibold" onclick="clearConsole()">
+                        <i class="fa-solid fa-eraser me-1"></i> Clear Console Screen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TAB 2: DEVICE LOGS ═══════════════ -->
+    <div class="tab-pane fade {% if active_tab == 'device-logs' %}show active{% endif %}" id="pane-device-logs" role="tabpanel">
+        <div class="card glass-card">
+            <div class="card-header bg-transparent border-0 pt-3 px-4 pb-0">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-terminal text-primary me-2"></i> Raw API &amp; Connection Transactions</h6>
+            </div>
+
+            <div class="card-body px-4 py-3">
+                <div class="table-responsive">
+                    <table class="table table-xls align-middle" id="raw-logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Device / Serial No</th>
+                                <th>Log Type</th>
+                                <th>Direction</th>
+                                <th>Latency</th>
+                                <th>Status</th>
+                                <th>Diagnostics Message</th>
+                                <th class="no-sort">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in device_logs_list %}
+                            <tr>
+                                <td class="small">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>
+                                    {% if log.device %}
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-semibold text-dark">{{ log.device.name }}</span>
+                                        <small class="text-muted small">S/N: {{ log.device.serial_no }}</small>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted small">System level</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="badge bg-light text-dark border fw-semibold">{{ log.log_type }}</span></td>
+                                <td>
+                                    {% if log.direction == 'Inbound' %}
+                                    <span class="badge bg-secondary text-white"><i class="fa-solid fa-arrow-left me-1"></i> Inbound</span>
+                                    {% else %}
+                                    <span class="badge bg-light text-secondary border"><i class="fa-solid fa-arrow-right me-1"></i> Outbound</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if log.response_time_ms %}
+                                    <span class="fw-semibold text-dark">{{ log.response_time_ms }} ms</span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if log.status == 'Success' %}
+                                    <span class="badge bg-success text-white"><i class="fa-solid fa-circle-check"></i> Success</span>
+                                    {% else %}
+                                    <span class="badge bg-danger text-white"><i class="fa-solid fa-triangle-exclamation"></i> Failed</span>
+                                    {% endif %}
+                                </td>
+                                <td class="small">
+                                    {% if log.error_message %}
+                                    <span class="text-danger fw-semibold">{{ log.error_message }}</span>
+                                    {% elif log.log_type == 'Heartbeat' %}
+                                    <span class="text-muted">Keepalive Ping Received</span>
+                                    {% elif log.log_type == 'Connection' %}
+                                    <span class="text-success">Device responded Online</span>
+                                    {% else %}
+                                    <span class="text-muted">Transaction Mapped</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if log.payload %}
+                                    <button type="button" class="btn btn-sm btn-outline-primary px-2 py-0.5" style="border-radius: 4px; font-size: 0.7rem; line-height: 1.2;" onclick="showPayload(this)" data-payload="{{ log.payload | escape }}">
+                                        <i class="fa-solid fa-eye me-1"></i> Payload
+                                    </button>
+                                    {% else %}
+                                    <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Viewer -->
+        <div class="modal fade" id="payloadModal" tabindex="-1" aria-labelledby="payloadModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content glass-card p-2">
+                    <div class="modal-header border-0 pb-1">
+                        <h6 class="modal-title fw-bold text-dark" id="payloadModalLabel"><i class="fa-solid fa-code text-primary me-2"></i> Raw Payload Details</h6>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body bg-dark text-success p-3 rounded font-monospace-sm" style="max-height: 480px; overflow-y: auto;">
+                        <pre class="m-0" id="raw-payload-content" style="white-space: pre-wrap; word-break: break-all;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ═══════════════════════════════════════════
+    //  DEVICE TESTING LOGIC
+    // ═══════════════════════════════════════════
+
+    function logToConsole(text, level='info') {
+        const consoleEl = document.getElementById('terminal-console');
+        const timestamp = new Date().toLocaleTimeString();
+        let color = '#22c55e';
+        if (level === 'error') color = '#ef4444';
+        else if (level === 'warn') color = '#eab308';
+        else if (level === 'debug') color = '#94a3b8';
+        const logItem = document.createElement('div');
+        logItem.style.color = color;
+        logItem.innerHTML = `[${timestamp}] <span class="fw-bold">${level.toUpperCase()}:</span> ${text}`;
+        consoleEl.appendChild(logItem);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function clearConsole() {
+        document.getElementById('terminal-console').innerHTML = '<div class="text-muted">[Console Cleared]</div>';
+    }
+
+    function runPing() {
+        const deviceId = document.getElementById('ping_device_id').value;
+        if (!deviceId) { alert('Please select a target device.'); return; }
+        logToConsole(`Sending ICMP Ping check to device ID: ${deviceId}...`, 'debug');
+        $.ajax({
+            url: `/devices/api/test-connection/${deviceId}`,
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token() }}' },
+            success: function(response) {
+                if (response.status === 'success') {
+                    logToConsole(`Ping successful! Response received in ${response.latency_ms}ms. Device Status is [${response.device_status}].`, 'info');
+                } else {
+                    logToConsole(`Ping Failed. Error: ${response.message}`, 'error');
+                }
+            },
+            error: function() { logToConsole('Connection diagnostics timed out or server refused to respond.', 'error'); }
+        });
+    }
+
+    function runHeartbeat() {
+        const deviceId = document.getElementById('heartbeat_device_id').value;
+        if (!deviceId) { alert('Please select a target device.'); return; }
+        logToConsole(`Listening for simulated keepalive heartbeat packet from device ID: ${deviceId}...`, 'debug');
+        $.ajax({
+            url: `/devices/api/heartbeat/${deviceId}`,
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token() }}' },
+            success: function(response) {
+                logToConsole(`Heartbeat packet confirmed. Device updated to ${response.device_status}. Details: ${response.message}`, 'info');
+            },
+            error: function() { logToConsole('Failed to process incoming heartbeat diagnostic packet.', 'error'); }
+        });
+    }
+
+    function pollAttendance() {
+        const deviceId = document.getElementById('poll_device_id').value;
+        if (!deviceId) { alert('Please select a target device.'); return; }
+        logToConsole(`Initiating transaction log poll on device ID: ${deviceId}...`, 'debug');
+        $.ajax({
+            url: `/devices/api/read-attendance/${deviceId}`,
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token() }}' },
+            success: function(response) {
+                if (response.status === 'success') logToConsole(`Poll completed. Mapped payload: ${response.message}`, 'info');
+                else logToConsole(`Log poll failed: ${response.message}`, 'error');
+            },
+            error: function() { logToConsole('Failed to communicate with polling endpoint.', 'error'); }
+        });
+    }
+
+    function writeUser() {
+        const residentId = document.getElementById('write_resident_id').value;
+        const deviceId = document.getElementById('write_device_id').value;
+        if (!residentId || !deviceId) { alert('Please select both a Resident and a Target Device.'); return; }
+        logToConsole(`Uploading resident ID: ${residentId} card & biometric data templates onto device: ${deviceId}...`, 'debug');
+        $.ajax({
+            url: `/devices/api/write-user/${deviceId}`,
+            method: 'POST',
+            data: { resident_id: residentId },
+            headers: { 'X-CSRFToken': '{{ csrf_token() }}' },
+            success: function(response) {
+                if (response.status === 'success') logToConsole(`Template upload status: [SUCCESS]. ${response.message}`, 'info');
+                else logToConsole(`Template upload status: [FAILED]. Details: ${response.message}`, 'error');
+            },
+            error: function() { logToConsole('Failed to complete database write operation onto device memory.', 'error'); }
+        });
+    }
+
+    // ═══════════════════════════════════════════
+    //  DEVICE LOGS LOGIC
+    // ═══════════════════════════════════════════
+
+    let logsTableInitialized = false;
+    function initLogsTable() {
+        if (logsTableInitialized) return;
+        logsTableInitialized = true;
+        setTimeout(function() {
+            if (!$.fn.DataTable.isDataTable('#raw-logs-table')) {
+                $('#raw-logs-table').DataTable({
+                    "order": [[ 0, "desc" ]],
+                    "pageLength": 15,
+                    "columnDefs": [
+                        { "targets": 'no-sort', "orderable": false }
+                    ]
+                });
+            }
+        }, 100);
+    }
+
+    // Initialize logs table if it's the active tab on page load
+    $(document).ready(function() {
+        if ('{{ active_tab }}' === 'device-logs') {
+            initLogsTable();
+        }
+    });
+
+    function showPayload(button) {
+        let payload = $(button).attr('data-payload');
+        try { const parsed = JSON.parse(payload); payload = JSON.stringify(parsed, null, 2); } catch (e) {}
+        $('#raw-payload-content').text(payload);
+        const modal = new bootstrap.Modal(document.getElementById('payloadModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}

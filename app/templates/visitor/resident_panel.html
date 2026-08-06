@@ -1,0 +1,922 @@
+{% extends "base.html" %}
+
+{% block title %}Resident Visitor Panel - Clubhouse{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-custom-item active">Visitor Panel</li>
+{% endblock %}
+
+{% block page_title %}Resident Visitor Console{% endblock %}
+
+{% block content %}
+<!-- Audio Ringing Controller & Modal -->
+<div class="row g-3">
+    <!-- Active Ringing Alert / Pending Approvals -->
+    <div class="col-12 d-none" id="ringing-alert-box">
+        <div class="card bg-danger text-white border-0 shadow-lg p-4 mb-3" style="border-radius:16px; background: linear-gradient(135deg, #ef4444, #b91c1c) !important; animation: pulse 1.5s infinite;">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <img id="ringing-visitor-photo" src="" alt="Visitor Photo" class="rounded border border-2 border-white d-none shadow-sm" style="width: 55px; height: 55px; object-fit: cover; flex-shrink: 0;">
+                    <div style="width: 55px; height: 55px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; animation: ring-shake 0.5s infinite; flex-shrink: 0;" id="ringing-phone-icon">
+                        <i class="fa-solid fa-phone-volume fs-4 text-white"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold text-white">Incoming Gate Approval Request!</h4>
+                        <p class="mb-0 text-white-50 small" id="ringing-visitor-details">Visitor is waiting at the main gate</p>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button class="btn btn-warning fw-bold px-4 py-2" id="mute-ring-btn" onclick="toggleMuteRing()" style="border-radius:10px;">
+                        <i class="fa-solid fa-volume-xmark me-1"></i> Mute Ring
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs Navigation -->
+<ul class="nav nav-tabs nav-tabs-custom mb-4" id="vms-tabs" role="tablist" style="border-bottom: 2px solid var(--border-color);">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-bold px-4 py-2.5 text-uppercase" id="tab-awaiting" data-bs-toggle="tab" data-bs-target="#pane-awaiting" type="button" role="tab" aria-selected="true" style="font-size: 0.85rem; letter-spacing: 0.05em;">
+            <i class="fa-solid fa-bell-ring text-danger me-2"></i>Awaiting Approval
+            <span class="badge bg-danger ms-2 rounded-pill" id="pending-count-badge">0</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold px-4 py-2.5 text-uppercase" id="tab-dashboard" data-bs-toggle="tab" data-bs-target="#pane-dashboard" type="button" role="tab" aria-selected="false" style="font-size: 0.85rem; letter-spacing: 0.05em;">
+            <i class="fa-solid fa-gauge text-primary me-2"></i>Dashboard
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold px-4 py-2.5 text-uppercase" id="tab-create" data-bs-toggle="tab" data-bs-target="#pane-create" type="button" role="tab" aria-selected="false" style="font-size: 0.85rem; letter-spacing: 0.05em;">
+            <i class="fa-solid fa-square-plus text-success me-2"></i>Create Visitor Pass
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link fw-bold px-4 py-2.5 text-uppercase" id="tab-history" data-bs-toggle="tab" data-bs-target="#pane-history" type="button" role="tab" aria-selected="false" style="font-size: 0.85rem; letter-spacing: 0.05em;">
+            <i class="fa-solid fa-clock-history text-secondary me-2"></i>Approval &amp; Ring Audit History
+        </button>
+    </li>
+</ul>
+
+<!-- Tabs Content -->
+<div class="tab-content" id="vms-tab-content">
+    
+    <!-- Tab 1: Awaiting Approval -->
+    <div class="tab-pane fade show active" id="pane-awaiting" role="tabpanel" aria-labelledby="tab-awaiting">
+        <div class="card shadow-sm border-0" style="border-radius:16px; overflow:hidden;">
+            <div class="card-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-bell-ring me-2 text-danger animate-pulse"></i>Visitor Approvals Awaiting Response</h5>
+            </div>
+            <div class="card-body p-0" id="pending-approvals-list" style="min-height: 200px;">
+                <div class="p-5 text-center text-muted" id="no-approvals-msg">
+                    <i class="fa-solid fa-shield-check fs-1 text-success mb-3"></i>
+                    <p class="mb-0 fw-semibold">No visitors waiting for approval.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 2: Dashboard -->
+    <div class="tab-pane fade" id="pane-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+        <div class="row g-3">
+            <!-- Left Column: 8 KPI Cards (Golden Ratio 5/12 ≈ 41.7% width) -->
+            <div class="col-lg-5">
+                <div class="row g-2">
+                    <!-- 1. Expected Today -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #0284c7, #0369a1); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-calendar-day"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Expected Today</div>
+                                    <div class="fs-4 fw-bold mb-0">{{ expected_today }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Active Inside -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #10b981, #047857); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-door-open"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Active Inside</div>
+                                    <div class="fs-4 fw-bold mb-0">{{ active_inside }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Approved Passes -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #6366f1, #4338ca); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-ticket-simple"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Approved Passes</div>
+                                    <div class="fs-4 fw-bold mb-0">{{ approved_passes_count }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Pending Approvals -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #f59e0b, #d97706); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Pending Approvals</div>
+                                    <div class="fs-4 fw-bold mb-0" id="kpi-pending-approvals">{{ pending_approvals_count }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Rejected Requests -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #ef4444, #b91c1c); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-circle-xmark"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Rejected Requests</div>
+                                    <div class="fs-4 fw-bold mb-0">{{ rejected_count }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Total This Month -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #ec4899, #be185d); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Total This Month</div>
+                                    <div class="fs-4 fw-bold mb-0">{{ visitors_this_month }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 7. Frequent Visitors -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-star"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Frequent Guests</div>
+                                    <div class="fs-4 fw-bold mb-0">{{ frequent_count }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8. Expiring Today -->
+                    <div class="col-6">
+                        <div class="card border-0 shadow-sm text-white" style="border-radius:12px; background: linear-gradient(135deg, #14b8a6, #0f766e); min-height: 120px;">
+                            <div class="card-body p-2.5 d-flex align-items-center gap-2">
+                                <div class="rounded-3 bg-white bg-opacity-15 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 1.1rem; flex-shrink: 0;">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-white text-opacity-75 text-uppercase text-truncate" style="letter-spacing: 0.05em; font-size: 0.65rem;">Expiring Today</div>
+                                    <div class="fs-4 fw-bold mb-0">{{ expiring_today }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: 7 Days Bar Chart (Golden Ratio 7/12 ≈ 58.3% width) -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm h-100" style="border-radius:16px; overflow:hidden; display: flex; flex-direction: column;">
+                    <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0 text-dark">
+                            <i class="fa-solid fa-chart-column me-2 text-primary"></i>Visitor Activity — Last 7 Days
+                        </h5>
+                        <span class="badge bg-primary-subtle text-primary border rounded-pill" style="font-size:0.7rem;">Daily</span>
+                    </div>
+                    <div class="card-body p-3 d-flex align-items-center justify-content-center flex-grow-1" style="min-height:430px;">
+                        <canvas id="visitorBarChart" style="max-height: 400px; width: 100%; height: 100%;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: Create Visitor Pass -->
+    <div class="tab-pane fade" id="pane-create" role="tabpanel" aria-labelledby="tab-create">
+        <div class="row g-3">
+            <!-- Left Side: Create Form (30% width) -->
+            <div class="col-lg-4" style="width: 30%;">
+                <div class="card shadow-sm border-0 h-100" style="border-radius:16px;">
+                    <div class="card-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-square-plus me-2 text-primary"></i>Create Pre-Approved Pass</h6>
+                        <button type="submit" form="create-pass-form" class="btn btn-primary px-3 fw-bold shadow-sm" style="border-radius:8px; font-size:0.8rem;">
+                            <i class="fa-solid fa-qrcode me-1.5"></i>Generate Pass
+                        </button>
+                    </div>
+                    
+                    <form id="create-pass-form" method="POST" action="{{ url_for('visitor.create_preapproval') }}" class="card-body p-3 bg-light bg-opacity-50">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="generate_type" value="both">
+                        <div class="row g-2">
+                            {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                            <div class="col-12 autocomplete-wrap mb-1">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;"><i class="fa-solid fa-magnifying-glass me-1"></i>Select Flat &amp; Resident <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control border-2" id="flat-search-input" placeholder="Type flat or resident name..." required autocomplete="off" style="border-radius:8px; font-size:0.8rem; padding: 6px 10px;">
+                                <div class="autocomplete-results" id="search-results"></div>
+                                <input type="hidden" name="resident_id" id="resident_id">
+                            </div>
+                            {% endif %}
+                            
+                            <div class="col-12 mb-1">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Visitor Full Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="visitor_name" required placeholder="Guest Name" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                            </div>
+                            <div class="col-12 mb-1">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Mobile Number <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" name="mobile" required placeholder="10-digit number" pattern="[0-9]{10}" title="Please enter a 10-digit mobile number." oninput="this.value = this.value.replace(/[^0-9]/g, '').substring(0, 10);" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                            </div>
+                            <div class="col-12 mb-1">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Pass Type</label>
+                                <select class="form-select" name="pass_type" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                                    <option value="One Time">One Time (Single Entry)</option>
+                                    <option value="Frequent">Frequent Visitor</option>
+                                    <option value="Multiple">Multiple Entries</option>
+                                    <option value="Family Guest">Family Guest</option>
+                                    <option value="Event Guest">Event / Party Guest</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-6 mb-1">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Visit Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="visit_date" required id="pass-visit-date" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                            </div>
+                            <div class="col-6 mb-1">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Visit Time</label>
+                                <input type="time" class="form-control" name="visit_time" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                            </div>
+                            
+                            <div class="col-12 mb-1 d-none" id="expiry-date-container">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Expiry Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control border border-danger border-2" name="expiry_date" id="pass-expiry-date" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                            </div>
+                            <div class="col-12 mb-1">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Purpose of Visit</label>
+                                <select class="form-select" name="purpose" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                                    {% for p in purposes %}
+                                        <option value="{{ p }}" {% if p == 'Meeting' %}selected{% endif %}>{{ p }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small text-dark mb-0.5" style="font-size:0.75rem;">Host Remarks (Optional)</label>
+                                <input type="text" class="form-control" name="remarks" placeholder="Optional guard instructions" style="font-size:0.8rem; border-radius:8px; padding: 6px 10px;">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Side: Active Passes Table (70% width) -->
+            <div class="col-lg-8" style="width: 70%;">
+                <div class="card shadow-sm border-0 h-100" style="border-radius:16px;">
+                    <div class="card-header bg-white p-3 border-bottom">
+                        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-ticket-simple me-2 text-primary"></i>Active Pre-Approved Visitor Passes</h6>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle mb-0" id="activePassesTable" style="font-size: 0.75rem; width: 100%;">
+                                <thead class="table-light text-secondary">
+                                    <tr>
+                                        <th style="width: 160px; min-width: 160px;">Visitor Name</th>
+                                        <th>Pass Type</th>
+                                        <th>Mobile</th>
+                                        <th>Visit Date</th>
+                                        <th>Expiry Time</th>
+                                        <th class="text-center">OTP Code</th>
+                                        <th class="text-center" style="width: 60px;">Share</th>
+                                        <th class="text-center" style="width: 140px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if qr_passes or otp_passes %}
+                                        {% set combined_passes = (qr_passes + otp_passes) %}
+                                        {% for p in combined_passes %}
+                                            <tr>
+                                                <td class="fw-bold text-dark">{{ p.visitor_name }}</td>
+                                                <td>
+                                                     <span class="badge {% if p.qr_code_token is defined %}bg-primary-subtle text-primary border{% else %}bg-warning-subtle text-warning border{% endif %} px-2 py-0.5 rounded-pill" style="font-size: 0.62rem;">
+                                                         {% if p.pass_type == 'One Time' %}One-Time Entry
+                                                         {% elif p.pass_type == 'Frequent' %}Frequent Visitor
+                                                         {% elif p.pass_type == 'Multiple' %}Multiple Entries
+                                                         {% elif p.pass_type == 'Family Guest' %}Family Guest
+                                                         {% elif p.pass_type == 'Event Guest' %}Event party guest
+                                                         {% else %}{{ p.pass_type }}{% endif %}
+                                                     </span>
+                                                </td>
+                                                <td class="text-muted">{{ p.mobile or 'N/A' }}</td>
+                                                <td class="fw-semibold text-secondary">{{ p.visit_date.strftime('%b %d, %Y') }}</td>
+                                                <td class="text-danger-emphasis small">{{ p.expiry_time | localtime('%b %d, %I:%M %p') }}</td>
+                                                <td class="text-center fw-bold text-dark font-monospace" style="letter-spacing:0.05em;">{{ p.otp_code or '-' }}</td>
+                                                <td class="text-center">
+                                                    {% if p.qr_code_token is defined %}
+                                                        <button class="btn btn-sm btn-outline-success rounded-circle" style="width: 28px; height: 28px; padding:0; display:inline-flex; align-items:center; justify-content:center;" title="Share on WhatsApp" onclick="sharePass('{{ p.visitor_name }}', '{{ p.qr_code_token }}', '{{ p.otp_code }}', '{{ p.resident.name if p.resident else 'Resident' }}', '{{ p.resident.flat.flat_number if p.resident and p.resident.flat else 'N/A' }}', '{{ p.visit_date.strftime('%Y-%m-%d') }}', '{{ p.visit_time.strftime('%H:%M') if p.visit_time else 'Anytime' }}', '{{ p.secure_link }}')">
+                                                            <i class="fa-brands fa-whatsapp fs-6"></i>
+                                                        </button>
+                                                    {% else %}
+                                                        <button class="btn btn-sm btn-outline-success rounded-circle" style="width: 28px; height: 28px; padding:0; display:inline-flex; align-items:center; justify-content:center;" title="Share on WhatsApp" onclick="sharePass('{{ p.visitor_name }}', '', '{{ p.otp_code }}', '{{ p.resident.name if p.resident else 'Resident' }}', '{{ p.resident.flat.flat_number if p.resident and p.resident.flat else 'N/A' }}', '{{ p.visit_date.strftime('%Y-%m-%d') }}', '{{ p.visit_time.strftime('%H:%M') if p.visit_time else 'Anytime' }}', '')">
+                                                            <i class="fa-brands fa-whatsapp fs-6"></i>
+                                                        </button>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="d-flex align-items-center justify-content-center gap-1.5">
+                                                        <button class="btn btn-sm btn-outline-primary rounded-circle" style="width: 28px; height: 28px; padding:0; display:inline-flex; align-items:center; justify-content:center;" title="View QR Code" onclick="viewQrCode('{{ p.visitor_name }}', '{{ p.qr_code_token if p.qr_code_token is defined else '' }}', '{{ p.otp_code }}')">
+                                                            <i class="fa-solid fa-qrcode fs-6"></i>
+                                                        </button>
+                                                        {% if p.qr_code_token is defined %}
+                                                            <form action="{{ url_for('visitor.revoke_pass', pass_id=p.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to revoke this pass?');" style="display:inline-block; margin: 0;">
+                                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" style="width: 28px; height: 28px; padding:0; display:inline-flex; align-items:center; justify-content:center;" title="Revoke Pass">
+                                                                    <i class="fa-solid fa-ban fs-6"></i>
+                                                                </button>
+                                                            </form>
+                                                        {% else %}
+                                                            <form action="{{ url_for('visitor.revoke_otp_pass', pass_id=p.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to revoke this OTP pass?');" style="display:inline-block; margin: 0;">
+                                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-circle" style="width: 28px; height: 28px; padding:0; display:inline-flex; align-items:center; justify-content:center;" title="Revoke OTP Pass">
+                                                                    <i class="fa-solid fa-ban fs-6"></i>
+                                                                </button>
+                                                            </form>
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 4: Visitor Approval & Ring Audit History -->
+    <div class="tab-pane fade" id="pane-history" role="tabpanel" aria-labelledby="tab-history">
+        <div class="card shadow-sm border-0" style="border-radius:16px; overflow:hidden;">
+            <div class="card-header bg-white p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0 text-dark">
+                    <i class="fa-solid fa-clock-history me-2 text-primary"></i>Visitor Approval &amp; Ring Audit Trail
+                </h5>
+            </div>
+            <div class="card-body p-3">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0" id="auditHistoryTable" style="font-size:0.78rem; width: 100%;">
+                        <thead class="table-light text-secondary">
+                            <tr>
+                                <th style="width: 50px;">Photo</th>
+                                <th>Visitor Name</th>
+                                <th>Mobile</th>
+                                <th>Category</th>
+                                <th>Flat / Tower</th>
+                                <th>Purpose</th>
+                                <th>Gate Entry Time</th>
+                                <th>Notification Time</th>
+                                <th class="text-center">Ring Duration</th>
+                                <th class="text-center">Resident Action</th>
+                                <th>Action Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated server-side via DataTables -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set default date to today
+    document.getElementById('pass-visit-date').value = new Date().toISOString().split('T')[0];
+
+    // Toggle Expiry Date input visibility based on Pass Type selection
+    const passTypeSelect = document.querySelector('select[name="pass_type"]');
+    const expiryContainer = document.getElementById('expiry-date-container');
+    const expiryInput = document.getElementById('pass-expiry-date');
+
+    function toggleExpiryField() {
+        if (passTypeSelect && passTypeSelect.value === 'Multiple') {
+            if (expiryContainer) expiryContainer.classList.remove('d-none');
+            if (expiryInput) {
+                expiryInput.setAttribute('required', 'required');
+                if (!expiryInput.value) {
+                    const tomorrow = new Date();
+                    tomorrow.setDate(tomorrow.getDate() + 1);
+                    expiryInput.value = tomorrow.toISOString().split('T')[0];
+                }
+            }
+        } else {
+            if (expiryContainer) expiryContainer.classList.add('d-none');
+            if (expiryInput) expiryInput.removeAttribute('required');
+        }
+    }
+
+    if (passTypeSelect) {
+        passTypeSelect.addEventListener('change', toggleExpiryField);
+        // Run on page load
+        toggleExpiryField();
+    }
+
+    // --- Share Pass Functions ---
+    function sharePass(name, qrCode, otpCode, hostName, flatNo, visitDate, visitTime, secureLink) {
+        hostName = hostName || 'Resident';
+        flatNo = flatNo || 'N/A';
+        visitDate = visitDate || 'Today';
+        visitTime = visitTime || 'Anytime';
+        
+        let text = `🏡 Visitor Pass\n\nHello ${name}\n\nYour visitor pass has been generated for entry into the society.\n\nVisitor: ${name}\nHost: ${hostName}\nFlat: ${flatNo}\nVisit Date: ${visitDate}\nVisit Time: ${visitTime}\n\n`;
+        
+        if (secureLink && secureLink !== 'None' && secureLink !== 'null' && secureLink !== '') {
+            text += `QR Pass Link:\n${secureLink}\n`;
+        } else if (qrCode) {
+            text += `QR Pass Token: ${qrCode}\n`;
+        }
+        
+        if (otpCode && otpCode !== 'None' && otpCode !== 'null' && otpCode !== '') {
+            text += `OTP Pass: ${otpCode}\n`;
+        }
+        
+        text += `\n✅ You may use either the QR Code or the OTP at the Security Gate for entry. Only one of them is required.\n\nPlease keep this pass ready before reaching the gate.\n\nThank you, and have a pleasant visit!`;
+        
+        const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+        window.open(whatsappUrl, '_blank');
+    }
+
+    // --- Web Audio API Ringtone Alarm System ---
+    let audioCtx = null;
+    let ringInterval = null;
+    let isRinging = false;
+    let isMuted = false;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    // Dynamic Synthesized Telephone Ringing Sound
+    function playTelephoneRing() {
+        if (isMuted || !audioCtx) return;
+        
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const osc3 = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        osc1.frequency.setValueAtTime(440, audioCtx.currentTime);
+        osc2.frequency.setValueAtTime(480, audioCtx.currentTime);
+        osc3.frequency.setValueAtTime(520, audioCtx.currentTime);
+
+        gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+        gainNode.gain.linearRampToValueAtTime(0.6, audioCtx.currentTime + 0.05);
+        gainNode.gain.setValueAtTime(0.6, audioCtx.currentTime + 1.8);
+        gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.85);
+
+        osc1.connect(gainNode);
+        osc2.connect(gainNode);
+        osc3.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        osc1.start(); osc2.start(); osc3.start();
+        osc1.stop(audioCtx.currentTime + 1.9);
+        osc2.stop(audioCtx.currentTime + 1.9);
+        osc3.stop(audioCtx.currentTime + 1.9);
+    }
+
+    function startRingtone() {
+        if (isRinging) return;
+        initAudio();
+        isRinging = true;
+        playTelephoneRing();
+        ringInterval = setInterval(playTelephoneRing, 2500);
+    }
+
+    function stopRingtone() {
+        if (!isRinging) return;
+        clearInterval(ringInterval);
+        isRinging = false;
+    }
+
+    function toggleMuteRing() {
+        isMuted = !isMuted;
+        const muteBtn = document.getElementById('mute-ring-btn');
+        if (isMuted) {
+            stopRingtone();
+            muteBtn.className = 'btn btn-outline-light fw-bold px-4 py-2';
+            muteBtn.innerHTML = '<i class="fa-solid fa-volume-high me-1"></i> Unmute Ring';
+        } else {
+            muteBtn.className = 'btn btn-warning fw-bold px-4 py-2';
+            muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark me-1"></i> Mute Ring';
+            isRinging = false;
+            startRingtone();
+        }
+    }
+
+    // --- Polling pending visitor entry requests ---
+    function pollPendingApprovals() {
+        fetch('/visitors/api/poll-pending-approvals')
+            .then(res => res.json())
+            .then(data => {
+                const badge = document.getElementById('pending-count-badge');
+                const kpiBadge = document.getElementById('kpi-pending-approvals');
+                const list = document.getElementById('pending-approvals-list');
+                const alertBox = document.getElementById('ringing-alert-box');
+                const detailsText = document.getElementById('ringing-visitor-details');
+
+                badge.textContent = data.length;
+                if (kpiBadge) {
+                    kpiBadge.textContent = data.length;
+                }
+
+                if (data.length > 0) {
+                    const first = data[0];
+
+                    // Render dynamic awaiting approvals grid
+                    let html = '<div class="row g-3 p-3">';
+                    data.forEach(item => {
+                        html += `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card border-0 shadow-sm h-100" style="border-radius:16px; border: 1px solid var(--border-color); background: var(--bg-secondary);">
+                                    <div class="card-body p-3 d-flex flex-column justify-content-between">
+                                        <div class="d-flex gap-3 mb-3">
+                                            <img src="${item.photo_url}" alt="Visitor Photo" class="rounded border shadow-sm" style="width: 65px; height: 65px; object-fit: cover; flex-shrink: 0;">
+                                            <div class="min-w-0">
+                                                <h6 class="fw-extrabold text-dark mb-1 text-truncate">${item.visitor_name}</h6>
+                                                <p class="text-muted small mb-1" style="font-size:0.75rem;"><i class="fa-solid fa-phone me-1 text-primary"></i>${item.visitor_mobile}</p>
+                                                <span class="badge bg-primary-subtle text-primary border px-2 py-0.5 rounded-pill" style="font-size:0.62rem;">${item.visitor_type}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="small border-top border-bottom py-2 my-2 text-secondary" style="font-size:0.75rem;">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span><i class="fa-solid fa-question-circle me-1.5 text-secondary"></i>Purpose:</span>
+                                                <span class="fw-bold text-dark text-truncate">${item.purpose}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span><i class="fa-solid fa-building me-1.5 text-secondary"></i>Company:</span>
+                                                <span class="fw-bold text-dark text-truncate">${item.company}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span><i class="fa-solid fa-car me-1.5 text-secondary"></i>Vehicle:</span>
+                                                <span class="fw-bold text-dark text-truncate">${item.vehicle}</span>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span><i class="fa-solid fa-door-open me-1.5 text-secondary"></i>Flat / Tower:</span>
+                                                <span class="fw-bold text-dark">Flat ${item.flat}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="d-flex gap-2 mt-2">
+                                            <button class="btn btn-success w-50 fw-bold py-2" onclick="respondApproval(${item.entry_id}, 'Approve')" style="border-radius:8px; font-size:0.78rem;"><i class="fa-solid fa-check me-1"></i>Approve</button>
+                                            <button class="btn btn-danger w-50 fw-bold py-2" onclick="respondApproval(${item.entry_id}, 'Reject')" style="border-radius:8px; font-size:0.78rem;"><i class="fa-solid fa-xmark me-1"></i>Reject</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    list.innerHTML = html;
+
+                    // Ring window logic
+                    if (!window.localRingStartTime && data.some(item => item.is_ringing)) {
+                        window.localRingStartTime = Date.now();
+                    }
+
+                    const elapsed = window.localRingStartTime ? (Date.now() - window.localRingStartTime) : 999999;
+                    const isRingingWindow = elapsed < 12000;
+                    const ringPhoto = document.getElementById('ringing-visitor-photo');
+                    const phoneIcon = document.getElementById('ringing-phone-icon');
+                    
+                    if (isRingingWindow && data.some(item => item.is_ringing || (item.entry_id === first.entry_id))) {
+                        alertBox.classList.remove('d-none');
+                        const remaining = Math.max(0, Math.round((12000 - elapsed) / 1000));
+                        detailsText.innerHTML = `<strong>${first.visitor_name}</strong> (${first.visitor_type}) is waiting for approval. Remaining: ${remaining}s`;
+                        
+                        if (ringPhoto && phoneIcon) {
+                            ringPhoto.src = first.photo_url || '';
+                            ringPhoto.classList.remove('d-none');
+                            phoneIcon.classList.add('d-none');
+                        }
+                        
+                        startRingtone();
+                    } else {
+                        alertBox.classList.add('d-none');
+                        if (ringPhoto && phoneIcon) {
+                            ringPhoto.classList.add('d-none');
+                            phoneIcon.classList.remove('d-none');
+                        }
+                        stopRingtone();
+                    }
+                } else {
+                    alertBox.classList.add('d-none');
+                    list.innerHTML = `
+                        <div class="p-5 text-center text-muted" id="no-approvals-msg">
+                            <i class="fa-solid fa-shield-check fs-1 text-success mb-3"></i>
+                            <p class="mb-0 fw-semibold">No visitors waiting for approval.</p>
+                        </div>
+                    `;
+                    stopRingtone();
+                    window.localRingStartTime = null;
+                }
+            });
+    }
+
+    function respondApproval(id, action) {
+        initAudio();
+        stopRingtone();
+        
+        const formData = new FormData();
+        formData.append('action', action);
+        formData.append('csrf_token', '{{ csrf_token() }}');
+
+        fetch(`/visitors/api/action-approval/${id}`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            pollPendingApprovals();
+            // Refresh audit history table on action
+            if ($.fn.DataTable.isDataTable('#auditHistoryTable')) {
+                $('#auditHistoryTable').DataTable().ajax.reload(null, false);
+            }
+        });
+    }
+
+    // Trigger polling loop (every 4 seconds)
+    document.addEventListener("click", initAudio);
+    setInterval(pollPendingApprovals, 4000);
+    pollPendingApprovals();
+
+    // DataTables Initialization
+    $(document).ready(function() {
+        // Set default and min date for Pre-Approved Pass
+        const passDateInput = document.getElementById('pass-visit-date');
+        if (passDateInput) {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            let mm = today.getMonth() + 1;
+            let dd = today.getDate();
+            if (mm < 10) mm = '0' + mm;
+            if (dd < 10) dd = '0' + dd;
+            const formattedToday = yyyy + '-' + mm + '-' + dd;
+            passDateInput.value = formattedToday;
+            passDateInput.setAttribute('min', formattedToday);
+        }
+
+        // Active passes client-side DataTable
+        if ($('#activePassesTable tbody tr').first().find('td[colspan]').length === 0) {
+            $('#activePassesTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [10, 25, 50],
+                order: [[3, 'desc']], // Sort by visit date descending
+                columnDefs: [
+                    { orderable: false, targets: [6, 7] }
+                ]
+            });
+        }
+
+        // Audit History server-side DataTable
+        $('#auditHistoryTable').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: '/visitors/resident/reports/api/data',
+                type: 'GET'
+            },
+            columns: [
+                { data: 'photo', orderable: false },
+                { data: 'visitor_name', orderable: false },
+                { data: 'mobile', orderable: false },
+                { data: 'visitor_type', orderable: false },
+                { data: 'flat_info', orderable: false },
+                { data: 'purpose', orderable: false },
+                { data: 'entry_time', orderable: true },
+                { data: 'ring_start_time', orderable: true },
+                { data: 'ring_duration', orderable: true },
+                { data: 'status', orderable: true },
+                { data: 'action_timestamp', orderable: true }
+            ],
+            pageLength: 10,
+            lengthMenu: [10, 25, 50],
+            order: [[6, 'desc']] // Default order by entry time desc
+        });
+
+        // Recover active tab from URL query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const activeTabParam = urlParams.get('tab');
+        if (activeTabParam) {
+            const tabEl = document.querySelector(`#tab-${activeTabParam}`);
+            if (tabEl) {
+                const tab = new bootstrap.Tab(tabEl);
+                tab.show();
+            }
+        }
+    });
+
+    // Admin Autocomplete search script
+    const searchInput = document.getElementById('flat-search-input');
+    const resultsBox = document.getElementById('search-results');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (val.length < 1) {
+                resultsBox.style.display = 'none';
+                return;
+            }
+
+            fetch(`/visitors/api/search-flats?query=${encodeURIComponent(val)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        resultsBox.innerHTML = '<div class="autocomplete-item text-muted">No resident found</div>';
+                        resultsBox.style.display = 'block';
+                        return;
+                    }
+
+                    let html = '';
+                    data.forEach(item => {
+                        html += `
+                            <div class="autocomplete-item" onclick="selectFlatForPass(${JSON.stringify(item).replace(/"/g, '&quot;')})">
+                                <div class="fw-bold text-dark">${item.resident_name} (${item.resident_mobile})</div>
+                                <div class="small text-secondary">Flat: ${item.flat_number} | Tower: ${item.tower_name}</div>
+                            </div>
+                        `;
+                    });
+                    resultsBox.innerHTML = html;
+                    resultsBox.style.display = 'block';
+                });
+        });
+
+        window.selectFlatForPass = function(item) {
+            searchInput.value = `${item.resident_name} - Flat ${item.flat_number} (${item.tower_name})`;
+            document.getElementById('resident_id').value = item.resident_id;
+            resultsBox.style.display = 'none';
+        }
+
+        document.addEventListener('click', function(e) {
+            if (e.target !== searchInput) {
+                resultsBox.style.display = 'none';
+            }
+        });
+    }
+</script>
+
+<!-- QR Code View Modal -->
+<div class="modal fade" id="qrViewModal" tabindex="-1" aria-labelledby="qrViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h6 class="modal-title fw-bold text-dark w-100 text-center mt-2" id="qrViewModalLabel">Visitor Pre-Approved Pass</h6>
+                <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center pt-2 pb-4">
+                <h5 class="fw-bold text-primary mb-1" id="qr-visitor-name"></h5>
+                <p class="text-muted small mb-3" style="font-size:0.75rem;">Show this QR code or OTP at the Gate Console for entry</p>
+                <div id="modal-qr-container" class="mx-auto bg-white p-3 border rounded-3 d-flex align-items-center justify-content-center mb-3" style="width: 200px; height: 200px;"></div>
+                <div class="bg-light p-2 border rounded-3 font-monospace text-center small text-dark w-75 mx-auto mb-2" style="letter-spacing: 0.05em; font-size:0.75rem;" id="qr-token-text"></div>
+                <div class="bg-warning-subtle p-2 border border-warning-subtle rounded-3 font-monospace text-center fw-bold text-dark w-75 mx-auto d-none" style="letter-spacing: 0.1em; font-size: 1.1rem;" id="qr-otp-text"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    let modalQrObj = null;
+    function viewQrCode(name, token, otp) {
+        document.getElementById('qr-visitor-name').textContent = name;
+        document.getElementById('qr-token-text').textContent = "Token: " + token;
+        
+        const otpDiv = document.getElementById('qr-otp-text');
+        if (otp && otp !== 'None' && otp !== 'null' && otp !== '') {
+            otpDiv.textContent = "OTP: " + otp;
+            otpDiv.classList.remove('d-none');
+        } else {
+            otpDiv.classList.add('d-none');
+        }
+        
+        const container = document.getElementById('modal-qr-container');
+        container.innerHTML = '';
+        
+        modalQrObj = new QRCode(container, {
+            text: token,
+            width: 170,
+            height: 170,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+
+        setTimeout(() => {
+            const img = container.querySelector("img");
+            if (img) {
+                img.style.width = "100%";
+                img.style.height = "100%";
+                img.style.objectFit = "contain";
+            }
+        }, 50);
+
+        const qrModal = new bootstrap.Modal(document.getElementById('qrViewModal'));
+        qrModal.show();
+    }
+</script>
+
+{% if current_user.role == 'users' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    (function() {
+        const labels = {{ last_7_days | map(attribute='label') | list | tojson }};
+        const counts = {{ last_7_days | map(attribute='count') | list | tojson }};
+        const max = Math.max(...counts, 1);
+
+        const ctx = document.getElementById('visitorBarChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Visitors',
+                    data: counts,
+                    backgroundColor: 'rgba(14,165,233,0.75)',
+                    borderColor: '#0369a1',
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.y} visitor${ctx.parsed.y !== 1 ? 's' : ''}`
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: max + 1,
+                        ticks: {
+                            stepSize: 1,
+                            font: { size: 11 },
+                            callback: v => Number.isInteger(v) ? v : ''
+                        },
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+
+{% block title %}Resident Directory - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Directory</li>
+<li class="breadcrumb-custom-item active">Resident Directory</li>
+{% endblock %}
+
+{% block page_title %}Resident Directory{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control-custom {
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.88rem;
+        background-color: #ffffff;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-custom:focus {
+        border-color: var(--primary, #0284c7);
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    [data-theme="dark"] .form-control-custom {
+        background-color: #0f172a;
+        border-color: #334155;
+        color: #f1f5f9;
+    }
+
+    .contact-card-btn {
+        transition: all 0.2s ease;
+        border-radius: 6px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .contact-card-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .badge-status {
+        font-weight: 600;
+        font-size: 0.72rem;
+        padding: 0.3em 0.6em;
+        border-radius: 6px;
+    }
+
+    /* Excel-style table grid redesign */
+    .table-excel {
+        font-size: 0.82rem;
+        border-collapse: collapse !important;
+        width: 100%;
+    }
+
+    .table-excel th {
+        background-color: #f8fafc !important;
+        color: #334155 !important;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        padding: 8px 10px !important;
+        border: 1px solid #cbd5e1 !important;
+        vertical-align: middle;
+    }
+
+    [data-theme="dark"] .table-excel th {
+        background-color: #1e293b !important;
+        color: #cbd5e1 !important;
+        border-color: #475569 !important;
+    }
+
+    .table-excel td {
+        padding: 6px 10px !important;
+        border: 1px solid #e2e8f0 !important;
+        height: 38px;
+        vertical-align: middle;
+        color: #334155;
+    }
+
+    [data-theme="dark"] .table-excel td {
+        border-color: #334155 !important;
+        color: #cbd5e1;
+    }
+
+    .table-excel tbody tr:hover {
+        background-color: rgba(2, 132, 199, 0.04) !important;
+    }
+
+    [data-theme="dark"] .table-excel tbody tr:hover {
+        background-color: rgba(2, 132, 199, 0.08) !important;
+    }
+
+    /* Dark mode offcanvas overrides */
+    [data-theme="dark"] .offcanvas {
+        background-color: #1e293b;
+        color: #f1f5f9;
+        border-color: rgba(255,255,255,0.05);
+    }
+    
+    [data-theme="dark"] .offcanvas-header {
+        border-bottom-color: #334155 !important;
+    }
+
+    [data-theme="dark"] .offcanvas .btn-close {
+        filter: invert(1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- --- FILTER DRAWER --- -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filterDrawer" aria-labelledby="filterDrawerLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold" id="filterDrawerLabel">
+            <i class="fa-solid fa-filter me-2 text-primary"></i>Filter Directory
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form method="GET" action="{{ url_for('directory.resident_directory') }}" id="directory-filter-form">
+            <div class="mb-4">
+                <label class="form-label fw-semibold small text-muted mb-1"><i class="fa-solid fa-cubes me-1"></i> Cluster</label>
+                <select name="cluster_id" id="filter_cluster_id" class="form-select form-control-custom select2">
+                    <option value="">— All Clusters —</option>
+                    {% for c in clusters %}
+                    <option value="{{ c.id }}" {% if selected_cluster == c.id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold small text-muted mb-1"><i class="fa-solid fa-building me-1"></i> Tower</label>
+                <select name="tower_id" id="filter_tower_id" class="form-select form-control-custom select2">
+                    <option value="">— Select Cluster First —</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label fw-semibold small text-muted mb-1"><i class="fa-solid fa-door-closed me-1"></i> Flat</label>
+                <select name="flat_id" id="filter_flat_id" class="form-select form-control-custom select2">
+                    <option value="">— Select Tower First —</option>
+                </select>
+            </div>
+            
+            {% if selected_cluster or selected_tower or selected_flat %}
+            <div class="mb-4 p-3 bg-light rounded" style="font-size: 0.8rem;">
+                <div class="fw-bold mb-2">Active Filters:</div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if selected_cluster %}
+                    <span class="badge bg-secondary">Cluster Selected</span>
+                    {% endif %}
+                    {% if selected_tower %}
+                    <span class="badge bg-secondary">Tower Selected</span>
+                    {% endif %}
+                    {% if selected_flat %}
+                    <span class="badge bg-secondary">Flat Selected</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="d-grid gap-2 mt-5">
+                <button type="submit" class="btn btn-primary py-2 fw-semibold" style="border-radius:10px; background-color: var(--primary);">
+                    <i class="fa-solid fa-filter me-1"></i> Apply Filters
+                </button>
+                <a href="{{ url_for('directory.resident_directory') }}" class="btn btn-light border py-2" style="border-radius:10px;">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> Reset Filters
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if curr_res %}
+<div class="alert alert-danger border-0 d-flex align-items-center justify-content-between mb-3 shadow-sm" style="border-radius:12px; background-color: rgba(239, 68, 68, 0.08);">
+    <div class="d-flex align-items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-danger fs-5"></i>
+        <span class="small fw-semibold text-dark">Daily Limit: Residents can send a maximum of 3 requests per day.</span>
+    </div>
+    <div class="text-end">
+        <span class="d-block text-muted small fw-medium" style="font-size:0.75rem;">REMAINING REQUESTS</span>
+        <span class="fw-extrabold text-danger fs-3 d-block lh-1" style="font-family: 'Outfit', sans-serif;">{{ remaining_requests }}</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- Hidden drawer filter trigger that will be moved programmatically next to search input -->
+<button id="filter-drawer-trigger" class="btn btn-outline-primary btn-sm px-2.5 py-1.5 fw-semibold d-flex align-items-center gap-1.5" data-bs-toggle="offcanvas" data-bs-target="#filterDrawer" style="border-radius: 8px; display: none; height: 31px; font-size: 0.75rem;">
+    <i class="fa-solid fa-filter"></i> Filter
+    {% if selected_cluster or selected_tower or selected_flat %}
+    <span class="badge bg-danger text-white rounded-circle" style="font-size: 0.65rem; padding: 0.2em 0.4em; margin-left: 2px;">!</span>
+    {% endif %}
+</button>
+
+<!-- --- DIRECTORY REGISTRY --- -->
+<div class="card glass-card">
+    <div class="card-body p-3">
+        <div class="table-responsive">
+            <table class="table table-excel align-middle" id="directory-table">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">Resident Name</th>
+                        <th style="width: 10%;">Cluster</th>
+                        <th style="width: 10%;">Tower</th>
+                        <th style="width: 8%;">Flat No.</th>
+                        <th style="width: 12%;">Residing Status</th>
+                        <th style="width: 12%;">Resident Type</th>
+                        <th style="width: 12%;">Mobile Number</th>
+                        <th style="width: 12%;">Email Address</th>
+                        <th class="text-end" style="width: 4%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in residents %}
+                    <tr>
+                        <td class="fw-bold text-dark">
+                            <div class="d-flex align-items-center gap-2">
+                                {% set dir_photo = r.profile_photo or (r.user.profile_picture if r.user else None) %}
+                                {% if dir_photo and dir_photo not in ['', 'None', 'none', 'null', None] %}
+                                <img src="{{ url_for('static', filename='uploads/profile_pics/' + dir_photo) }}" class="rounded-circle border" style="width: 30px; height: 30px; object-fit: cover;" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.classList.replace('d-none', 'd-flex');">
+                                <div class="avatar bg-light text-primary rounded-circle d-none align-items-center justify-content-center fw-bold" style="width:30px; height:30px; font-size:0.8rem;">
+                                    {{ r.name[0].upper() }}
+                                </div>
+                                {% else %}
+                                <div class="avatar bg-light text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:30px; height:30px; font-size:0.8rem;">
+                                    {{ r.name[0].upper() }}
+                                </div>
+                                {% endif %}
+                                <span>{{ r.name }}</span>
+                            </div>
+                        </td>
+                        <td>{{ r.cluster.name }}</td>
+                        <td class="fw-semibold text-secondary"><i class="fa-solid fa-building text-muted me-1"></i> {{ r.tower.name }}</td>
+                        <td class="fw-bold">{{ r.flat.flat_number }}</td>
+                        <td>
+                             {% if r.flat.status in ['Occupied', 'Owner', 'Tenant'] %}
+                             <span class="badge bg-success-subtle text-success badge-status"><i class="fa-solid fa-circle-check me-1"></i> Occupied</span>
+                             {% else %}
+                             <span class="badge bg-warning-subtle text-warning badge-status"><i class="fa-solid fa-circle-xmark me-1"></i> Vacant</span>
+                             {% endif %}
+                        </td>
+                        <td>
+                            {% if r.type == 'Owner' %}
+                            <span class="badge bg-primary-subtle text-primary badge-status">Owner</span>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary badge-status">Tenant</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if curr_res and r.id == curr_res.id %}
+                            <code>{{ r.mobile }}</code>
+                            {% elif contact_states.get(r.id) == 'Approved' %}
+                            <code>{{ approved_details.get(r.id).mobile }}</code>
+                            {% else %}
+                            <span class="text-muted"><i class="fa-solid fa-lock small me-1"></i> Locked</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if curr_res and r.id == curr_res.id %}
+                            <span style="font-size:0.75rem;">{{ r.email }}</span>
+                            {% elif contact_states.get(r.id) == 'Approved' %}
+                            <span style="font-size:0.75rem;">{{ approved_details.get(r.id).email }}</span>
+                            {% else %}
+                            <span class="text-muted"><i class="fa-solid fa-lock small me-1"></i> Locked</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if curr_res and r.id == curr_res.id %}
+                            <span class="badge bg-light text-muted border px-2.5 py-1 fw-semibold" style="border-radius:6px; font-size:0.75rem;">You</span>
+                            {% elif contact_states.get(r.id) == 'Approved' %}
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25 px-2.5 py-1 fw-semibold" style="border-radius:6px; font-size:0.75rem;">
+                                Approved
+                            </span>
+                            {% elif contact_states.get(r.id) == 'Pending' %}
+                            <button class="btn btn-outline-warning btn-sm contact-card-btn px-2 py-1" disabled style="opacity:0.8; font-size:0.75rem;">
+                                <i class="fa-solid fa-spinner fa-spin"></i> Pending
+                            </button>
+                            {% elif contact_states.get(r.id) == 'Rejected' %}
+                            <button class="btn btn-outline-danger btn-sm contact-card-btn px-2 py-1" onclick="sendContactRequest(this, {{ r.id }}, '{{ r.name }}')" style="font-size:0.75rem;">
+                                <i class="fa-solid fa-paper-plane"></i> Re-request
+                            </button>
+                            {% else %}
+                            {% if curr_res %}
+                            <button class="btn btn-outline-primary btn-sm contact-card-btn px-2 py-1" onclick="sendContactRequest(this, {{ r.id }}, '{{ r.name }}')" style="font-size:0.75rem;">
+                                <i class="fa-solid fa-paper-plane"></i> Request
+                            </button>
+                            {% else %}
+                            <!-- Non-resident fallback -->
+                            <button class="btn btn-outline-secondary btn-sm contact-card-btn px-2 py-1" disabled title="No Resident Profile" style="font-size:0.75rem;">
+                                Restricted
+                            </button>
+                            {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Saved IDs to handle cascading dropdown population on filters reload
+    const PRESELECTED_TOWER_ID = {{ selected_tower | int if selected_tower else 0 }};
+    const PRESELECTED_FLAT_ID  = {{ selected_flat | int if selected_flat else 0 }};
+
+    $(document).ready(function() {
+        // Initialize DataTables
+        const table = $('#directory-table').DataTable({
+            "order": [[ 0, "asc" ]],
+            "pageLength": 10
+        });
+
+        // Move filter drawer trigger next to the search box (to its right)
+        const filterBtn = $('#filter-drawer-trigger').show();
+        $('#directory-table_filter').append(filterBtn);
+        $('#directory-table_filter').addClass('d-inline-flex align-items-center gap-2 float-end');
+        $('#directory-table_filter label').addClass('mb-0 d-flex align-items-center gap-1.5');
+
+        // Initialize Select2 parent bindings inside the offcanvas drawer
+        if ($.fn.select2) {
+            $('#filter_cluster_id, #filter_tower_id, #filter_flat_id').each(function() {
+                $(this).select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    dropdownParent: $('#filterDrawer')
+                });
+            });
+        }
+
+        const clusterSel = $('#filter_cluster_id');
+        const towerSel   = $('#filter_tower_id');
+        const flatSel    = $('#filter_flat_id');
+
+        // Cascade handler: Cluster change -> load Towers
+        clusterSel.on('change', function() {
+            loadTowers(this.value, null);
+        });
+
+        // Cascade handler: Tower change -> load Flats
+        towerSel.on('change', function() {
+            loadFlats(this.value, null);
+        });
+
+        // Trigger initial cascade population on load if filters were active
+        if (clusterSel.val()) {
+            loadTowers(clusterSel.val(), PRESELECTED_TOWER_ID);
+        }
+    });
+
+    function loadTowers(clusterId, preselectId) {
+        const towerSel = $('#filter_tower_id');
+        const flatSel  = $('#filter_flat_id');
+
+        towerSel.html('<option value="">Loading...</option>');
+        flatSel.html('<option value="">— Select Tower First —</option>');
+
+        if (!clusterId) {
+            towerSel.html('<option value="">— Select Cluster First —</option>');
+            return;
+        }
+
+        $.getJSON('/api/towers/' + clusterId, function(data) {
+            towerSel.html('<option value="">— All Towers —</option>');
+            data.forEach(function(t) {
+                const isSelected = preselectId && String(t.id) === String(preselectId);
+                towerSel.append(new Option(t.name, t.id, false, isSelected));
+            });
+            // Update Select2 wrapper
+            towerSel.trigger('change.select2');
+
+            if (preselectId) {
+                loadFlats(preselectId, PRESELECTED_FLAT_ID);
+            }
+        });
+    }
+
+    function loadFlats(towerId, preselectId) {
+        const flatSel = $('#filter_flat_id');
+        flatSel.html('<option value="">Loading...</option>');
+
+        if (!towerId) {
+            flatSel.html('<option value="">— Select Tower First —</option>');
+            return;
+        }
+
+        $.getJSON('/api/flats/' + towerId, function(data) {
+            flatSel.html('<option value="">— All Flats —</option>');
+            data.forEach(function(f) {
+                const isSelected = preselectId && String(f.id) === String(preselectId);
+                flatSel.append(new Option(f.flat_number, f.id, false, isSelected));
+            });
+            flatSel.trigger('change.select2');
+        });
+    }
+
+    function sendContactRequest(btnEl, residentId, name) {
+        if (!confirm(`Are you sure you want to request contact details for ${name}?`)) {
+            return;
+        }
+
+        const btn = $(btnEl);
+        btn.html('<i class="fa-solid fa-spinner fa-spin"></i> Sending...').prop('disabled', true);
+
+        $.ajax({
+            url: `/directory/request-contact/${residentId}`,
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token() }}' },
+            success: function(response) {
+                if (response.success) {
+                    alert(response.message);
+                    window.location.reload();
+                } else {
+                    alert(response.message || 'Failed to send request.');
+                    btn.html('<i class="fa-solid fa-paper-plane"></i> Request').prop('disabled', false);
+                }
+            },
+            error: function(xhr) {
+                const msg = xhr.responseJSON?.message || 'Error occurred while sending the request.';
+                alert(msg);
+                btn.html('<i class="fa-solid fa-paper-plane"></i> Request').prop('disabled', false);
+            }
+        });
+    }
+</script>
+{% endblock %}

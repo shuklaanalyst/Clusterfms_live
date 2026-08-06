@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Blacklisted Visitors - Society Management{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-custom-item active">Blacklist</li>
+{% endblock %}
+
+{% block page_title %}Blacklisted Visitors Log{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm border-0" style="border-radius:16px;">
+            <div class="card-header bg-white p-4 border-bottom d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 44px; height: 44px; border-radius:10px; background: rgba(239, 68, 68, 0.1); color:#ef4444; display:flex; align-items:center; justify-content:center;">
+                        <i class="fa-solid fa-ban fs-5"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-dark">Blacklist Management</h5>
+                        <p class="text-muted small mb-0">Manage blocked visitors who are banned from entry</p>
+                    </div>
+                </div>
+                
+                <button class="btn btn-danger d-flex align-items-center gap-2 fw-semibold px-4 py-2" data-bs-toggle="modal" data-bs-target="#addBlacklistModal" style="border-radius:10px;">
+                    <i class="fa-solid fa-user-plus"></i> Block New Visitor
+                </button>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" style="font-size:0.9rem;">
+                        <thead class="table-light text-secondary fw-semibold">
+                            <tr>
+                                <th class="ps-4">Visitor Details</th>
+                                <th>Mobile Number</th>
+                                <th>Reason for Block</th>
+                                <th>Blocked Date</th>
+                                <th>Blocked By</th>
+                                <th class="text-center pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if blacklist %}
+                                {% for b in blacklist %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="avatar" style="width:38px; height:38px; border-radius:50%; background:#f1f5f9; display:flex; align-items:center; justify-content:center; color:#64748b;">
+                                                    <i class="fa-solid fa-user"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold text-dark">{{ b.name }}</div>
+                                                    {% if b.id_proof %}
+                                                        <small class="text-muted">{{ b.id_proof }}</small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border px-2 py-1 rounded-pill">{{ b.mobile }}</span></td>
+                                        <td class="text-danger fw-semibold" style="max-width:300px; word-break:break-all;">{{ b.reason }}</td>
+                                        <td>{{ b.blocked_date.strftime('%Y-%m-%d %H:%M') if b.blocked_date else 'N/A' }}</td>
+                                        <td><span class="text-muted small">Admin (ID: {{ b.blocked_by }})</span></td>
+                                        <td class="text-center pe-4">
+                                            <form method="POST" action="{{ url_for('visitor.blacklist_remove', id=b.id) }}" onsubmit="return confirm('Are you sure you want to whitelist this visitor?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-outline-success btn-sm border-0 fw-semibold px-3" style="border-radius:6px;">
+                                                    <i class="fa-solid fa-unlock-keyhole me-1"></i> Whitelist
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <div class="mb-2"><i class="fa-solid fa-shield-halved fs-2 text-muted"></i></div>
+                                        No blacklisted visitors logged in the system.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Block New Visitor -->
+<div class="modal fade" id="addBlacklistModal" tabindex="-1" aria-labelledby="addBlacklistModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="{{ url_for('visitor.blacklist_add') }}" class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header bg-danger text-white p-4">
+                <h5 class="modal-title fw-bold" id="addBlacklistModalLabel"><i class="fa-solid fa-ban me-2"></i>Block New Visitor</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">Visitor Full Name</label>
+                    <input type="text" class="form-control border-2" name="name" required style="border-radius:8px;" placeholder="e.g. Ramesh Kumar">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">Mobile Number</label>
+                    <input type="tel" class="form-control border-2" name="mobile" required style="border-radius:8px;" placeholder="10-digit mobile number" pattern="[0-9]{10}" title="Please enter a 10-digit mobile number.">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">ID Proof (Optional)</label>
+                    <input type="text" class="form-control border-2" name="id_proof" style="border-radius:8px;" placeholder="e.g. Aadhaar: 1234-5678-9012">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-dark">Reason for Blocking</label>
+                    <textarea class="form-control border-2" name="reason" rows="3" required style="border-radius:8px;" placeholder="Describe why this visitor is being banned from entry..."></textarea>
+                </div>
+            </div>
+            
+            <div class="modal-footer bg-light p-3">
+                <button type="button" class="btn btn-light px-4 border" data-bs-dismiss="modal" style="border-radius:8px;">Cancel</button>
+                <button type="submit" class="btn btn-danger px-4 fw-semibold" style="border-radius:8px;">
+                    <i class="fa-solid fa-ban me-1"></i> Block Entry
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

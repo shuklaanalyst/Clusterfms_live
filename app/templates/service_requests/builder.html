@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Form Builder - {{ facility.name }} - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('masters.list_facilities') }}">Facilities</a></li>
+<li class="breadcrumb-custom-item active">Form Builder</li>
+{% endblock %}
+
+{% block page_title %}Service Request Form: {{ facility.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card glass-card">
+            <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="fa-solid fa-list-check text-primary me-2"></i> Dynamic Fields Configuration</h5>
+                <div>
+                    <button class="btn btn-sm btn-outline-primary" id="addFieldBtn"><i class="fa-solid fa-plus me-1"></i> Add Field</button>
+                    <button class="btn btn-sm btn-success" id="saveFormBtn"><i class="fa-solid fa-save me-1"></i> Save Configuration</button>
+                </div>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <p class="text-muted small mb-4">Configure the fields that residents must fill when requesting this service. Note: Resident Name, Tower, and Flat are always included by default.</p>
+                
+                <div id="fieldsContainer">
+                    <!-- Dynamic fields will be injected here -->
+                </div>
+                
+                <div class="text-center text-muted" id="emptyState" style="display: none; padding: 40px 0;">
+                    <i class="fa-solid fa-table-list fs-1 mb-3 text-secondary opacity-50"></i>
+                    <h6>No custom fields configured yet.</h6>
+                    <p class="small">Click "Add Field" to start building your form.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Field Template (Hidden) -->
+<template id="fieldTemplate">
+    <div class="card mb-3 shadow-sm border-0 field-row">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Field Label <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control f-label" placeholder="e.g. Start Date" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Internal Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control f-name" placeholder="e.g. start_date" required>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Field Type</label>
+                    <select class="form-select f-type">
+                        <option value="text">Short Text</option>
+                        <option value="textarea">Long Text (Text Area)</option>
+                        <option value="number">Number</option>
+                        <option value="date">Date</option>
+                        <option value="time">Time</option>
+                        <option value="datetime-local">Date & Time</option>
+                        <option value="dropdown">Dropdown Select</option>
+                        <option value="multi-select">Multi-Select</option>
+                        <option value="radio">Radio Buttons</option>
+                        <option value="checkbox">Single Checkbox (Agree/Yes)</option>
+                        <option value="toggle">Toggle Switch</option>
+                    </select>
+                </div>
+                <div class="col-md-3 options-container" style="display:none;">
+                    <label class="form-label small fw-bold">Options (Comma separated)</label>
+                    <input type="text" class="form-control f-options" placeholder="e.g. Morning, Evening">
+                </div>
+                <div class="col-md-1 text-center">
+                    <label class="form-label small fw-bold d-block">Required</label>
+                    <div class="form-check form-switch d-flex justify-content-center">
+                        <input class="form-check-input f-required" type="checkbox">
+                    </div>
+                </div>
+                <div class="col-md-1 text-end">
+                    <button type="button" class="btn btn-outline-secondary btn-sm me-1 move-up" title="Move Up"><i class="fa-solid fa-arrow-up"></i></button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm me-1 move-down" title="Move Down"><i class="fa-solid fa-arrow-down"></i></button>
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-field" title="Remove Field"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const existingFields = {{ fields_json | safe }};
+    const container = document.getElementById('fieldsContainer');
+    const emptyState = document.getElementById('emptyState');
+    const template = document.getElementById('fieldTemplate').content;
+
+    function renderEmptyState() {
+        if(container.children.length === 0) {
+            emptyState.style.display = 'block';
+        } else {
+            emptyState.style.display = 'none';
+        }
+    }
+
+    function createFieldRow(data = {}) {
+        const clone = document.importNode(template, true);
+        const row = clone.querySelector('.field-row');
+        
+        const fLabel = row.querySelector('.f-label');
+        const fName = row.querySelector('.f-name');
+        const fType = row.querySelector('.f-type');
+        const fOptions = row.querySelector('.f-options');
+        const fRequired = row.querySelector('.f-required');
+        const optionsContainer = row.querySelector('.options-container');
+
+        if(data.label) fLabel.value = data.label;
+        if(data.name) fName.value = data.name;
+        if(data.field_type) fType.value = data.field_type;
+        if(data.options) fOptions.value = data.options;
+        if(data.is_mandatory) fRequired.checked = true;
+
+        const checkOptions = () => {
+            const t = fType.value;
+            if(['dropdown', 'radio', 'multi-select'].includes(t)) {
+                optionsContainer.style.display = 'block';
+            } else {
+                optionsContainer.style.display = 'none';
+            }
+        };
+
+        fType.addEventListener('change', checkOptions);
+        checkOptions();
+
+        // Auto-generate internal name from label if empty
+        fLabel.addEventListener('blur', function() {
+            if(!fName.value && this.value) {
+                fName.value = this.value.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_');
+            }
+        });
+
+        // Controls
+        row.querySelector('.remove-field').addEventListener('click', function() {
+            row.remove();
+            renderEmptyState();
+        });
+
+        row.querySelector('.move-up').addEventListener('click', function() {
+            const prev = row.previousElementSibling;
+            if(prev) container.insertBefore(row, prev);
+        });
+
+        row.querySelector('.move-down').addEventListener('click', function() {
+            const next = row.nextElementSibling;
+            if(next) container.insertBefore(next, row);
+        });
+
+        container.appendChild(row);
+        renderEmptyState();
+    }
+
+    document.getElementById('addFieldBtn').addEventListener('click', () => {
+        createFieldRow();
+    });
+
+    // Initialize existing
+    if(existingFields && existingFields.length > 0) {
+        existingFields.forEach(f => createFieldRow(f));
+    } else {
+        renderEmptyState();
+    }
+
+    // Save
+    document.getElementById('saveFormBtn').addEventListener('click', function() {
+        const rows = document.querySelectorAll('.field-row');
+        const fields = [];
+        let valid = true;
+
+        rows.forEach(row => {
+            const label = row.querySelector('.f-label').value;
+            const name = row.querySelector('.f-name').value;
+            if(!label || !name) valid = false;
+
+            fields.push({
+                label: label,
+                name: name,
+                field_type: row.querySelector('.f-type').value,
+                options: row.querySelector('.f-options').value,
+                is_mandatory: row.querySelector('.f-required').checked
+            });
+        });
+
+        if(!valid) {
+            alert('Please fill out all required fields (Label and Internal Name).');
+            return;
+        }
+
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+        btn.disabled = true;
+
+        fetch("{{ url_for('service_requests.save_builder', facility_id=facility.id) }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ fields: fields })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success) {
+                alert('Form configuration saved successfully!');
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(err => alert('Network error occurred.'))
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        });
+    });
+</script>
+{% endblock %}

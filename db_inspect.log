@@ -1,0 +1,31 @@
+--- DATABASE INSPECTION ---
+Tenants count: 4
+  Tenant: ID=1, Name=Default Tenant
+  Tenant: ID=3, Name=VISTA CITY
+  Tenant: ID=4, Name=Cluster FMS
+  Tenant: ID=5, Name=SMART CITY
+Users count: 16
+All Users:
+  User: ID=31, Username=shuklaanalyst_3, Role=SUPER ADMIN, TenantID=3
+  User: ID=41, Username=clusterfms_4, Role=SUPER ADMIN, TenantID=4
+  User: ID=51, Username=smartcity_5, Role=SUPER ADMIN, TenantID=5
+  User: ID=270001, Username=developer, Role=Developer, TenantID=None
+  User: ID=600025, Username=subdeveloper, Role=Sub-Developer, TenantID=None
+  User: ID=750022, Username=9664313233, Role=users, TenantID=3
+  User: ID=750023, Username=7506866954, Role=users, TenantID=3
+  User: ID=810022, Username=9664313233, Role=users, TenantID=4
+  User: ID=810023, Username=9321213233, Role=SUPER ADMIN, TenantID=1
+  User: ID=1230024, Username=9664313233, Role=users, TenantID=1
+  User: ID=1260022, Username=9664313234, Role=users, TenantID=4
+  User: ID=1320022, Username=Admin_5, Role=admin, TenantID=5
+  User: ID=1320023, Username=9664313233, Role=users, TenantID=5
+  User: ID=1320024, Username=manan, Role=Staff, TenantID=4
+  User: ID=1320025, Username=gaurd, Role=Security Guard, TenantID=4
+  User: ID=1320026, Username=admin, Role=admin, TenantID=4
+Residents count: 6
+Sample Residents:
+  Resident: ID=420001, Name=Ravi Shukla, TenantID=3
+  Resident: ID=420002, Name=Nisha Shukla, TenantID=3
+  Resident: ID=450001, Name=Ravi Shukla, TenantID=4
+  Resident: ID=540001, Name=Ravi Shukla, TenantID=1
+  Resident: ID=570001, Name=Ravi Mishra, TenantID=4

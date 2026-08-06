@@ -1,0 +1,893 @@
+{% extends "base.html" %}
+
+{% block title %}Bookings - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Facility Hub</li>
+<li class="breadcrumb-custom-item active">Bookings</li>
+{% endblock %}
+
+{% block page_title %}Facility Bookings Register{% endblock %}
+
+{% block action_buttons %}
+<button type="button" id="top-new-booking-btn" class="btn btn-primary btn-sm px-2 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+    <i class="fa-solid fa-plus me-2"></i> New Booking Request
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- Tabs Navigation -->
+<ul class="nav nav-pills nav-custom mb-2 gap-2" id="bookings-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if not form.errors %}active{% endif %} px-4 py-2.5 fw-semibold" id="active-bookings-tab" data-bs-toggle="tab" data-bs-target="#active-bookings-pane" type="button" role="tab" aria-controls="active-bookings-pane" aria-selected="{% if not form.errors %}true{% else %}false{% endif %}" style="border-radius: 10px;">
+            <i class="fa-solid fa-calendar-check me-2"></i> Active Bookings
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link px-4 py-2.5 fw-semibold" id="cancelled-bookings-tab" data-bs-toggle="tab" data-bs-target="#cancelled-bookings-pane" type="button" role="tab" aria-controls="cancelled-bookings-pane" aria-selected="false" style="border-radius: 10px;">
+            <i class="fa-solid fa-ban me-2"></i> Cancelled Bookings
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if form.errors %}active{% endif %} px-4 py-2.5 fw-semibold" id="new-booking-tab" data-bs-toggle="tab" data-bs-target="#new-booking-pane" type="button" role="tab" aria-controls="new-booking-pane" aria-selected="{% if form.errors %}true{% else %}false{% endif %}" style="border-radius: 10px;">
+            <i class="fa-solid fa-calendar-plus me-2"></i> New Booking
+        </button>
+    </li>
+</ul>
+
+<!-- Tabs Content -->
+<div class="tab-content" id="bookings-tabs-content">
+    <div class="tab-pane fade {% if not form.errors %}show active{% endif %}" id="active-bookings-pane" role="tabpanel" aria-labelledby="active-bookings-tab">
+        <div class="card glass-card p-3">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover table-custom align-middle compact-table w-100" id="active-bookings-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 5%;">ID</th>
+                            <th class="text-start" style="width: 8%;">Cluster</th>
+                            <th class="text-center" style="width: 8%;">Tower</th>
+                            <th class="text-center" style="width: 6%;">Flat</th>
+                            <th class="text-start" style="width: 12%;">Resident</th>
+                            <th class="text-start" style="width: 15%;">Facility</th>
+                            <th class="text-start" style="width: 12%;">Event/Purpose</th>
+                            <th class="text-center" style="width: 10%;">Event Date</th>
+                            <th class="text-center" style="width: 10%;">Time Range</th>
+                            <th class="text-end" style="width: 8%;">Charges (₹)</th>
+                            <th class="text-center" style="width: 8%;">Status</th>
+                            <th class="text-center" style="width: 8%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in active_bookings %}
+                        <tr>
+                            <td class="text-center fw-semibold text-primary">{{ loop.index }}</td>
+                            <td class="text-start fw-semibold text-dark">{{ b.cluster.name }}</td>
+                            <td class="text-center fw-semibold text-secondary"><i class="fa-solid fa-building text-muted me-1"></i> {{ b.tower.name }}</td>
+                            <td class="text-center fw-bold text-dark">{{ b.flat.flat_number }}</td>
+                            <td class="text-start text-dark fw-semibold" style="white-space: nowrap;">{{ b.resident.name }}</td>
+                            <td class="text-start fw-semibold text-primary"><i class="fa-solid fa-dumbbell text-muted me-1"></i> {{ b.facility.name }}</td>
+                            <td class="text-start text-secondary">{{ b.event_name }}</td>
+                            <td class="text-center">{{ b.booking_date.strftime('%Y-%m-%d') }}</td>
+                            <td class="text-center"><span class="text-dark fw-semibold" style="white-space: nowrap;">{{ b.start_time.strftime('%H:%M') }} - {{ b.end_time.strftime('%H:%M') }}</span></td>
+                            <td class="text-end fw-semibold text-success" style="white-space: nowrap;">
+                                {% if b.applied_charge is not none %}
+                                    ₹{{ "%.2f"|format(b.applied_charge) }}
+                                {% else %}
+                                    ₹0.00
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if b.status == 'Approved' %}
+                                <span class="badge badge-custom badge-active" style="white-space: nowrap;"><i class="fa-solid fa-circle-check"></i> Approved</span>
+                                {% elif b.status == 'Pending' %}
+                                <span class="badge badge-custom badge-warning" style="white-space: nowrap;"><i class="fa-solid fa-clock"></i> Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-1">
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-info btnViewBookingDetails" 
+                                            data-id="{{ b.id }}"
+                                            data-facility="{{ b.facility.name }}"
+                                            data-resident="{{ b.resident.name }}"
+                                            data-cluster="{{ b.cluster.name }}"
+                                            data-tower="{{ b.tower.name }}"
+                                            data-flat="{{ b.flat.flat_number }}"
+                                            data-event="{{ b.event_name }}"
+                                            data-date="{{ b.booking_date.strftime('%Y-%m-%d') }}"
+                                            data-slot="{{ b.slot_type }}"
+                                            data-time="{{ b.start_time.strftime('%H:%M') }} - {{ b.end_time.strftime('%H:%M') }}"
+                                            data-charge="₹{{ '%.2f'|format(b.applied_charge or 0) }}"
+                                            data-guests="{{ b.guests_count or 0 }}"
+                                            data-status="{{ b.status }}"
+                                            data-payment="{{ b.payment_status or 'Unpaid' }}"
+                                            data-remarks="{{ b.remarks or 'None' }}"
+                                            data-doc="{% if b.document_path %}{{ url_for('static', filename='uploads/bookings/' + b.document_path) }}{% endif %}"
+                                            title="View Details" 
+                                            style="padding: 2px 6px; font-size: 0.75rem; border-radius: 4px;">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                    {% if b.document_path %}
+                                    <a href="{{ url_for('static', filename='uploads/bookings/' + b.document_path) }}" target="_blank" class="btn btn-sm btn-outline-danger" title="View Attachment" style="padding: 2px 6px; font-size: 0.75rem; border-radius: 4px;">
+                                        <i class="fa-solid fa-paperclip"></i>
+                                    </a>
+                                    {% endif %}
+
+                                    {% if b.status == 'Pending' and current_user.role in ['SUPER ADMIN', 'admin'] %}
+                                    <form method="POST" action="{{ url_for('bookings.approve_booking', id=b.id) }}" class="m-0">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-success text-white" title="Approve Booking" style="padding: 2px 6px; font-size: 0.75rem; border-radius: 4px;">
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                    
+                                    {% if b.status == 'Approved' %}
+                                    <a href="{{ url_for('bookings.download_receipt', id=b.id) }}" class="btn btn-sm btn-outline-primary" title="Download Receipt" style="padding: 2px 6px; font-size: 0.75rem; border-radius: 4px;">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </a>
+                                    {% endif %}
+                                    
+                                    {% if b.status != 'Cancelled' and current_user.role in ['SUPER ADMIN', 'admin'] %}
+                                    <form method="POST" action="{{ url_for('bookings.cancel_booking', id=b.id) }}" onsubmit="return confirmCancellation(event, this);" class="m-0">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel Booking" style="padding: 2px 6px; font-size: 0.75rem; border-radius: 4px;">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tab 2: Cancelled Bookings -->
+    <div class="tab-pane fade" id="cancelled-bookings-pane" role="tabpanel" aria-labelledby="cancelled-bookings-tab">
+        <div class="card glass-card p-3">
+            <p class="text-muted small mb-3">Registry of slot reservations that were cancelled by the administration.</p>
+            
+            <div class="table-responsive">
+                <table class="table table-sm table-hover table-custom align-middle compact-table w-100" id="cancelled-bookings-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 5%;">ID</th>
+                            <th class="text-start" style="width: 8%;">Cluster</th>
+                            <th class="text-center" style="width: 8%;">Tower</th>
+                            <th class="text-center" style="width: 6%;">Flat</th>
+                            <th class="text-start" style="width: 12%;">Resident</th>
+                            <th class="text-start" style="width: 15%;">Facility</th>
+                            <th class="text-start" style="width: 12%;">Event/Purpose</th>
+                            <th class="text-center" style="width: 10%;">Event Date</th>
+                            <th class="text-center" style="width: 10%;">Time Range</th>
+                            <th class="text-end" style="width: 8%;">Charges (₹)</th>
+                            <th class="text-start" style="width: 12%;">Cancellation Remark</th>
+                            <th class="text-center" style="width: 6%;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in cancelled_bookings %}
+                        <tr>
+                            <td class="text-center fw-semibold text-primary">{{ loop.index }}</td>
+                            <td class="text-start fw-semibold text-dark">{{ b.cluster.name }}</td>
+                            <td class="text-center fw-semibold text-secondary"><i class="fa-solid fa-building text-muted me-1"></i> {{ b.tower.name }}</td>
+                            <td class="text-center fw-bold text-dark">{{ b.flat.flat_number }}</td>
+                            <td class="text-start text-dark fw-semibold" style="white-space: nowrap;">{{ b.resident.name }}</td>
+                            <td class="text-start fw-semibold text-primary"><i class="fa-solid fa-dumbbell text-muted me-1"></i> {{ b.facility.name }}</td>
+                            <td class="text-start text-secondary">{{ b.event_name }}</td>
+                            <td class="text-center">{{ b.booking_date.strftime('%Y-%m-%d') }}</td>
+                            <td class="text-center"><span class="text-dark fw-semibold" style="white-space: nowrap;">{{ b.start_time.strftime('%H:%M') }} - {{ b.end_time.strftime('%H:%M') }}</span></td>
+                            <td class="text-end fw-semibold text-success" style="white-space: nowrap;">
+                                {% if b.applied_charge is not none %}
+                                    ₹{{ "%.2f"|format(b.applied_charge) }}
+                                {% else %}
+                                    ₹0.00
+                                {% endif %}
+                            </td>
+                            <td class="text-start text-danger font-monospace" style="font-size: 0.76rem;">{{ b.remarks or 'N/A' }}</td>
+                            <td class="text-center">
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-info btnViewBookingDetails" 
+                                        data-id="{{ b.id }}"
+                                        data-facility="{{ b.facility.name }}"
+                                        data-resident="{{ b.resident.name }}"
+                                        data-cluster="{{ b.cluster.name }}"
+                                        data-tower="{{ b.tower.name }}"
+                                        data-flat="{{ b.flat.flat_number }}"
+                                        data-event="{{ b.event_name }}"
+                                        data-date="{{ b.booking_date.strftime('%Y-%m-%d') }}"
+                                        data-slot="{{ b.slot_type }}"
+                                        data-time="{{ b.start_time.strftime('%H:%M') }} - {{ b.end_time.strftime('%H:%M') }}"
+                                        data-charge="₹{{ '%.2f'|format(b.applied_charge or 0) }}"
+                                        data-guests="{{ b.guests_count or 0 }}"
+                                        data-status="{{ b.status }}"
+                                        data-payment="{{ b.payment_status or 'Unpaid' }}"
+                                        data-remarks="{{ b.remarks or 'None' }}"
+                                        data-doc="{% if b.document_path %}{{ url_for('static', filename='uploads/bookings/' + b.document_path) }}{% endif %}"
+                                        title="View Details" 
+                                        style="padding: 2px 6px; font-size: 0.75rem; border-radius: 4px;">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: New Booking -->
+    <div class="tab-pane fade {% if form.errors %}show active{% endif %}" id="new-booking-pane" role="tabpanel" aria-labelledby="new-booking-tab">
+        <div class="card glass-card-orange p-3">
+            <h5 class="fw-bold text-dark mb-4" style="color: #c2410c !important;">
+                <i class="fa-solid fa-calendar-plus me-2" style="color: #f97316 !important;"></i> Booking Request Details
+            </h5>
+            
+            <form method="POST" id="booking-form" action="{{ url_for('bookings.create_booking') }}" enctype="multipart/form-data">
+                {{ form.csrf_token }}
+                
+                {% if current_user.role != 'users' %}
+                <div class="mb-3">
+                    <label for="resident_id" class="form-label-custom"><i class="fa-solid fa-user-tie me-1 text-secondary"></i> Select Resident (On Behalf Of) <span class="text-danger">*</span></label>
+                    <select class="form-select form-control-custom select2" id="resident_id" name="resident_id" data-placeholder="-- Choose Resident --" required>
+                        <option value="">-- Choose Resident --</option>
+                        {% for r in residents %}
+                        <option value="{{ r.id }}">{{ r.name }}{% if r.cluster or r.tower or r.flat %} ({% if r.cluster %}{{ r.cluster.name }}{% endif %}{% if r.tower %}, {{ r.tower.name }}{% endif %}{% if r.flat %}, Flat {{ r.flat.flat_number }}{% endif %}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted d-block mt-1">Since you are logged in as an Administrator/Manager, you must specify the booking resident.</small>
+                </div>
+                {% endif %}
+                
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-6">
+                        <label for="facility_id" class="form-label-custom"><i class="fa-solid fa-dumbbell me-1 text-secondary"></i> Select Common Facility <span class="text-danger">*</span></label>
+                        {{ form.facility_id(class="form-select form-control-custom", id="facility_id") }}
+                    </div>
+                    
+                    <div class="col-12 col-md-6">
+                        <label for="event_name" class="form-label-custom"><i class="fa-solid fa-tag me-1 text-secondary"></i> Event Name / Purpose <span class="text-danger">*</span></label>
+                        {{ form.event_name(class="form-select form-control-custom select2", id="event_name", **{"data-placeholder": "-- Choose Event Name / Purpose --"}) }}
+                        {% if form.event_name.errors %}
+                            {% for error in form.event_name.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-md-4">
+                        <label for="booking_date" class="form-label-custom"><i class="fa-solid fa-calendar-day me-1 text-secondary"></i> Target Event Date <span class="text-danger">*</span></label>
+                        {{ form.booking_date(class="form-control form-control-custom", id="booking_date", type="date") }}
+                        {% if form.booking_date.errors %}
+                            {% for error in form.booking_date.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="guests_count" class="form-label-custom"><i class="fa-solid fa-users me-1 text-secondary"></i> Number of Guests</label>
+                        {{ form.guests_count(class="form-control form-control-custom", id="guests_count", type="number", min="0", placeholder="e.g. 5") }}
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="document" class="form-label-custom"><i class="fa-solid fa-paperclip me-1 text-secondary"></i> Attach Document <span class="text-muted fw-normal">(Image/PDF)</span></label>
+                        <input type="file" class="form-control form-control-custom" id="document" name="document" accept=".jpg,.jpeg,.png,.webp,.pdf">
+                    </div>
+                </div>
+
+                <div class="d-none">
+                    {{ form.slot_type(id="slot_type") }}
+                </div>
+
+                <!-- Interactive Movie-Ticket Style Schedule UI -->
+                <div class="col-12 mb-4" id="schedule-ui-container" style="display: none;">
+                    <label class="form-label-custom mb-3"><i class="fa-solid fa-ticket text-primary me-2"></i> Select Booking Block (BookMyShow Style) <span class="text-danger">*</span></label>
+                    
+                    <!-- Slots Grid -->
+                    <div class="row g-3 justify-content-center p-3 bg-light rounded border shadow-sm" id="slots-grid">
+                        <div class="text-center text-muted small w-100">Select a facility and date to view available slots...</div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-center gap-4 mt-3 small fw-bold text-muted flex-wrap">
+                        <span class="d-flex align-items-center"><div class="rounded me-2 shadow-sm" style="width: 18px; height: 18px; background: #d1e7dd; border: 1px solid #198754;"></div> 🟢 Available</span>
+                        <span class="d-flex align-items-center"><div class="rounded me-2 shadow-sm" style="width: 18px; height: 18px; background: #fff3cd; border: 1px solid #ffc107;"></div> 🟡 Partial</span>
+                        <span class="d-flex align-items-center"><div class="rounded me-2 shadow-sm" style="width: 18px; height: 18px; background: #f8d7da; border: 1px solid #dc3545;"></div> 🔴 Booked</span>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3 d-none border-0 shadow-sm" id="selection-summary">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fa-solid fa-clock me-2"></i> Selected Time: <strong id="summary-time">--</strong>
+                            </div>
+                            <div class="fw-bold text-success">
+                                <i class="fa-solid fa-money-bill-wave me-1"></i> Charges: ₹<span id="summary-charges">0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label for="remarks" class="form-label-custom"><i class="fa-solid fa-comment-dots me-1 text-secondary"></i> Special Remarks / Setup Instructions</label>
+                        {{ form.remarks(class="form-control form-control-custom", id="remarks", rows="2", placeholder="Enter specific requests...") }}
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" id="cancel-form-btn" class="btn btn-light px-4 py-2 border" style="border-radius: 10px;">Cancel</button>
+                    <button type="submit" class="btn btn-light-orange px-4 py-2 fw-semibold" style="border-radius: 10px;">
+                        Submit Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function confirmCancellation(event, form) {
+        event.preventDefault();
+        var remark = prompt("Please enter the cancellation remark/reason (required):");
+        if (remark === null) {
+            return false;
+        }
+        remark = remark.trim();
+        if (!remark) {
+            alert("Cancellation remark is required.");
+            return false;
+        }
+        
+        var input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "remarks";
+        input.value = remark;
+        form.appendChild(input);
+        form.submit();
+    }
+
+    $(document).ready(function() {
+        // Active bookings table: sorted ascending by Booking ID
+        $('#active-bookings-table').DataTable({
+            "order": [[ 0, "asc" ]],
+            "pageLength": 10,
+            "lengthMenu": [ [10, 20, 50, -1], [10, 20, 50, "All"] ],
+            "language": {
+                "emptyTable": "No active bookings registered."
+            }
+        });
+        
+        // Cancelled bookings table: sorted ascending by Booking ID
+        $('#cancelled-bookings-table').DataTable({
+            "order": [[ 0, "asc" ]],
+            "pageLength": 10,
+            "lengthMenu": [ [10, 20, 50, -1], [10, 20, 50, "All"] ],
+            "language": {
+                "emptyTable": "No cancelled bookings registered."
+            }
+        });
+
+        // Trigger DataTable redraw / column width adjustment on tab toggle to prevent alignment issues
+        $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+            $($.fn.dataTable.tables(true)).DataTable().columns.adjust();
+        });
+
+        // Hook up Top Action Button to toggle to the third tab (New Booking)
+        $('#top-new-booking-btn').on('click', function() {
+            var newBookingTab = new bootstrap.Tab(document.getElementById('new-booking-tab'));
+            newBookingTab.show();
+        });
+
+        // Hook up Form Cancel button to toggle back to the first tab (Active Bookings)
+        $('#cancel-form-btn').on('click', function(e) {
+            e.preventDefault();
+            var activeTab = new bootstrap.Tab(document.getElementById('active-bookings-tab'));
+            activeTab.show();
+        });
+
+        // Interactive Booking Schedule functionality
+        const facilitySelect = document.getElementById('facility_id');
+        const dateInput = document.getElementById('booking_date');
+        
+        {% if current_user.role not in ('SUPER ADMIN', 'admin') %}
+        if (dateInput) {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            let mm = today.getMonth() + 1;
+            let dd = today.getDate();
+            if (mm < 10) mm = '0' + mm;
+            if (dd < 10) dd = '0' + dd;
+            const formattedToday = yyyy + '-' + mm + '-' + dd;
+            dateInput.setAttribute('min', formattedToday);
+        }
+        {% endif %}
+
+        const scheduleContainer = document.getElementById('schedule-ui-container');
+        const slotsGrid = document.getElementById('slots-grid');
+        const slotTypeInput = document.getElementById('slot_type');
+        const summaryAlert = document.getElementById('selection-summary');
+        const summaryTime = document.getElementById('summary-time');
+        const summaryCharges = document.getElementById('summary-charges');
+        
+        let facilityData = null;
+        let selectedBlock = null;
+
+        function timeToMinutes(timeStr) {
+            if (!timeStr) return 0;
+            const parts = timeStr.split(':');
+            return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+
+        function loadSchedule() {
+            const facId = facilitySelect.value;
+            const dateVal = dateInput.value;
+            
+            if (!facId || !dateVal) {
+                scheduleContainer.style.display = 'none';
+                return;
+            }
+            
+            scheduleContainer.style.display = 'block';
+            slotsGrid.innerHTML = '<div class="text-center w-100 py-4"><div class="spinner-border text-primary" role="status"></div><div class="mt-2 text-muted fw-bold">Loading Available Slots...</div></div>';
+            
+            fetch(`/api/facility/${facId}/schedule?date=${dateVal}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error) {
+                        slotsGrid.innerHTML = `<div class="text-danger">Error: ${data.error}</div>`;
+                        return;
+                    }
+                    buildGrid(data);
+                })
+                .catch(err => {
+                    slotsGrid.innerHTML = '<div class="text-danger">Failed to load schedule.</div>';
+                });
+        }
+
+        function checkOverlap(blockStart, blockEnd, bookedSlots) {
+            let overlapDuration = 0;
+            const blockDuration = blockEnd - blockStart;
+            
+            for (let b of bookedSlots) {
+                let bStart = timeToMinutes(b.start_time);
+                let bEnd = timeToMinutes(b.end_time);
+                
+                let maxStart = Math.max(blockStart, bStart);
+                let minEnd = Math.min(blockEnd, bEnd);
+                
+                if (maxStart < minEnd) {
+                    overlapDuration += (minEnd - maxStart);
+                }
+            }
+            
+            if (overlapDuration === 0) return 'Available';
+            if (overlapDuration >= blockDuration) return 'Booked';
+            return 'Partial';
+        }
+
+        function buildGrid(data) {
+            facilityData = data.facility;
+            const booked = data.booked_slots;
+            slotsGrid.innerHTML = '';
+            slotTypeInput.value = '';
+            selectedBlock = null;
+            updateSummary();
+            
+            const blocks = [
+                {
+                    id: 'First Half',
+                    title: 'First Half',
+                    start: timeToMinutes(facilityData.first_half_start || '10:00'),
+                    end: timeToMinutes(facilityData.first_half_end || '14:00'),
+                    startStr: facilityData.first_half_start || '10:00',
+                    endStr: facilityData.first_half_end || '14:00',
+                    price: facilityData.first_half_charge ? parseFloat(facilityData.first_half_charge).toFixed(2) : '0.00'
+                },
+                {
+                    id: 'Second Half',
+                    title: 'Second Half',
+                    start: timeToMinutes(facilityData.second_half_start || '18:00'),
+                    end: timeToMinutes(facilityData.second_half_end || '22:00'),
+                    startStr: facilityData.second_half_start || '18:00',
+                    endStr: facilityData.second_half_end || '22:00',
+                    price: facilityData.second_half_charge ? parseFloat(facilityData.second_half_charge).toFixed(2) : '0.00'
+                },
+                {
+                    id: 'Full Day',
+                    title: 'Full Day',
+                    start: timeToMinutes(facilityData.full_day_start || '10:00'),
+                    end: timeToMinutes(facilityData.full_day_end || '22:00'),
+                    startStr: facilityData.full_day_start || '10:00',
+                    endStr: facilityData.full_day_end || '22:00',
+                    price: facilityData.full_day_charge ? parseFloat(facilityData.full_day_charge).toFixed(2) : '0.00'
+                }
+            ];
+            
+            blocks.forEach(b => {
+                const status = checkOverlap(b.start, b.end, booked);
+                
+                let colorClass = 'bms-available';
+                let icon = 'fa-check-circle';
+                let clickable = true;
+                
+                if (status === 'Booked' || status === 'Partial') {
+                    colorClass = 'bms-booked disabled';
+                    icon = 'fa-times-circle';
+                    clickable = false;
+                }
+                
+                const col = document.createElement('div');
+                col.className = 'col-md-4';
+                
+                const card = document.createElement('div');
+                card.className = `card h-100 rounded-4 bms-slot ${colorClass}`;
+                card.dataset.id = b.id;
+                
+                card.innerHTML = `
+                    <div class="card-body text-center p-3">
+                        <h6 class="fw-bold mb-2">${b.title}</h6>
+                        <div class="small fw-semibold mb-2 opacity-75">${b.startStr} - ${b.endStr}</div>
+                        <div class="fs-6 fw-bold mb-2">₹${b.price}</div>
+                        <div><i class="fa-solid ${icon} fs-5 opacity-75"></i></div>
+                    </div>
+                `;
+                
+                if (clickable) {
+                    card.addEventListener('click', function() {
+                        document.querySelectorAll('.bms-slot').forEach(el => el.classList.remove('selected'));
+                        this.classList.add('selected');
+                        selectedBlock = b;
+                        
+                        slotTypeInput.value = b.id;
+                        updateSummary();
+                    });
+                }
+                
+                col.appendChild(card);
+                slotsGrid.appendChild(col);
+            });
+        }
+        
+        function updateSummary() {
+            if (slotTypeInput.value && selectedBlock) {
+                summaryTime.textContent = `${selectedBlock.title} (${selectedBlock.startStr} to ${selectedBlock.endStr})`;
+                summaryCharges.textContent = selectedBlock.price;
+                summaryAlert.classList.remove('d-none');
+            } else {
+                summaryAlert.classList.add('d-none');
+            }
+        }
+        
+        facilitySelect.addEventListener('change', loadSchedule);
+        dateInput.addEventListener('change', loadSchedule);
+        
+        if (facilitySelect.value && dateInput.value) {
+            loadSchedule();
+        }
+        
+        document.getElementById('booking-form').addEventListener('submit', function(e) {
+            if (!slotTypeInput.value) {
+                e.preventDefault();
+                alert('Please select an available booking slot (First Half, Second Half, or Full Day).');
+            }
+        });
+        // View Details Modal Handler
+        $(document).on('click', '.btnViewBookingDetails', function() {
+            const btn = $(this);
+            const id = btn.data('id');
+            const facility = btn.data('facility');
+            const resident = btn.data('resident');
+            const cluster = btn.data('cluster');
+            const tower = btn.data('tower');
+            const flat = btn.data('flat');
+            const eventName = btn.data('event');
+            const bookingDate = btn.data('date');
+            const slot = btn.data('slot');
+            const timeRange = btn.data('time');
+            const charge = btn.data('charge');
+            const guests = btn.data('guests');
+            const status = btn.data('status');
+            const payment = btn.data('payment');
+            const remarks = btn.data('remarks');
+            const doc = btn.data('doc');
+
+            $('#modalBookingId').text('#BOOK-' + String(id).padStart(4, '0'));
+            $('#modalFacility').text(facility);
+            $('#modalResident').text(resident);
+            $('#modalCluster').text(cluster);
+            $('#modalProperty').text(tower + ' / Flat ' + flat);
+            $('#modalEvent').text(eventName);
+            $('#modalDate').text(bookingDate);
+            $('#modalTime').text(slot + ' (' + timeRange + ')');
+            $('#modalCharge').text(charge);
+            $('#modalGuests').text(guests + ' Guests');
+            $('#modalPayment').text(payment);
+            $('#modalRemarks').text(remarks || 'None');
+
+            const badge = $('#modalStatusBadge');
+            badge.removeClass('bg-success bg-warning bg-danger bg-info text-dark');
+            if (status === 'Approved') {
+                badge.addClass('bg-success').html('<i class="fa-solid fa-circle-check me-1"></i> Approved');
+            } else if (status === 'Pending') {
+                badge.addClass('bg-warning text-dark').html('<i class="fa-solid fa-clock me-1"></i> Pending');
+            } else if (status === 'Pending Payment') {
+                badge.addClass('bg-info text-dark').html('<i class="fa-solid fa-credit-card me-1"></i> Pending Payment');
+            } else {
+                badge.addClass('bg-danger').html('<i class="fa-solid fa-ban me-1"></i> ' + status);
+            }
+
+            if (doc) {
+                $('#modalAttachmentLink').attr('href', doc);
+                $('#modalAttachmentWrapper').show();
+            } else {
+                $('#modalAttachmentWrapper').hide();
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById('bookingDetailsModal'));
+            modal.show();
+        });
+    });
+</script>
+
+<!-- Booking Details Modal -->
+<div class="modal fade" id="bookingDetailsModal" tabindex="-1" aria-labelledby="bookingDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header text-white p-4" style="background: linear-gradient(135deg, #0f172a, #1e293b);">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-file-invoice text-warning fs-4"></i>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="bookingDetailsModalLabel">Facility Booking Details</h5>
+                        <div class="small text-warning font-monospace" id="modalBookingId">#BOOK-0000</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4 p-md-5">
+                <div class="row g-4">
+                    <!-- Facility & Booking Status Header -->
+                    <div class="col-12 bg-light p-3 rounded-3 border d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <span class="text-muted small d-block">Facility Name:</span>
+                            <h4 class="fw-bold text-primary mb-0" id="modalFacility">Party Hall</h4>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small d-block mb-1">Booking Status:</span>
+                            <span class="badge px-3 py-2 fs-6 rounded-pill" id="modalStatusBadge">Approved</span>
+                        </div>
+                    </div>
+
+                    <!-- Resident & Property Details -->
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light p-3 h-100 rounded-3">
+                            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                                <i class="fa-solid fa-user text-primary me-2"></i>Resident & Property Info
+                            </h6>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Resident Name:</span>
+                                <strong class="text-dark" id="modalResident">N/A</strong>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Cluster / Society:</span>
+                                <strong class="text-dark" id="modalCluster">N/A</strong>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Tower & Flat:</span>
+                                <strong class="text-dark" id="modalProperty">N/A</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Event & Timing Details -->
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light p-3 h-100 rounded-3">
+                            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                                <i class="fa-solid fa-calendar-days text-success me-2"></i>Event & Schedule Info
+                            </h6>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Event / Purpose:</span>
+                                <strong class="text-dark" id="modalEvent">Birthday Celebration</strong>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Booking Date:</span>
+                                <strong class="text-dark" id="modalDate">20 Jul 2026</strong>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Slot & Time Range:</span>
+                                <strong class="text-danger" id="modalTime">First Half (10:00 - 14:00)</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Financials & Attachments -->
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light p-3 h-100 rounded-3">
+                            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                                <i class="fa-solid fa-receipt text-warning me-2"></i>Charges & Payment Status
+                            </h6>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Applied Charge:</span>
+                                <strong class="text-success fs-5" id="modalCharge">₹500.00</strong>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Payment Status:</span>
+                                <span class="badge bg-success" id="modalPayment">Paid</span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Guests Count:</span>
+                                <strong class="text-dark" id="modalGuests">25 Guests</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remarks & Attachment -->
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-light p-3 h-100 rounded-3">
+                            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">
+                                <i class="fa-solid fa-paperclip text-info me-2"></i>Notes & Attachments
+                            </h6>
+                            <div class="mb-2">
+                                <span class="text-muted small d-block">Remarks / Notes:</span>
+                                <span class="text-dark" id="modalRemarks">N/A</span>
+                            </div>
+                            <div class="mt-3" id="modalAttachmentWrapper">
+                                <span class="text-muted small d-block mb-1">Attached Document:</span>
+                                <a href="#" id="modalAttachmentLink" target="_blank" class="btn btn-sm btn-outline-danger rounded-pill fw-bold">
+                                    <i class="fa-solid fa-file-pdf me-1"></i> View Attachment
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Optimized Compact UI & Tabs Styles */
+#new-booking-tab {
+    background-color: #fffaf5 !important;
+    color: #ea580c !important;
+    border: 1px solid #fed7aa !important;
+}
+#new-booking-tab:hover {
+    background-color: #fff7ed !important;
+    color: #c2410c !important;
+}
+#new-booking-tab.active {
+    background-color: #ffedd5 !important;
+    color: #ea580c !important;
+    border-color: #fdba74 !important;
+    box-shadow: 0 4px 6px -1px rgba(249, 115, 22, 0.1), 0 2px 4px -2px rgba(249, 115, 22, 0.1) !important;
+}
+
+.btn-light-orange {
+    background-color: #ffedd5 !important;
+    border-color: #fdba74 !important;
+    color: #ea580c !important;
+    transition: all 0.2s ease-in-out;
+}
+.btn-light-orange:hover {
+    background-color: #ffdbb5 !important;
+    color: #c2410c !important;
+    border-color: #f97316 !important;
+}
+
+.glass-card-orange {
+    border: 1px solid rgba(254, 215, 170, 0.6) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 20px -2px rgba(249, 115, 22, 0.04) !important;
+    background: linear-gradient(135deg, #ffffff, #fffbf7) !important;
+}
+
+.nav-pills .nav-link {
+    color: #64748b;
+    background-color: transparent;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease-in-out;
+}
+.nav-pills .nav-link:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+.nav-pills .nav-link.active {
+    color: #fff;
+    background-color: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2), 0 2px 4px -2px rgba(2, 132, 199, 0.2);
+}
+
+/* Modern Card-Row Table Layout */
+.compact-table {
+    border-collapse: separate !important;
+    border-spacing: 0 8px !important;
+    background-color: transparent !important;
+    margin-top: -10px !important;
+}
+.compact-table th {
+    font-weight: 700;
+    color: #64748b !important; /* slate-500 */
+    background-color: transparent !important;
+    border: none !important;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    padding: 8px 12px !important;
+}
+.compact-table tbody tr {
+    background-color: #ffffff !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.04);
+    transition: all 0.2s ease-in-out;
+}
+.compact-table tbody tr:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.04);
+    background-color: #f8fafc !important; /* light slate hover */
+}
+.compact-table td {
+    padding: 10px 12px !important;
+    font-size: 0.8rem;
+    color: #475569; /* slate-600 */
+    border-top: 1px solid #e2e8f0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-left: none !important;
+    border-right: none !important;
+}
+/* Rounding the edges of each card row */
+.compact-table td:first-child {
+    border-left: 1px solid #e2e8f0 !important;
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+}
+.compact-table td:last-child {
+    border-right: 1px solid #e2e8f0 !important;
+    border-top-right-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+}
+
+/* Tab content spacing adjustment to shift tables up */
+.tab-content {
+    margin-top: -4px;
+}
+.glass-card {
+    margin-top: -2px;
+}
+
+/* Booking form slot styling */
+.bms-slot {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    border: 2px solid transparent;
+}
+.bms-slot:hover:not(.disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+.bms-slot.selected {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.25);
+    background-color: #f0f9ff !important;
+}
+.bms-available { background-color: #d1e7dd; color: #0f5132; }
+.bms-booked { background-color: #f8d7da; color: #842029; cursor: not-allowed; opacity: 0.7; }
+.bms-partial { background-color: #fff3cd; color: #664d03; cursor: not-allowed; opacity: 0.8; }
+.bms-closed { background-color: #e2e3e5; color: #41464b; cursor: not-allowed; }
+
+/* Make all FontAwesome icons on this page 40% smaller */
+i.fa-solid, i.fa-regular, i.fa-brands, i.fa, i.fas, i.far {
+    font-size: 0.68em !important;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Facility Hub</li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('masters.list_facilities') }}">Facilities</a></li>
+<li class="breadcrumb-custom-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xl-10">
+        <div class="card glass-card">
+            <div class="card-body p-4">
+                <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-dumbbell text-primary me-2"></i> Facility Operational Specifications</h5>
+                
+                <form method="POST">
+                    {{ form.csrf_token }}
+                    
+                    <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4 text-primary">Basic Info</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="name" class="form-label-custom">Facility Name <span class="text-danger">*</span></label>
+                            {{ form.name(class="form-control form-control-custom", id="name", placeholder="e.g. Gym, Party Hall") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="code" class="form-label-custom">Code <span class="text-danger">*</span></label>
+                            {{ form.code(class="form-select form-control-custom", id="code") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="category" class="form-label-custom">Category <span class="text-danger">*</span></label>
+                            {{ form.category(class="form-select form-control-custom", id="category") }}
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4 text-primary">Capacity & Pricing</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label for="capacity" class="form-label-custom">Max Slot Capacity <span class="text-danger">*</span></label>
+                            {{ form.capacity(class="form-control form-control-custom", id="capacity", type="number", min="1") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="booking_charges" class="form-label-custom">Booking Charges (₹)</label>
+                            {{ form.booking_charges(class="form-control form-control-custom", id="booking_charges", type="number", step="0.01") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="deposit" class="form-label-custom">Deposit (₹)</label>
+                            {{ form.deposit(class="form-control form-control-custom", id="deposit", type="number", step="0.01") }}
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4 text-primary">Timing Configurations</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-12 mb-2">
+                            <div class="form-check form-switch">
+                                {{ form.is_bookable(class="form-check-input", id="is_bookable") }}
+                                <label class="form-check-label fw-bold" for="is_bookable">Enable Booking for this Facility</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="opening_hour" class="form-label-custom">General Opening Hour</label>
+                            {{ form.opening_hour(class="form-control form-control-custom", id="opening_hour", type="time") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="closing_hour" class="form-label-custom">General Closing Hour</label>
+                            {{ form.closing_hour(class="form-control form-control-custom", id="closing_hour", type="time") }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="slot_duration_mins" class="form-label-custom">Standard Slot Duration (Mins)</label>
+                            {{ form.slot_duration_mins(class="form-control form-control-custom", id="slot_duration_mins", type="number") }}
+                        </div>
+                    </div>
+                    
+                    <!-- Conditional Booking Fields -->
+                    <div id="booking_fields_container" style="display: none;">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="first_half_start" class="form-label-custom">First Half Start <span class="text-danger">*</span></label>
+                                {{ form.first_half_start(class="form-control form-control-custom border-primary bg-light", id="first_half_start", type="time") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="first_half_end" class="form-label-custom">First Half End <span class="text-danger">*</span></label>
+                                {{ form.first_half_end(class="form-control form-control-custom border-primary bg-light", id="first_half_end", type="time") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="first_half_charge" class="form-label-custom">First Half Charge (₹) <span class="text-danger">*</span></label>
+                                {{ form.first_half_charge(class="form-control form-control-custom border-primary bg-light", id="first_half_charge", type="number", step="0.01") }}
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="second_half_start" class="form-label-custom">Second Half Start <span class="text-danger">*</span></label>
+                                {{ form.second_half_start(class="form-control form-control-custom border-warning bg-light", id="second_half_start", type="time") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="second_half_end" class="form-label-custom">Second Half End <span class="text-danger">*</span></label>
+                                {{ form.second_half_end(class="form-control form-control-custom border-warning bg-light", id="second_half_end", type="time") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="second_half_charge" class="form-label-custom">Second Half Charge (₹) <span class="text-danger">*</span></label>
+                                {{ form.second_half_charge(class="form-control form-control-custom border-warning bg-light", id="second_half_charge", type="number", step="0.01") }}
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <label for="full_day_start" class="form-label-custom">Full Day Start <span class="text-danger">*</span></label>
+                                {{ form.full_day_start(class="form-control form-control-custom border-success bg-light", id="full_day_start", type="time") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="full_day_end" class="form-label-custom">Full Day End <span class="text-danger">*</span></label>
+                                {{ form.full_day_end(class="form-control form-control-custom border-success bg-light", id="full_day_end", type="time") }}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="full_day_charge" class="form-label-custom">Full Day Charge (₹) <span class="text-danger">*</span></label>
+                                {{ form.full_day_charge(class="form-control form-control-custom border-success bg-light", id="full_day_charge", type="number", step="0.01") }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h6 class="fw-bold border-bottom pb-2 mb-3 mt-4 text-primary">Rules & Status</h6>
+                    <div class="mb-3">
+                        <label for="booking_rules" class="form-label-custom">Booking Rules & Guidelines</label>
+                        {{ form.booking_rules(class="form-control form-control-custom", id="booking_rules", rows="3") }}
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="maintenance_schedule" class="form-label-custom">Maintenance Block Days</label>
+                            {{ form.maintenance_schedule(class="form-control form-control-custom", id="maintenance_schedule") }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="status" class="form-label-custom">Operational Status</label>
+                            {{ form.status(class="form-select form-control-custom", id="status") }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{{ url_for('masters.list_facilities') }}" class="btn btn-light px-4 py-2 border" style="border-radius: 10px;">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+                            Save Facility Config
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        function toggleBookingFields() {
+            if ($('#is_bookable').is(':checked')) {
+                $('#booking_fields_container').slideDown();
+            } else {
+                $('#booking_fields_container').slideUp();
+            }
+        }
+        
+        // Bind change event
+        $('#is_bookable').on('change', toggleBookingFields);
+        
+        // Run initial toggle on load
+        toggleBookingFields();
+    });
+</script>
+{% endblock %}

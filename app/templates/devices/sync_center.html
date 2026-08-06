@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Sync Center - Smart Attendance Integration{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active">Sync Center</li>
+{% endblock %}
+
+{% block page_title %}Biometric Sync Control Center{% endblock %}
+
+{% block content %}
+    <!-- Tenant Selector for Developers -->
+    {% if tenants %}
+    <div class="card glass-card p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <label for="tenant_id_filter" class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-1"></i> Filter Sync Center For Tenant:</label>
+            <select class="form-select form-select-sm" id="tenant_id_filter" style="width: auto; min-width: 250px;" onchange="window.location.href = '{{ url_for('devices.sync_center') }}?tenant_id=' + this.value">
+                <option value="">-- All Tenants --</option>
+                {% for t in tenants %}
+                <option value="{{ t.id }}" {% if selected_tenant_id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.subdomain }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    {% endif %}
+
+<div class="row g-4">
+    <!-- Trigger Panels -->
+    <div class="col-lg-5">
+        <div class="card glass-card p-4 mb-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-sync text-primary me-2"></i> Global Synchronization</h5>
+            <p class="text-muted small mb-4">Contacts all registered smart devices to download check-in logs and upload new resident configurations. Recommended daily or shift-wise.</p>
+            
+            <form method="POST" action="{{ url_for('devices.trigger_sync') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if selected_tenant_id %}
+                <input type="hidden" name="tenant_id" value="{{ selected_tenant_id }}">
+                {% endif %}
+                <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold" style="border-radius: 8px; background-color: var(--primary);">
+                    <i class="fa-solid fa-cloud-arrow-down me-2"></i> Sync All Online Devices
+                </button>
+            </form>
+        </div>
+
+        <div class="card glass-card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-mobile-screen-button text-primary me-2"></i> Device Specific Sync</h5>
+            <p class="text-muted small mb-4">Manually trigger a diagnostic pull to retrieve attendance records from a specific turnstile, gate controller, or camera.</p>
+            
+            <form method="POST" action="{{ url_for('devices.trigger_sync') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="mb-3">
+                    <label for="device_id" class="form-label-custom">Target Device</label>
+                    <select class="form-select form-control-custom select2" id="device_id" name="device_id" required>
+                        <option value="">-- Choose Device --</option>
+                        {% for d in devices %}
+                        <option value="{{ d.id }}">{{ d.name }} (S/N: {{ d.serial_no }}) - {{ d.company }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-outline-primary w-100 py-2.5 fw-semibold" style="border-radius: 8px;">
+                    <i class="fa-solid fa-rotate me-2"></i> Sync Mapped Records
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sync Logs History -->
+    <div class="col-lg-7">
+        <div class="card glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-list-check text-primary me-2"></i> Sync Transaction History</h5>
+            <p class="text-muted small mb-4">Latest execution logs from automatic system cron schedules and manual triggers.</p>
+            
+            <div class="table-responsive">
+                <table class="table table-xls align-middle">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Device Name</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                            <th>Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in sync_logs %}
+                        <tr>
+                            <td class="small">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td class="fw-semibold text-dark">{{ log.device.name if log.device else 'System-wide' }}</td>
+                            <td>
+                                {% if log.status == 'Success' %}
+                                <span class="badge bg-success text-white"><i class="fa-solid fa-circle-check"></i> Success</span>
+                                {% else %}
+                                <span class="badge bg-danger text-white"><i class="fa-solid fa-circle-xmark"></i> Failed</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-secondary">
+                                {% if log.error_message %}
+                                <span class="text-danger">{{ log.error_message }}</span>
+                                {% else %}
+                                <span>Synced successfully</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ log.response_time_ms }} ms</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-3 text-muted">No synchronization logs recorded yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

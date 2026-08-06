@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}QR Scanner - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Operations</li>
+<li class="breadcrumb-custom-item active">QR Scanner</li>
+{% endblock %}
+
+{% block page_title %}QR Access Scanner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-6 col-lg-8">
+        <div class="card glass-card p-4 text-center">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-qrcode text-primary me-2"></i> Self Check-In QR Scanner</h5>
+            <p class="text-muted small mb-4">Simulate a resident scanning their digital membership card QR code at a facility entrance terminal.</p>
+            
+            <!-- Mock Scanning Video Box -->
+            <div class="position-relative mx-auto mb-4 border border-light overflow-hidden bg-dark d-flex align-items-center justify-content-center" style="width: 320px; height: 240px; border-radius: 16px; box-shadow: inset 0 0 20px rgba(0,0,0,0.8);">
+                <!-- Animated Scanner Laser -->
+                <div class="position-absolute w-100 bg-success opacity-75" style="height: 2px; top: 0; left: 0; box-shadow: 0 0 8px #10b981; animation: scanLine 2s linear infinite;"></div>
+                
+                <i class="fa-solid fa-qrcode text-white-50 opacity-25 fs-1" style="font-size: 5rem !important;"></i>
+                
+                <!-- Overlay Corners -->
+                <div class="position-absolute border-top border-start border-success border-3" style="width: 25px; height: 25px; top: 20px; left: 20px;"></div>
+                <div class="position-absolute border-top border-end border-success border-3" style="width: 25px; height: 25px; top: 20px; right: 20px;"></div>
+                <div class="position-absolute border-bottom border-start border-success border-3" style="width: 25px; height: 25px; bottom: 20px; left: 20px;"></div>
+                <div class="position-absolute border-bottom border-end border-success border-3" style="width: 25px; height: 25px; bottom: 20px; right: 20px;"></div>
+            </div>
+            
+            <form method="POST" action="{{ url_for('attendance.process_check_in') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="mb-3 text-start">
+                    <label for="facility_id" class="form-label-custom">Scanning Terminal Facility</label>
+                    <select class="form-select form-control-custom bg-light" id="facility_id" name="facility_id" required>
+                        <option value="">-- Select Terminal --</option>
+                        {% for f in facilities %}
+                        <option value="{{ f.id }}">{{ f.name }} Terminal</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-4 text-start">
+                    <label for="search_term" class="form-label-custom">Scan Token Payload (Resident Mobile / ID)</label>
+                    <div class="d-flex gap-2">
+                        <div class="flex-grow-1">
+                            <select class="form-select select2 form-control-custom bg-light" id="search_term" name="search_term" required>
+                                <option value="">-- Choose Resident --</option>
+                                {% for r in residents %}
+                                <option value="{{ r.mobile }}">{{ r.name }} (Mobile: {{ r.mobile }}) - Flat {{ r.flat.flat_number }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-secondary" onclick="simulateScan()" style="border-radius: 10px; height: 42px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto Fill</button>
+                    </div>
+                    <small class="text-muted d-block mt-1">Select a resident to simulate their mobile QR token scan at this facility terminal.</small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+                    <i class="fa-solid fa-bolt me-2"></i> Trigger Scan Event
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes scanLine {
+    0% { top: 0%; }
+    50% { top: 100%; }
+    100% { top: 0%; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function simulateScan() {
+        const resSelect = $('#search_term');
+        if (resSelect.length) {
+            resSelect.val('9876543210').trigger('change');
+        }
+        const select = document.getElementById('facility_id');
+        if (select.options.length > 1) {
+            select.selectedIndex = 1;
+        }
+    }
+</script>
+{% endblock %}

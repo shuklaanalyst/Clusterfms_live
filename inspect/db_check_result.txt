@@ -1,0 +1,11 @@
+=== PASSWORD CHECK ===
+Testing passwords for username 'guard':
+ - 'guard123': True
+ - 'guard': False
+ - 'society123': False
+ - '123456': False
+Testing passwords for username 'Gate1':
+ - 'Gate1': False
+ - 'gate1': False
+ - 'Gate1123': False
+ - 'guard123': False

@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block title %}Resident QR Code Management - Smart City RWA{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Operations</li>
+<li class="breadcrumb-custom-item active">Resident QR Manager</li>
+{% endblock %}
+
+{% block page_title %}Resident QR Access Manager{% endblock %}
+
+{% block content %}
+<!-- Tabs Navigation -->
+<ul class="nav nav-pills nav-custom mb-3 gap-2" id="qr-manager-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active px-4 py-2 fw-semibold" id="active-passes-tab" data-bs-toggle="tab" data-bs-target="#active-passes-pane" type="button" role="tab" aria-controls="active-passes-pane" aria-selected="true" style="border-radius: 10px;">
+            <i class="fa-solid fa-id-badge me-2"></i> Active Access Passes
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link px-4 py-2 fw-semibold" id="audit-trail-tab" data-bs-toggle="tab" data-bs-target="#audit-trail-pane" type="button" role="tab" aria-controls="audit-trail-pane" aria-selected="false" style="border-radius: 10px;">
+            <i class="fa-solid fa-history me-2"></i> Resident QR Pass Audit Trail
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link px-4 py-2 fw-semibold" id="issue-pass-tab" data-bs-toggle="tab" data-bs-target="#issue-pass-pane" type="button" role="tab" aria-controls="issue-pass-pane" aria-selected="false" style="border-radius: 10px;">
+            <i class="fa-solid fa-square-plus me-2"></i> Issue Access Pass
+        </button>
+    </li>
+</ul>
+
+<!-- Tabs Content -->
+<div class="tab-content" id="qr-manager-tabs-content">
+    <!-- Tab 1: Active Access Passes -->
+    <div class="tab-pane fade show active" id="active-passes-pane" role="tabpanel" aria-labelledby="active-passes-tab">
+        <div class="card glass-card p-4">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover table-custom align-middle compact-table w-100" id="active-passes-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%;">Resident</th>
+                            <th style="width: 20%;">Tower / Flat</th>
+                            <th style="width: 20%;">Valid Till</th>
+                            <th style="width: 15%;">Self-Regen</th>
+                            <th style="width: 20%;" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_id, qr in active_qr_map.items() %}
+                        {% set resident = qr.user.resident %}
+                        <tr>
+                            <td class="fw-bold text-dark text-truncate" style="max-width: 150px;" title="{{ resident.name }}">{{ resident.name }}</td>
+                            <td><span class="badge bg-light text-dark border px-2 py-1" style="font-size: 0.7rem;">{{ resident.tower.name }} - {{ resident.flat.flat_number }}</span></td>
+                            <td>
+                                <span class="badge bg-success-light text-success font-monospace px-2 py-1" style="font-size: 0.7rem;">
+                                    {{ qr.display_expiry.strftime('%Y-%m-%d') }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if qr.user.allow_qr_regen %}
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="badge bg-info-light text-info border border-info border-opacity-25 px-2 py-1" style="font-size: 0.65rem;">Allowed</span>
+                                    <form method="POST" action="{{ url_for('attendance.permit_regen', user_id=qr.user_id) }}" class="m-0 p-0">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="revoke">
+                                        <button type="submit" class="btn btn-link text-warning p-0 m-0" title="Lock Regeneration" data-bs-toggle="tooltip"><i class="fa-solid fa-lock" style="font-size: 14px;"></i></button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="badge bg-secondary-light text-muted border px-2 py-1" style="font-size: 0.65rem;">Locked</span>
+                                    <form method="POST" action="{{ url_for('attendance.permit_regen', user_id=qr.user_id) }}" class="m-0 p-0">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="action" value="permit">
+                                        <button type="submit" class="btn btn-link text-info p-0 m-0" title="Permit Regeneration" data-bs-toggle="tooltip"><i class="fa-solid fa-unlock" style="font-size: 14px;"></i></button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end align-items-center">
+                                    <button class="action-icon text-info border-0 bg-transparent" onclick="viewQrCode('{{ resident.name }}', '{{ qr.qr_token }}', '{{ qr.display_expiry.strftime('%Y-%m-%d') }}')" data-bs-toggle="tooltip" title="View QR Pass">
+                                        <i class="fa-solid fa-qrcode"></i>
+                                    </button>
+                                    <a href="{{ url_for('attendance.qr_id_card', user_id=qr.user_id) }}" class="action-icon text-primary" data-bs-toggle="tooltip" title="View ID Card">
+                                        <i class="fa-solid fa-id-card"></i>
+                                    </a>
+                                    <button class="action-icon text-success border-0 bg-transparent" onclick="downloadQR('{{ qr.id }}', '{{ qr.qr_token }}', '{{ resident.name }}')" data-bs-toggle="tooltip" title="Download QR">
+                                        <i class="fa-solid fa-download"></i>
+                                    </button>
+                                    <form method="POST" action="{{ url_for('attendance.user_qr_revoke', qr_id=qr.id) }}" class="m-0 p-0" onsubmit="return confirm('Revoke this access pass?')">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="action-icon text-danger border-0 bg-transparent" data-bs-toggle="tooltip" title="Revoke Pass">
+                                            <i class="fa-solid fa-ban"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tab 2: Resident QR Pass Audit Trail -->
+    <div class="tab-pane fade" id="audit-trail-pane" role="tabpanel" aria-labelledby="audit-trail-tab">
+        <div class="card glass-card p-4">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover table-custom align-middle compact-table w-100" id="history-passes-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 10%;">Pass ID</th>
+                            <th style="width: 25%;">Resident</th>
+                            <th style="width: 20%;">Generated At</th>
+                            <th style="width: 15%;">Expiry Date</th>
+                            <th style="width: 15%;">Status</th>
+                            <th style="width: 15%;">Token Payload</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in qr_history %}
+                        <tr>
+                            <td class="fw-semibold text-secondary" style="font-size: 0.75rem;">#{{ h.id }}</td>
+                            <td class="fw-bold text-dark text-truncate" style="max-width: 150px;">{{ h.user.resident.name if h.user and h.user.resident else 'N/A' }}</td>
+                            <td style="font-size: 0.75rem;">{{ h.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td style="font-size: 0.75rem;">{{ h.display_expiry.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                {% if h.status == 'Active' %}
+                                <span class="badge bg-success-light text-success px-2 py-0.5" style="font-size: 0.65rem;">Active</span>
+                                {% elif h.status == 'Regenerated' %}
+                                <span class="badge bg-secondary-light text-muted px-2 py-0.5" style="font-size: 0.65rem;">Regenerated</span>
+                                {% elif h.status == 'Expired' %}
+                                <span class="badge bg-warning-light text-warning px-2 py-0.5" style="font-size: 0.65rem;">Expired</span>
+                                {% else %}
+                                <span class="badge bg-danger-light text-danger px-2 py-0.5" style="font-size: 0.65rem;">Revoked</span>
+                                {% endif %}
+                            </td>
+                            <td><code class="text-muted font-monospace bg-light px-1" style="font-size: 0.7rem; border-radius: 4px;">{{ h.qr_token[:18] }}...</code></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: Issue Access Pass -->
+    <div class="tab-pane fade" id="issue-pass-pane" role="tabpanel" aria-labelledby="issue-pass-tab">
+        <div class="card glass-card p-4 mx-auto" style="max-width: 600px;">
+            <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-square-plus text-primary me-2"></i> Issue Access Pass</h6>
+            <p class="text-muted mb-4" style="font-size: 0.78rem;">Select a resident to generate or update their active digital access pass. Any existing active pass will be deactivated.</p>
+            
+            <form method="POST" action="{{ url_for('attendance.user_qr_generate') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="mb-4">
+                    <label for="user_id" class="form-label-custom mb-2" style="font-size: 0.85rem;">Select Resident</label>
+                    <select class="form-select select2 form-control-custom form-select-sm" id="user_id" name="user_id" required>
+                        <option value="">-- Search Resident --</option>
+                        {% for r in residents %}
+                        <option value="{{ r.user_id }}">{{ r.name }}{% if r.tower or r.flat %} ({% if r.tower %}Tower {{ r.tower.name }}{% endif %}{% if r.flat %}, Flat {{ r.flat.flat_number }}{% endif %}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-sm w-100 py-2.5 fw-bold" style="border-radius: 8px; background-color: var(--primary);">
+                    <i class="fa-solid fa-qrcode me-2"></i> Generate QR Pass
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Helper hidden elements to render QR for download -->
+<div id="hidden-qr-render" style="display:none;"></div>
+
+<!-- QR Code View Modal -->
+<div class="modal fade" id="qrViewModal" tabindex="-1" aria-labelledby="qrViewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow" style="border-radius: 16px;">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h6 class="modal-title fw-bold text-dark w-100 text-center mt-2" id="qrViewModalLabel">Resident Access Pass</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center pt-2 pb-4">
+                <h5 class="fw-bold text-primary mb-1" id="qr-resident-name"></h5>
+                <p class="text-muted small mb-3" id="qr-expiry-text"></p>
+                <div id="modal-qr-container" class="mx-auto bg-white p-3 border rounded-3 d-flex align-items-center justify-content-center mb-3" style="width: 200px; height: 200px;"></div>
+                <div class="bg-light p-2 border rounded-3 font-monospace text-center small text-dark w-100 mx-auto mb-0" style="letter-spacing: 0.05em; font-size:0.75rem;" id="qr-token-text"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Optimized Compact UI & Tabs Styles */
+.nav-pills .nav-link {
+    color: #64748b;
+    background-color: transparent;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease-in-out;
+}
+.nav-pills .nav-link:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+.nav-pills .nav-link.active {
+    color: #fff;
+    background-color: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2), 0 2px 4px -2px rgba(2, 132, 199, 0.2);
+}
+
+/* Redesigned Clean & Compact Table Layout */
+.compact-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.compact-table th {
+    font-weight: 700;
+    color: #334155 !important; /* slate-700 */
+    background-color: #f8fafc !important; /* slate-50 */
+    border-bottom: 2px solid #cbd5e1 !important; /* slate-300 */
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.75px;
+    padding: 10px 12px !important;
+}
+.compact-table td {
+    padding: 8px 12px !important;
+    font-size: 0.8rem;
+    color: #475569; /* slate-600 */
+    border-bottom: 1px solid #f1f5f9;
+}
+.compact-table tbody tr:hover {
+    background-color: #f8fafc !important; /* slate-50 */
+}
+
+.action-icon {
+    font-size: 16px;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+.action-icon:hover {
+    background-color: #e2e8f0;
+    transform: translateY(-1px);
+}
+.bg-success-light { background-color: rgba(16, 185, 129, 0.12); }
+.bg-warning-light { background-color: rgba(245, 158, 11, 0.12); }
+.bg-secondary-light { background-color: rgba(156, 163, 175, 0.12); }
+.bg-danger-light { background-color: rgba(239, 68, 68, 0.12); }
+.bg-info-light { background-color: rgba(6, 182, 212, 0.12); }
+
+/* DataTables Toolbars Optimization */
+.dt-toolbar-compact .dataTables_length select,
+.dt-toolbar-compact .dataTables_filter input {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8rem;
+    height: auto;
+    border-radius: 4px;
+}
+.dt-toolbar-compact .dataTables_info,
+.dt-toolbar-compact .paginate_button {
+    font-size: 0.75rem !important;
+    padding: 0.2rem 0.4rem !important;
+}
+.dt-toolbar-compact .btn-sm {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+}
+div.dataTables_wrapper div.dataTables_filter input {
+    margin-left: 0.5em;
+    display: inline-block;
+    width: auto;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Include QR Code JS Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- DataTables Buttons Extensions for ColVis -->
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.colVis.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+
+        // Common DOM layout for compact DataTables
+        const compactDom = "<'row align-items-center mb-2 dt-toolbar-compact'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-4 text-center'B><'col-sm-12 col-md-4'f>>" +
+                           "<'row'<'col-sm-12'tr>>" +
+                           "<'row align-items-center mt-2 dt-toolbar-compact'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>";
+
+        $('#active-passes-table').DataTable({
+            "order": [],
+            "pageLength": 10,
+            "dom": compactDom,
+            "buttons": [
+                {
+                    extend: 'colvis',
+                    text: '<i class="fa-solid fa-table-columns"></i> Columns',
+                    className: 'btn btn-sm btn-outline-secondary'
+                }
+            ],
+            "language": {
+                "emptyTable": "No active resident access passes found."
+            }
+        });
+        
+        $('#history-passes-table').DataTable({
+            "order": [[0, "desc"]],
+            "pageLength": 10,
+            "dom": compactDom,
+            "buttons": [
+                {
+                    extend: 'colvis',
+                    text: '<i class="fa-solid fa-table-columns"></i> Columns',
+                    className: 'btn btn-sm btn-outline-secondary'
+                }
+            ],
+            "language": {
+                "emptyTable": "No QR code transactions logged yet."
+            }
+        });
+
+        // Initialize Select2 dropdown with modern styling
+        $('#user_id').select2({
+            theme: 'bootstrap-5',
+            placeholder: "-- Search Resident --",
+            allowClear: true,
+            width: '100%'
+        });
+
+        // Adjust DataTables columns on tab navigation to prevent alignment/width issues
+        $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+            $($.fn.dataTable.tables(true)).DataTable().columns.adjust();
+        });
+    });
+
+    function downloadQR(qrId, token, residentName) {
+        const renderDiv = document.getElementById("hidden-qr-render");
+        renderDiv.innerHTML = "";
+        
+        // Generate QR code inside hidden container
+        new QRCode(renderDiv, {
+            text: token,
+            width: 250,
+            height: 250,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+        
+        // Wait briefly for image rendering
+        setTimeout(function() {
+            const img = renderDiv.querySelector("img");
+            if (img) {
+                const link = document.createElement("a");
+                link.href = img.src;
+                const safeRes = residentName.replace(/\s+/g, "_");
+                link.download = `AccessPass_${safeRes}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }, 100);
+    }
+
+    function viewQrCode(name, token, expiry) {
+        document.getElementById('qr-resident-name').textContent = name;
+        document.getElementById('qr-expiry-text').textContent = "Valid till: " + expiry;
+        document.getElementById('qr-token-text').textContent = "Token: " + token;
+        
+        const container = document.getElementById('modal-qr-container');
+        container.innerHTML = "";
+        
+        new QRCode(container, {
+            text: token,
+            width: 170,
+            height: 170,
+            colorDark: "#0f172a",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+        
+        const qrModal = new bootstrap.Modal(document.getElementById('qrViewModal'));
+        qrModal.show();
+    }
+</script>
+{% endblock %}

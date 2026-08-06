@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Logs - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Operations</li>
+<li class="breadcrumb-custom-item active">Attendance Logs</li>
+{% endblock %}
+
+{% block page_title %}Facility Attendance Registry{% endblock %}
+
+{% block content %}
+<div class="card glass-card">
+    <!-- Card Header / Unified Actions Toolbar -->
+    <div class="card-header bg-transparent border-0 pt-3 px-4 pb-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-clock-rotate-left text-primary me-1.5"></i> Attendance Registry</h6>
+            {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+            <button class="btn btn-sm btn-outline-primary fw-semibold px-2.5 py-0.5" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilterRegistry" aria-expanded="false" aria-controls="collapseFilterRegistry" style="border-radius: 6px; font-size: 0.75rem; height: 26px;">
+                <i class="fa-solid fa-filter me-1"></i> Filter
+                {% if filters.facility_id or filters.tower_id or filters.resident_type or filters.date or filters.start_time or filters.end_time %}
+                <span class="badge bg-primary ms-0.5" style="font-size: 0.65rem; padding: 2px 4px;">Active</span>
+                {% endif %}
+            </button>
+            {% endif %}
+            
+            {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+            <button id="btn-bulk-delete" class="btn btn-danger fw-semibold px-2.5 py-0.5 btn-sm" style="border-radius: 6px; display: none; font-size: 0.75rem; height: 26px;" onclick="submitBulkDelete()">
+                <i class="fa-solid fa-trash me-1"></i> Delete Selected (<span id="selected-count">0</span>)
+            </button>
+            {% endif %}
+        </div>
+        
+        <div class="d-flex align-items-center gap-1.5">
+            {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+            <button type="button" class="btn btn-sm btn-outline-success fw-semibold px-2.5 py-0.5" onclick="exportData('excel')" style="border-radius: 6px; font-size: 0.75rem; height: 26px;" title="Export to Excel">
+                <i class="fa-solid fa-file-excel me-1"></i> Excel
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger fw-semibold px-2.5 py-0.5" onclick="exportData('pdf')" style="border-radius: 6px; font-size: 0.75rem; height: 26px;" title="Export to PDF">
+                <i class="fa-solid fa-file-pdf me-1"></i> PDF
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+    <!-- Collapsible Filter Registry Panel -->
+    <div class="px-4">
+        <div class="collapse {% if filters.facility_id or filters.tower_id or filters.resident_type or filters.date or filters.start_time or filters.end_time %}show{% endif %}" id="collapseFilterRegistry">
+            <div class="card bg-light border-0 p-3 mt-3 mb-1" style="border-radius: 12px;">
+                <form id="filter-form" method="GET" action="{{ url_for('attendance.list_attendance') }}" class="form-compact">
+                    <div class="row g-2">
+                        <div class="col-md-3 col-sm-6">
+                            <label for="facility_id" class="form-label-custom">Facility Area</label>
+                            <select class="form-select" id="facility_id" name="facility_id">
+                                <option value="">-- All Facilities --</option>
+                                {% for f in facilities %}
+                                <option value="{{ f.id }}" {% if filters.facility_id == f.id %}selected{% endif %}>{{ f.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4">
+                            <label for="date" class="form-label-custom">Check-In Date</label>
+                            <input type="date" class="form-control" id="date" name="date" value="{{ filters.date or '' }}">
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4">
+                            <label for="start_time" class="form-label-custom">Time From</label>
+                            <input type="time" class="form-control" id="start_time" name="start_time" value="{{ filters.start_time or '' }}">
+                        </div>
+                        
+                        <div class="col-md-2 col-sm-4">
+                            <label for="end_time" class="form-label-custom">Time To</label>
+                            <input type="time" class="form-control" id="end_time" name="end_time" value="{{ filters.end_time or '' }}">
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <label for="tower_id" class="form-label-custom">Tower Name</label>
+                            <select class="form-select" id="tower_id" name="tower_id">
+                                <option value="">-- All Towers --</option>
+                                {% for t in towers %}
+                                <option value="{{ t.id }}" {% if filters.tower_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label for="resident_type" class="form-label-custom">Resident Type</label>
+                            <select class="form-select" id="resident_type" name="resident_type">
+                                <option value="">-- All Types --</option>
+                                <option value="Owner" {% if filters.resident_type == 'Owner' %}selected{% endif %}>Owner</option>
+                                <option value="Tenant" {% if filters.resident_type == 'Tenant' %}selected{% endif %}>Tenant</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label for="source" class="form-label-custom">Attendance Source</label>
+                            <select class="form-select" id="source" name="source">
+                                <option value="">-- All Sources --</option>
+                                <option value="Manual" {% if filters.source == 'Manual' %}selected{% endif %}>Manual Check-In</option>
+                                <option value="QR" {% if filters.source == 'QR' %}selected{% endif %}>QR Code Scan</option>
+                                <option value="Device" {% if filters.source == 'Device' %}selected{% endif %}>Biometric / Device</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 col-sm-6 d-flex align-items-end justify-content-end gap-2 ms-auto">
+                            <button type="submit" class="btn btn-primary fw-semibold px-3 py-1 btn-sm" style="border-radius: 6px; background-color: var(--primary); font-size: 0.75rem; height: 30px;">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i> Query
+                            </button>
+                            <a href="{{ url_for('attendance.list_attendance') }}" class="btn btn-light border px-3 py-1 btn-sm fw-semibold" style="border-radius: 6px; font-size: 0.75rem; height: 30px; line-height: 18px;">Reset</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Active Filter Tags -->
+    {% set active_filters = [] %}
+    {% if filters.facility_id %}
+        {% for f in facilities %}
+            {% if filters.facility_id == f.id %}
+                {% set _ = active_filters.append(('Facility: ' ~ f.name, 'facility_id')) %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    {% if filters.date %}
+        {% set _ = active_filters.append(('Date: ' ~ filters.date, 'date')) %}
+    {% endif %}
+    {% if filters.start_time %}
+        {% set _ = active_filters.append(('From: ' ~ filters.start_time, 'start_time')) %}
+    {% endif %}
+    {% if filters.end_time %}
+        {% set _ = active_filters.append(('To: ' ~ filters.end_time, 'end_time')) %}
+    {% endif %}
+    {% if filters.tower_id %}
+        {% for t in towers %}
+            {% if filters.tower_id == t.id %}
+                {% set _ = active_filters.append(('Tower: ' ~ t.name, 'tower_id')) %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+    {% if filters.resident_type %}
+        {% set _ = active_filters.append(('Type: ' ~ filters.resident_type, 'resident_type')) %}
+    {% endif %}
+    {% if filters.source %}
+        {% set _ = active_filters.append(('Source: ' ~ filters.source, 'source')) %}
+    {% endif %}
+
+    {% if active_filters %}
+    <div class="px-4 mt-2 mb-1 d-flex flex-wrap gap-2 align-items-center">
+        <span class="text-muted small fw-semibold me-1" style="font-size: 0.7rem;">Active Filters:</span>
+        {% for label, key in active_filters %}
+        <span class="badge bg-light text-dark border px-2 py-0.5 fw-semibold d-flex align-items-center gap-1.5" style="border-radius: 12px; font-size: 0.7rem; border-color: var(--border-color) !important;">
+            {{ label }}
+            <a href="#" onclick="clearFilter('{{ key }}'); return false;" class="text-muted text-hover-danger" style="text-decoration: none; line-height: 1;"><i class="fa-solid fa-xmark" style="font-size: 0.65rem; vertical-align: middle;"></i></a>
+        </span>
+        {% endfor %}
+        <a href="{{ url_for('attendance.list_attendance') }}" class="text-danger small fw-semibold text-decoration-none ms-2" style="font-size: 0.7rem;">Clear All</a>
+    </div>
+    {% endif %}
+
+    <div class="card-body px-4 py-2">
+        <div class="table-responsive">
+            <table class="table table-xls align-middle" id="attendance-table" style="margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                        <th style="width: 30px;" class="no-sort"><input type="checkbox" id="select-all" class="form-check-input" style="margin: 0;"></th>
+                        {% endif %}
+                        <th>ID</th>
+                        <th>Cluster</th>
+                        <th>Tower</th>
+                        <th>Flat</th>
+                        <th>Resident</th>
+                        <th>Facility Area</th>
+                        <th>Date</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                        <th>Duration</th>
+                        <th>Source</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                        <td><input type="checkbox" name="selected_ids" value="{{ log.id }}" class="attendance-checkbox form-check-input" style="margin: 0;"></td>
+                        {% endif %}
+                        <td class="fw-semibold text-primary">{{ log.id }}</td>
+                        <td class="fw-semibold text-dark">{{ log.cluster.name }}</td>
+                        <td class="fw-semibold text-secondary"><i class="fa-solid fa-building text-muted me-1"></i> {{ log.tower.name }}</td>
+                        <td class="fw-bold text-dark">{{ log.flat.flat_number }}</td>
+                        <td class="text-dark fw-semibold">{{ log.resident.name }}</td>
+                        <td class="fw-semibold text-primary">
+                            {% if log.facility.code == 'GYM' %}
+                            <i class="fa-solid fa-dumbbell text-muted me-1"></i>
+                            {% elif log.facility.code == 'CLUB' %}
+                            <i class="fa-solid fa-house-chimney-window text-muted me-1"></i>
+                            {% else %}
+                            <i class="fa-solid fa-chess text-muted me-1"></i>
+                            {% endif %}
+                            {{ log.facility.name }}
+                        </td>
+                        <td>{{ log.date.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="badge bg-light text-dark border px-2 py-0.5 fw-semibold" style="font-size: 0.72rem;">{{ log.check_in.strftime('%H:%M') }}</span></td>
+                        <td>
+                            {% if log.check_out %}
+                            <span class="badge bg-light text-dark border px-2 py-0.5 fw-semibold" style="font-size: 0.72rem;">{{ log.check_out.strftime('%H:%M') }}</span>
+                            {% else %}
+                            <span class="badge badge-custom badge-warning" style="padding: 2px 6px; font-size: 0.7rem;"><i class="fa-solid fa-circle-play fa-spin"></i> Active</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if log.duration_mins %}
+                            <span class="fw-semibold text-dark">{{ log.duration_mins }} Mins</span>
+                            {% else %}
+                            <span class="text-muted">In Progress</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if log.attendance_source == 'Device' %}
+                            <span class="badge bg-info text-white fw-semibold" style="font-size: 0.65rem; border-radius: 4px; padding: 3px 6px;"><i class="fa-solid fa-microchip me-1"></i> Device ({{ log.vendor or 'Unknown' }})</span>
+                            {% elif log.attendance_source == 'QR' %}
+                            <span class="badge bg-success text-white fw-semibold" style="font-size: 0.65rem; border-radius: 4px; padding: 3px 6px;"><i class="fa-solid fa-qrcode me-1"></i> QR Code</span>
+                            {% else %}
+                            <span class="badge bg-secondary text-white fw-semibold" style="font-size: 0.65rem; border-radius: 4px; padding: 3px 6px;"><i class="fa-solid fa-user me-1"></i> Manual</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-1.5">
+                            {% if not log.check_out %}
+                                {% if current_user.role in ['SUPER ADMIN', 'admin'] or (current_user.role == 'users' and current_user.resident and current_user.resident.id == log.resident_id) %}
+                                <form method="POST" action="{{ url_for('attendance.process_check_out', id=log.id) }}" style="margin: 0;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-danger fw-semibold" style="border-radius: 4px; font-size: 0.7rem; padding: 2px 6px; line-height: 1.2;"><i class="fa-solid fa-right-from-bracket"></i> Check-Out</button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">Active</span>
+                                {% endif %}
+                            {% else %}
+                            <span class="text-muted small text-success fw-semibold" style="font-size: 0.72rem;"><i class="fa-solid fa-circle-check"></i> Completed</span>
+                            {% endif %}
+                            
+                            {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                            <form method="POST" action="{{ url_for('attendance.delete_attendance', id=log.id) }}" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete attendance record {{ log.id }}?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger fw-semibold px-1.5 py-0.5" style="border-radius: 4px; font-size: 0.7rem; line-height: 1.2;" title="Delete Log">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        const isSuperAdmin = {% if current_user.role in ['SUPER ADMIN', 'admin'] %}true{% else %}false{% endif %};
+        const orderCols = isSuperAdmin ? [[ 7, "desc" ], [ 8, "desc" ]] : [[ 6, "desc" ], [ 7, "desc" ]];
+        
+        const table = $('#attendance-table').DataTable({
+            "order": orderCols,
+            "pageLength": 15,
+            "columnDefs": [
+                { "targets": 'no-sort', "orderable": false }
+            ]
+        });
+
+        if (isSuperAdmin) {
+            $('#select-all').on('click', function() {
+                const rows = table.rows({ 'search': 'applied' }).nodes();
+                $('input.attendance-checkbox', rows).prop('checked', this.checked);
+                updateBulkDeleteButton();
+            });
+
+            $('#attendance-table').on('change', '.attendance-checkbox', function() {
+                if (!this.checked) {
+                    var el = $('#select-all').get(0);
+                    if (el && el.checked && ('indeterminate' in el)) {
+                        el.indeterminate = true;
+                    }
+                }
+                updateBulkDeleteButton();
+            });
+        }
+    });
+
+    function updateBulkDeleteButton() {
+        const table = $('#attendance-table').DataTable();
+        const checkedCount = $('input.attendance-checkbox:checked', table.rows().nodes()).length;
+        
+        if (checkedCount > 0) {
+            $('#selected-count').text(checkedCount);
+            $('#btn-bulk-delete').fadeIn();
+        } else {
+            $('#btn-bulk-delete').fadeOut();
+            const selectAll = $('#select-all').get(0);
+            if (selectAll) {
+                selectAll.checked = false;
+                selectAll.indeterminate = false;
+            }
+        }
+    }
+
+    function submitBulkDelete() {
+        const table = $('#attendance-table').DataTable();
+        const checkedCheckboxes = $('input.attendance-checkbox:checked', table.rows().nodes());
+        
+        if (checkedCheckboxes.length === 0) {
+            alert('Please select at least one attendance record to delete.');
+            return;
+        }
+        
+        if (confirm(`Are you sure you want to delete ${checkedCheckboxes.length} selected attendance records?`)) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{{ url_for('attendance.delete_bulk_attendance') }}";
+            
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = "{{ csrf_token() }}";
+            form.appendChild(csrfInput);
+            
+            checkedCheckboxes.each(function() {
+                const idInput = document.createElement('input');
+                idInput.type = 'hidden';
+                idInput.name = 'selected_ids';
+                idInput.value = $(this).val();
+                form.appendChild(idInput);
+            });
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    function clearFilter(key) {
+        const form = document.getElementById('filter-form');
+        if (form) {
+            const input = form.querySelector(`[name="${key}"]`);
+            if (input) {
+                input.value = '';
+                form.submit();
+            }
+        }
+    }
+
+    function exportData(format) {
+        const form = document.getElementById('filter-form');
+        let params = '';
+        if (form) {
+            params = new URLSearchParams(new FormData(form)).toString();
+        }
+        window.location.href = `/attendance/export/${format}?${params}`;
+    }
+</script>
+{% endblock %}

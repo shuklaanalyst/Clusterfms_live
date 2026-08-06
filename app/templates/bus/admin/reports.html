@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Bus Operational Reports & Manifest - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+            <div class="nav nav-pills gap-2">
+                <a href="{{ url_for('bus.admin_dashboard') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-chart-line me-1"></i> Dashboard
+                </a>
+                <a href="{{ url_for('bus.admin_vendors') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-handshake text-primary me-1"></i> Vendor Master
+                </a>
+                <a href="{{ url_for('bus.admin_buses') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-bus text-success me-1"></i> Bus Fleet
+                </a>
+                <a href="{{ url_for('bus.admin_routes') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-route text-warning me-1"></i> Routes & Stops
+                </a>
+                <a href="{{ url_for('bus.admin_schedules') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-clock text-info me-1"></i> Schedules
+                </a>
+                <a href="{{ url_for('bus.admin_pass_packages') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-id-card text-danger me-1"></i> Pass Pricing
+                </a>
+                <a href="{{ url_for('bus.admin_reports') }}" class="nav-link active rounded-pill fw-bold">
+                    <i class="fa-solid fa-file-invoice-dollar me-1"></i> Reports & Manifest
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Nav Tabs -->
+    <ul class="nav nav-tabs border-bottom-0 mb-3" id="reportTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active fw-bold" id="tickets-tab" data-bs-toggle="tab" data-bs-target="#tickets-pane" type="button">
+                <i class="fa-solid fa-ticket text-primary me-1"></i> Ticket Sales
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-bold" id="passes-tab" data-bs-toggle="tab" data-bs-target="#passes-pane" type="button">
+                <i class="fa-solid fa-id-card text-success me-1"></i> Pass Subscriptions
+            </button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link fw-bold" id="scans-tab" data-bs-toggle="tab" data-bs-target="#scans-pane" type="button">
+                <i class="fa-solid fa-qrcode text-warning me-1"></i> Boarding Scan Audit
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="reportTabsContent">
+        <!-- Tickets Tab -->
+        <div class="tab-pane fade show active" id="tickets-pane">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="ticketsReportTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Ticket Ref</th>
+                                    <th>Person Name (User ID)</th>
+                                    <th>Travel Date</th>
+                                    <th>Route & Time</th>
+                                    <th>Origin ➔ Dest</th>
+                                    <th>Pass Count</th>
+                                    <th>Total (₹)</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if tickets %}
+                                    {% for t in tickets %}
+                                    <tr>
+                                        <td class="fw-bold text-primary">{{ t.ticket_ref }}</td>
+                                        <td>{% if t.user %}{{ t.resident.name if t.resident else (t.user.full_name or t.user.username) }} ({{ t.user.username }}){% else %}Resident{% endif %}</td>
+                                        <td>{{ t.travel_date.strftime('%d %b %Y') }}</td>
+                                        <td>
+                                            <div class="fw-semibold">{{ t.schedule.route.route_code if t.schedule and t.schedule.route else '' }}</div>
+                                            <small class="text-muted">{{ t.schedule.departure_time.strftime('%I:%M %p') if t.schedule else '' }}</small>
+                                        </td>
+                                        <td><small>{{ t.origin_stop.stop_name if t.origin_stop else 'Origin' }} ➔ {{ t.destination_stop.stop_name if t.destination_stop else 'Terminus' }}</small></td>
+                                        <td class="fw-bold">{{ t.total_passengers }}</td>
+                                        <td class="fw-bold text-success">₹{{ "%.2f"|format(t.total_amount) }}</td>
+                                        <td>
+                                            {% if t.payment_status == 'Paid' %}
+                                                <span class="badge bg-success">Paid</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">{{ t.payment_status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if t.booking_status == 'Confirmed' %}
+                                                <span class="badge bg-success">Confirmed</span>
+                                            {% elif t.booking_status == 'Used' %}
+                                                <span class="badge bg-secondary">Used</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ t.booking_status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end">
+                                            {% if t.booking_status == 'Confirmed' %}
+                                            <form action="{{ url_for('bus.cancel_ticket', ticket_id=t.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Cancel and refund this ticket?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button class="btn btn-sm btn-outline-danger">Cancel / Refund</button>
+                                            </form>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="10" class="text-center py-4 text-muted">No ticket records found.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Passes Tab -->
+        <div class="tab-pane fade" id="passes-pane">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="passesReportTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Pass Ref</th>
+                                    <th>Person Name (User ID)</th>
+                                    <th>Package</th>
+                                    <th>Validity Range</th>
+                                    <th>Price (₹)</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if passes %}
+                                    {% for p in passes %}
+                                    <tr>
+                                        <td class="fw-bold text-primary">{{ p.pass_ref }}</td>
+                                        <td>{% if p.user %}{{ p.resident.name if p.resident else (p.user.full_name or p.user.username) }} ({{ p.user.username }}){% else %}Resident{% endif %}</td>
+                                        <td>{{ p.package.package_name if p.package else 'Pass Subscription' }}</td>
+                                        <td>{{ p.start_date.strftime('%d %b %Y') }} to {{ p.end_date.strftime('%d %b %Y') }}</td>
+                                        <td class="fw-bold text-success">₹{{ "%.2f"|format(p.price) }}</td>
+                                        <td>
+                                            {% if p.payment_status == 'Paid' %}
+                                                <span class="badge bg-success">Paid</span>
+                                            {% else %}
+                                                <span class="badge bg-warning text-dark">{{ p.payment_status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if p.is_currently_valid() %}
+                                                <span class="badge bg-success">Active & Valid</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Expired</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4 text-muted">No bus passes recorded yet.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scan Audit Tab -->
+        <div class="tab-pane fade" id="scans-pane">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="scansReportTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Pass/Ticket Ref</th>
+                                    <th>Type</th>
+                                    <th>Scan Result</th>
+                                    <th>Operator Guard (User ID)</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if scan_logs %}
+                                    {% for s in scan_logs %}
+                                    <tr>
+                                        <td>{{ s.scanned_at.strftime('%d %b %Y %H:%M:%S') if s.scanned_at else '' }}</td>
+                                        <td class="fw-bold text-primary">{{ s.entity_reference }}</td>
+                                        <td><span class="badge bg-light text-dark border">{{ s.entity_type }}</span></td>
+                                        <td>
+                                            {% if s.scan_result == 'Valid' %}
+                                                <span class="badge bg-success">Valid</span>
+                                            {% elif s.scan_result == 'Already Used' %}
+                                                <span class="badge bg-warning text-dark">Already Used</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">{{ s.scan_result }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{% if s.scanned_by %}{{ s.scanned_by.full_name or s.scanned_by.username }} ({{ s.scanned_by.username }}){% else %}Operator{% endif %}</td>tor' }}</td>
+                                        <td><small class="text-muted">{{ s.remarks or '-' }}</small></td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4 text-muted">No scan logs recorded.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    if ($('#ticketsReportTable tbody tr').first().find('td[colspan]').length === 0) {
+        $('#ticketsReportTable').DataTable({ "pageLength": 10, "ordering": true });
+    }
+    if ($('#passesReportTable tbody tr').first().find('td[colspan]').length === 0) {
+        $('#passesReportTable').DataTable({ "pageLength": 10, "ordering": true });
+    }
+    if ($('#scansReportTable tbody tr').first().find('td[colspan]').length === 0) {
+        $('#scansReportTable').DataTable({ "pageLength": 10, "ordering": true });
+    }
+});
+</script>
+{% endblock %}

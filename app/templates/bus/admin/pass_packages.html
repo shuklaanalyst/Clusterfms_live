@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Bus Pass Pricing Master - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <a href="javascript:history.back()" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back
+            </a>
+            <div class="nav nav-pills gap-2">
+                <a href="{{ url_for('bus.admin_dashboard') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-chart-line me-1"></i> Dashboard
+                </a>
+                <a href="{{ url_for('bus.admin_vendors') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-handshake text-primary me-1"></i> Vendor Master
+                </a>
+                <a href="{{ url_for('bus.admin_buses') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-bus text-success me-1"></i> Bus Fleet
+                </a>
+                <a href="{{ url_for('bus.admin_routes') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-route text-warning me-1"></i> Routes & Stops
+                </a>
+                <a href="{{ url_for('bus.admin_schedules') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-clock text-info me-1"></i> Schedules
+                </a>
+                <a href="{{ url_for('bus.admin_pass_packages') }}" class="nav-link active rounded-pill fw-bold">
+                    <i class="fa-solid fa-id-card me-1"></i> Pass Pricing
+                </a>
+                <a href="{{ url_for('bus.admin_reports') }}" class="nav-link bg-light text-dark rounded-pill fw-bold border">
+                    <i class="fa-solid fa-file-invoice-dollar text-purple me-1"></i> Reports & Manifest
+                </a>
+            </div>
+        </div>
+        <div>
+            <button type="button" class="btn btn-danger btn-sm rounded-pill fw-bold px-3" data-bs-toggle="modal" data-bs-target="#addPackageModal">
+                <i class="fa-solid fa-plus me-1"></i> Add Pass Package
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {% if packages %}
+            {% for p in packages %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card shadow-sm border-0 rounded-3 h-100 position-relative">
+                    <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                        <span class="badge bg-danger-subtle text-danger border px-3 py-1 rounded-pill fw-bold">{{ p.pass_type }} Pass</span>
+                        <form action="{{ url_for('bus.delete_pass_package', package_id=p.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this pass package?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-link text-danger p-0 border-0"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </div>
+                    <div class="card-body text-center pt-0">
+                        <h4 class="fw-bold text-dark mb-1">{{ p.package_name }}</h4>
+                        <div class="h2 fw-bold text-success my-3">₹{{ "%.2f"|format(p.price) }}</div>
+                        <p class="text-muted small mb-3">{{ p.description or 'Unlimited society bus rides for specified duration.' }}</p>
+                        <div class="bg-light p-2 rounded mb-3 small">
+                            <i class="fa-solid fa-calendar-check text-primary me-1"></i> Valid for <strong>{{ p.duration_days }} Days</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="card p-5 text-center shadow-sm border-0 rounded-3">
+                    <i class="fa-solid fa-id-card fa-3x text-muted mb-3"></i>
+                    <h5 class="fw-bold text-dark">No Pass Pricing Packages Defined</h5>
+                    <p class="text-muted">Create Daily, Weekly, Monthly, or Quarterly subscription pass tiers for residents.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Package Modal -->
+<div class="modal fade" id="addPackageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('bus.admin_pass_packages') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Add Bus Pass Package</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Package Name *</label>
+                        <input type="text" name="package_name" class="form-control" placeholder="e.g., Monthly All-Route Commuter Pass" required>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Pass Type *</label>
+                            <select name="pass_type" class="form-select">
+                                <option value="Daily">Daily Pass</option>
+                                <option value="Weekly">Weekly Pass</option>
+                                <option value="Monthly" selected>Monthly Pass</option>
+                                <option value="Quarterly">Quarterly Pass</option>
+                                <option value="Custom">Custom Pass</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Duration (Days) *</label>
+                            <input type="number" name="duration_days" class="form-control" value="30" required>
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">Package Price (₹) *</label>
+                            <input type="number" step="0.5" name="price" class="form-control" value="600.0" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Discount (%)</label>
+                            <input type="number" step="0.1" name="discount_percent" class="form-control" value="10.0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Package Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Unlimited travel on all society shuttle routes."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger fw-bold">Save Package</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

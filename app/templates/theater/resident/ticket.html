@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket Pass - {{ booking.booking_reference }} - {{ app_name }}{% endblock %}
+
+{% block content %}
+{% set movie = movie or (schedule.movie if schedule else (booking.schedule.movie if booking and booking.schedule else None)) %}
+{% set theater = theater or (schedule.theater if schedule else (booking.schedule.theater if booking and booking.schedule else None)) %}
+{% set screen = screen or (schedule.screen if schedule else (booking.schedule.screen if booking and booking.schedule else None)) %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800 fw-bold">
+                <i class="fa-solid fa-ticket text-danger me-2"></i>Digital Cinema Pass
+            </h1>
+            <p class="text-muted mb-0">Show this QR ticket at the clubhouse theater entrance gate scanner.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-success btn-email-ticket" data-booking-id="{{ booking.id }}">
+                <i class="fa-solid fa-envelope me-1"></i> Email Ticket to Me
+            </button>
+            <button onclick="window.print()" class="btn btn-outline-primary">
+                <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+            </button>
+            <a href="{{ url_for('theater.my_tickets') }}" class="btn btn-secondary">
+                <i class="fa-solid fa-list me-1"></i> My Bookings
+            </a>
+        </div>
+    </div>
+
+    <!-- Ticket Pass Container -->
+    <div class="card ticket-pass-card border-0 shadow-lg rounded-4 overflow-hidden mx-auto" style="max-width: 680px;">
+        <div class="card-header bg-gradient-dark text-white p-4 text-center border-0" style="background: linear-gradient(135deg, #0f172a, #1e1b4b);">
+            <div class="small text-uppercase tracking-widest text-warning fw-bold mb-1">
+                <i class="fa-solid fa-star me-1"></i> {{ app_name }} Society Cinema Pass
+            </div>
+            <h2 class="fw-bold mb-0 text-white">{{ movie.title }}</h2>
+            <div class="badge bg-danger mt-2 fs-6">{{ movie.rating }} • {{ movie.language }} • {{ movie.genre }}</div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <div class="row align-items-center g-4">
+                <div class="col-md-7 border-end-md">
+                    <div class="mb-3">
+                        <div class="small text-muted text-uppercase fw-bold">Theater Venue</div>
+                        <div class="h5 fw-bold text-primary mb-0">{{ theater.name }}</div>
+                        <div class="small text-dark fw-semibold">{{ screen.screen_name }} ({{ screen.screen_type }})</div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="small text-muted text-uppercase fw-bold">Show Date</div>
+                            <div class="fw-bold text-dark">{{ schedule.show_date.strftime('%d %b %Y (%a)') }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="small text-muted text-uppercase fw-bold">Show Time</div>
+                            <div class="fw-bold text-danger">{{ schedule.start_time.strftime('%I:%M %p') }}</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="small text-muted text-uppercase fw-bold">Seats Allocated ({{ booking.total_seats_count }})</div>
+                        <div class="d-flex flex-wrap gap-1 mt-1">
+                            {% for item in booking.items %}
+                            <span class="badge bg-primary fs-6 px-3 py-2">{{ item.seat_number }} ({{ item.category_name }})</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-muted">Booking Reference:</span>
+                        <span class="fw-bold text-dark font-monospace">{{ booking.booking_reference }}</span>
+                    </div>
+                </div>
+
+                <!-- QR Scanner Box -->
+                <div class="col-md-5 text-center">
+                    <div class="p-3 bg-light rounded-4 d-inline-block border">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ booking.qr_code_token }}" class="img-fluid rounded-3 mb-2" alt="QR Code Ticket">
+                        <div class="small fw-bold text-dark">Scan at Entrance</div>
+                        <div class="small text-muted font-monospace" style="font-size: 10px;">{{ booking.qr_code_token[:20] }}...</div>
+                    </div>
+
+                    <div class="mt-3">
+                        <span class="badge bg-success-subtle text-success border border-success px-3 py-2 fs-6 rounded-pill">
+                            <i class="fa-solid fa-circle-check me-1"></i> Ticket {{ booking.booking_status }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-light p-3 text-center border-0 small text-muted">
+            Total Paid: <strong class="text-dark">₹{{ "%.2f"|format(booking.total_amount) }}</strong> • Purchased by: <strong>{% if booking.user %}{{ booking.resident.name if booking.resident else (booking.user.full_name or booking.user.username) }} ({{ booking.user.username }}){% else %}Resident{% endif %}</strong>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .d-print-none, .sidebar, header, footer, .navbar {
+        display: none !important;
+    }
+    .ticket-pass-card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('.btn-email-ticket').click(function() {
+        const btn = $(this);
+        const bookingId = btn.attr('data-booking-id');
+        
+        btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin me-1"></i> Sending Email...');
+
+        $.ajax({
+            url: "/theater/api/email-ticket/" + bookingId,
+            type: "POST",
+            contentType: "application/json",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token() }}"
+            },
+            data: JSON.stringify({}),
+            success: function(res) {
+                btn.removeClass('btn-outline-success').addClass('btn-success')
+                   .html('<i class="fa-solid fa-circle-check me-1"></i> Sent to Email!');
+                alert(res.message);
+                setTimeout(function() {
+                    btn.prop('disabled', false).removeClass('btn-success').addClass('btn-outline-success')
+                       .html('<i class="fa-solid fa-envelope me-1"></i> Email Ticket to Me');
+                }, 3000);
+            },
+            error: function(xhr) {
+                const err = xhr.responseJSON ? xhr.responseJSON.message : 'Error sending email.';
+                alert(err);
+                btn.prop('disabled', false).html('<i class="fa-solid fa-envelope me-1"></i> Email Ticket to Me');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

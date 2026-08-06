@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+
+{% block title %}Approvals - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Directory</li>
+<li class="breadcrumb-custom-item active">Approvals</li>
+{% endblock %}
+
+{% block page_title %}Contact Details Approvals{% endblock %}
+
+{% block extra_css %}
+<style>
+    .approval-nav-pills .nav-link {
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.88rem;
+        padding: 10px 20px;
+        color: var(--text-secondary, #64748b);
+        transition: all 0.2s ease;
+    }
+    
+    .approval-nav-pills .nav-link:hover {
+        background-color: rgba(2, 132, 199, 0.04);
+    }
+    
+    .approval-nav-pills .nav-link.active {
+        background-color: var(--primary, #0284c7) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+    }
+
+    .approval-card {
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+        overflow: hidden;
+    }
+
+    .approval-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    [data-theme="dark"] .approval-card {
+        border-color: #334155;
+        background-color: #1e293b;
+    }
+
+    .requester-avatar {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(14, 165, 233, 0.15));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--primary, #0284c7);
+        font-size: 1.1rem;
+    }
+
+    .meta-item {
+        font-size: 0.8rem;
+        color: var(--text-secondary, #64748b);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .btn-action-custom {
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        padding: 8px 16px;
+        transition: all 0.2s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <ul class="nav nav-pills approval-nav-pills gap-2" id="approval-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="received-tab-btn" data-bs-toggle="pill" data-bs-target="#pane-received" type="button" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-download me-1"></i> Received Requests
+                    {% if current_user.role not in ['SUPER ADMIN', 'admin'] %}
+                    {% set pending_count = incoming_requests | selectattr('status', 'equalto', 'Pending') | list | length %}
+                    {% if pending_count > 0 %}
+                    <span class="badge bg-danger ms-1" style="font-size:0.7rem; padding: 0.25em 0.5em; border-radius:6px;">{{ pending_count }}</span>
+                    {% endif %}
+                    {% endif %}
+                </button>
+            </li>
+            {% if current_user.role not in ['SUPER ADMIN', 'admin'] %}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="sent-tab-btn" data-bs-toggle="pill" data-bs-target="#pane-sent" type="button" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-upload me-1"></i> Sent Requests
+                </button>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+
+<div class="tab-content" id="approval-tabs-content">
+    <!-- ── RECEIVED REQUESTS PANE ── -->
+    <div id="pane-received" class="tab-pane fade show active" role="tabpanel">
+        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+        {% if not incoming_requests %}
+        <div class="card glass-card text-center p-5">
+            <div class="card-body">
+                <i class="fa-solid fa-envelope-open text-muted fs-1 mb-3 d-block"></i>
+                <h5 class="fw-bold text-dark">No Request Records</h5>
+                <p class="text-muted small">No contact details request records have been logged in the system.</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="card glass-card">
+            <div class="card-body p-4">
+                <div class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-2 mb-4" style="border-radius:12px;">
+                    <i class="fa-solid fa-circle-info fs-5"></i>
+                    <span class="small fw-semibold">Audit View: Displaying all contact detail request records in the RWA. Sharing decisions are private and managed solely by the requested residents.</span>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle" id="admin-approvals-table">
+                        <thead>
+                            <tr>
+                                <th>Audit ID</th>
+                                <th>Requester Name</th>
+                                <th>Requester Location</th>
+                                <th>Requested Resident</th>
+                                <th>Requested Location</th>
+                                <th>Date of Request</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in incoming_requests %}
+                            <tr>
+                                <td class="fw-semibold text-primary">#{{ req.id }}</td>
+                                <td class="fw-bold text-dark">{{ req.requester.name }}</td>
+                                <td>{{ req.requester.cluster.name }} • T-{{ req.requester.tower.name }} • F-{{ req.requester.flat.flat_number }}</td>
+                                <td class="fw-bold text-dark">{{ req.requested.name }}</td>
+                                <td>{{ req.requested.cluster.name }} • T-{{ req.requested.tower.name }} • F-{{ req.requested.flat.flat_number }}</td>
+                                <td class="small">{{ req.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                                <td>
+                                    {% if req.status == 'Pending' %}
+                                    <span class="badge bg-warning-subtle text-warning badge-status"><i class="fa-solid fa-clock me-1"></i> Pending</span>
+                                    {% elif req.status == 'Approved' %}
+                                    <span class="badge bg-success-subtle text-success badge-status"><i class="fa-solid fa-circle-check me-1"></i> Approved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger-subtle text-danger badge-status"><i class="fa-solid fa-circle-xmark me-1"></i> Declined</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% else %}
+        <!-- Regular Resident View -->
+        {% if not incoming_requests %}
+        <div class="card glass-card text-center p-5">
+            <div class="card-body">
+                <i class="fa-solid fa-envelope-open text-muted fs-1 mb-3 d-block"></i>
+                <h5 class="fw-bold text-dark">No Request Records</h5>
+                <p class="text-muted small">You haven't received any requests for contact details.</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="row g-3">
+            {% for req in incoming_requests %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card approval-card shadow-sm h-100 bg-white">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            {% set req_photo = req.requester.profile_photo or (req.requester.user.profile_picture if req.requester.user else None) %}
+                            {% if req_photo and req_photo not in ['', 'None', 'none', 'null', None] %}
+                            <img src="{{ url_for('static', filename='uploads/profile_pics/' + req_photo) }}" class="rounded-circle border" style="width: 44px; height: 44px; object-fit: cover;" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.classList.replace('d-none', 'd-flex');">
+                            <div class="requester-avatar d-none">
+                                {{ req.requester.name[0].upper() }}
+                            </div>
+                            {% else %}
+                            <div class="requester-avatar">
+                                {{ req.requester.name[0].upper() }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">{{ req.requester.name }}</h6>
+                                <span class="badge bg-light text-secondary border mt-1 small" style="font-size:0.68rem; border-radius:6px;">
+                                    Requester
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 mb-4">
+                            <div class="meta-item">
+                                <i class="fa-solid fa-map-location-dot text-muted"></i>
+                                <span>{{ req.requester.cluster.name }} • Tower {{ req.requester.tower.name }} • Flat {{ req.requester.flat.flat_number }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fa-regular fa-calendar-days text-muted"></i>
+                                <span>Requested: {{ req.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                            {% if req.status == 'Pending' %}
+                            <div class="d-flex gap-2 w-100">
+                                <form method="POST" action="{{ url_for('directory.approve_request', request_id=req.id) }}" class="flex-grow-1">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-success btn-action-custom btn-sm w-100 text-white">
+                                        <i class="fa-solid fa-check me-1"></i> Approve
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ url_for('directory.reject_request', request_id=req.id) }}" class="flex-grow-1">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-light btn-action-custom btn-sm w-100 border text-danger">
+                                        <i class="fa-solid fa-xmark me-1"></i> Decline
+                                    </button>
+                                </form>
+                            </div>
+                            {% elif req.status == 'Approved' %}
+                            <span class="badge bg-success-subtle text-success px-3 py-2 fw-semibold w-100 border border-success border-opacity-25" style="border-radius:10px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-circle-check me-1"></i> Approved
+                            </span>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger px-3 py-2 fw-semibold w-100 border border-danger border-opacity-25" style="border-radius:10px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-circle-xmark me-1"></i> Declined
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- ── SENT REQUESTS PANE ── -->
+    {% if current_user.role not in ['SUPER ADMIN', 'admin'] %}
+    <div id="pane-sent" class="tab-pane fade" role="tabpanel">
+        {% if not outgoing_requests %}
+        <div class="card glass-card text-center p-5">
+            <div class="card-body">
+                <i class="fa-solid fa-paper-plane text-muted fs-1 mb-3 d-block"></i>
+                <h5 class="fw-bold text-dark">No Request Records</h5>
+                <p class="text-muted small">You haven't sent any requests for contact details.</p>
+                <a href="{{ url_for('directory.resident_directory') }}" class="btn btn-primary btn-sm px-4 mt-3" style="border-radius:10px; background-color: var(--primary);">
+                    Go to Directory
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="row g-3">
+            {% for req in outgoing_requests %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card approval-card shadow-sm h-100 bg-white">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            {% set reqed_photo = req.requested.profile_photo or (req.requested.user.profile_picture if req.requested.user else None) %}
+                            {% if reqed_photo and reqed_photo not in ['', 'None', 'none', 'null', None] %}
+                            <img src="{{ url_for('static', filename='uploads/profile_pics/' + reqed_photo) }}" class="rounded-circle border" style="width: 44px; height: 44px; object-fit: cover;" alt="Avatar" onerror="this.style.display='none'; this.nextElementSibling.classList.replace('d-none', 'd-flex');">
+                            <div class="requester-avatar d-none" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(56, 189, 248, 0.1)); color: #0284c7;">
+                                {{ req.requested.name[0].upper() }}
+                            </div>
+                            {% else %}
+                            <div class="requester-avatar" style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(56, 189, 248, 0.1)); color: #0284c7;">
+                                {{ req.requested.name[0].upper() }}
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h6 class="fw-bold text-dark mb-0">{{ req.requested.name }}</h6>
+                                <span class="badge bg-light text-secondary border mt-1 small" style="font-size:0.68rem; border-radius:6px;">
+                                    Target Resident
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 mb-4">
+                            <div class="meta-item">
+                                <i class="fa-solid fa-map-location-dot text-muted"></i>
+                                <span>{{ req.requested.cluster.name }} • Tower {{ req.requested.tower.name }} • Flat {{ req.requested.flat.flat_number }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <i class="fa-regular fa-calendar-days text-muted"></i>
+                                <span>Requested: {{ req.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto pt-3 border-top text-center">
+                            {% if req.status == 'Pending' %}
+                            <span class="badge bg-warning-subtle text-warning px-3 py-2 fw-semibold w-100 border border-warning border-opacity-25" style="border-radius:10px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-clock me-1 fa-spin-hover"></i> Pending Approval
+                            </span>
+                            {% elif req.status == 'Approved' %}
+                            <span class="badge bg-success-subtle text-success px-3 py-2 fw-semibold w-100 border border-success border-opacity-25" style="border-radius:10px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-circle-check me-1"></i> Approved
+                            </span>
+                            <div class="alert alert-success border-0 py-2 px-3 mt-3 text-start small mb-0" style="border-radius:10px; font-size:0.75rem;">
+                                <i class="fa-solid fa-circle-info me-1"></i> Contact details have been sent to your email. You can also view them in the Resident Directory.
+                            </div>
+                            {% else %}
+                            <span class="badge bg-danger-subtle text-danger px-3 py-2 fw-semibold w-100 border border-danger border-opacity-25" style="border-radius:10px; font-size: 0.8rem;">
+                                <i class="fa-solid fa-circle-xmark me-1"></i> Declined
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% block extra_js %}
+{% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+<script>
+    $(document).ready(function() {
+        $('#admin-approvals-table').DataTable({
+            "order": [[ 0, "desc" ]],
+            "pageLength": 10
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}
+
+{% endblock %}

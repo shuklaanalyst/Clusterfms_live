@@ -1,0 +1,1287 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Settings</li>
+{% endblock %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-tabs-nav {
+        display: flex;
+        gap: 6px;
+        border-bottom: 2px solid var(--border-color);
+        margin-bottom: 28px;
+        padding-bottom: 0;
+    }
+    .settings-tab-btn {
+        background: none;
+        border: none;
+        padding: 10px 22px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -2px;
+        border-radius: 8px 8px 0 0;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .settings-tab-btn:hover {
+        color: var(--primary);
+        background: rgba(2, 132, 199, 0.06);
+    }
+    .settings-tab-btn.active {
+        color: var(--primary);
+        border-bottom-color: var(--primary);
+        background: rgba(2, 132, 199, 0.08);
+    }
+    .settings-tab-pane {
+        display: none;
+        animation: tabFadeIn 0.25s ease;
+    }
+    .settings-tab-pane.active { display: block; }
+    @keyframes tabFadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0);   }
+    }
+
+    /* Password strength bar */
+    .strength-bar-wrap {
+        height: 5px;
+        background: var(--border-color);
+        border-radius: 99px;
+        margin-top: 6px;
+        overflow: hidden;
+    }
+    .strength-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 99px;
+        transition: width 0.3s ease, background 0.3s ease;
+    }
+    .strength-label { font-size: 0.75rem; margin-top: 3px; }
+
+    /* Eye toggle */
+    .pw-field-wrap { position: relative; }
+    .pw-eye-btn {
+        position: absolute; right: 12px; top: 50%;
+        transform: translateY(-50%);
+        background: none; border: none;
+        color: var(--text-muted); cursor: pointer; padding: 0; line-height: 1;
+    }
+    .pw-eye-btn:hover { color: var(--primary); }
+    .pw-field-wrap input { padding-right: 38px; }
+
+    .info-box {
+        background: linear-gradient(135deg, rgba(2,132,199,0.08) 0%, rgba(14,165,233,0.05) 100%);
+        border: 1px solid rgba(2,132,199,0.2);
+        border-radius: 10px;
+        padding: 14px 18px;
+        font-size: 0.83rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .info-box i { color: var(--primary); margin-top: 2px; flex-shrink: 0; }
+
+    /* ---- Select2 custom user option ---- */
+    .s2-user-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 0;
+    }
+    .s2-avatar {
+        width: 34px; height: 34px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), #0369a1);
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 0.85rem;
+        flex-shrink: 0;
+    }
+    .s2-avatar.role-admin { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
+    .s2-avatar.role-super { background: linear-gradient(135deg, #059669, #0d9488); }
+    .s2-user-info { display: flex; flex-direction: column; line-height: 1.3; }
+    .s2-username { font-weight: 600; font-size: 0.88rem; }
+    .s2-role-badge {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 99px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        width: fit-content;
+    }
+    .badge-super { background: #d1fae5; color: #065f46; }
+    .badge-admin { background: #ede9fe; color: #4c1d95; }
+    .badge-users { background: #dbeafe; color: #1e40af; }
+
+    /* Selected user info banner */
+    .selected-banner {
+        background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(79,70,229,0.05));
+        border: 1px solid rgba(124,58,237,0.2);
+        border-radius: 10px;
+        padding: 14px 18px;
+        display: flex; align-items: center; gap: 12px;
+        margin-bottom: 20px;
+    }
+    .selected-banner-avatar {
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        color: #fff;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 1rem; flex-shrink: 0;
+    }
+
+    /* Premium Profile Picture styling */
+    .profile-pic-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 30px;
+    }
+    .profile-pic-frame-outer {
+        position: relative;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        padding: 4px;
+        background: linear-gradient(135deg, var(--primary) 0%, #0369a1 100%);
+        box-shadow: 0 10px 25px rgba(2, 132, 199, 0.15);
+        transition: all 0.3s ease;
+    }
+    .profile-pic-frame-outer:hover {
+        transform: scale(1.03);
+        box-shadow: 0 12px 30px rgba(2, 132, 199, 0.25);
+    }
+    .profile-pic-frame-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background-color: var(--bg-card, #fff);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    .profile-pic-preview-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .profile-pic-initials {
+        font-size: 3.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary) 0%, #0369a1 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .profile-pic-upload-overlay {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        background: var(--primary);
+        color: #fff;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        border: 3px solid #fff;
+        transition: all 0.2s ease;
+    }
+    .profile-pic-upload-overlay:hover {
+        background: #0369a1;
+        transform: scale(1.1);
+    }
+    .profile-pic-meta-info {
+        text-align: center;
+    }
+    .profile-pic-meta-info h5 {
+        font-weight: 700;
+        color: var(--text-dark, #0f172a);
+        margin-bottom: 4px;
+    }
+    .profile-pic-meta-info p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xl-9 col-lg-11">
+
+        <!-- Tab Navigation -->
+        <div class="settings-tabs-nav">
+            <button class="settings-tab-btn {% if active_tab == 'change_password' or active_tab not in ['profile_picture', 'user_management', 'email_settings', 'timezone_settings', 'rwa_settings', 'subscription_details'] %}active{% endif %}"
+                    id="tab-change-password" onclick="switchTab('change_password')">
+                <i class="fa-solid fa-key"></i> Change My Password
+            </button>
+            <button class="settings-tab-btn {% if active_tab == 'profile_picture' %}active{% endif %}"
+                    id="tab-profile-picture" onclick="switchTab('profile_picture')">
+                <i class="fa-solid fa-user-circle"></i> Profile Picture
+            </button>
+            {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+            <button class="settings-tab-btn {% if active_tab == 'user_management' %}active{% endif %}"
+                    id="tab-user-management" onclick="switchTab('user_management')">
+                <i class="fa-solid fa-user-gear"></i> User Password Management
+            </button>
+            <button class="settings-tab-btn {% if active_tab == 'rwa_settings' %}active{% endif %}"
+                    id="tab-rwa-settings" onclick="switchTab('rwa_settings')">
+                <i class="fa-solid fa-building"></i> RWA Configuration
+            </button>
+            <button class="settings-tab-btn {% if active_tab == 'subscription_details' %}active{% endif %}"
+                    id="tab-subscription-details" onclick="switchTab('subscription_details')">
+                <i class="fa-solid fa-credit-card"></i> Subscription Details
+            </button>
+            {% endif %}
+            {% if current_user.role == 'SUPER ADMIN' %}
+            <button class="settings-tab-btn {% if active_tab == 'email_settings' %}active{% endif %}"
+                    id="tab-email-settings" onclick="switchTab('email_settings')">
+                <i class="fa-solid fa-envelope"></i> Email Settings
+            </button>
+            <button class="settings-tab-btn {% if active_tab == 'timezone_settings' %}active{% endif %}"
+                    id="tab-timezone-settings" onclick="switchTab('timezone_settings')">
+                <i class="fa-solid fa-globe"></i> Time Zone
+            </button>
+            {% endif %}
+        </div>
+
+
+        <!-- ===== TAB 1: CHANGE MY PASSWORD ===== -->
+        <div class="settings-tab-pane {% if active_tab == 'change_password' or active_tab not in ['profile_picture', 'user_management', 'email_settings', 'timezone_settings', 'rwa_settings', 'subscription_details'] %}active{% endif %}" id="pane-change_password">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card glass-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#0369a1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-shield-halved text-white fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">Change My Password</h5>
+                                    <p class="text-muted small mb-0">Update your own login credentials</p>
+                                </div>
+                            </div>
+
+                            <div class="info-box mb-4">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>Choose a strong password with at least 6 characters. You'll remain logged in after the update.</span>
+                            </div>
+
+                            <form method="POST" action="{{ url_for('auth.settings_change_own_password') }}" id="form-own-password" autocomplete="off">
+                                {{ change_form.csrf_token }}
+
+                                <div class="mb-3">
+                                    <label class="form-label-custom">Current Password</label>
+                                    <div class="pw-field-wrap">
+                                        {{ change_form.old_password(class="form-control form-control-custom", id="own_old_password", placeholder="Enter your current password") }}
+                                        <button type="button" class="pw-eye-btn" onclick="togglePw('own_old_password', this)"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
+                                    {% for e in change_form.old_password.errors %}<div class="text-danger small mt-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ e }}</div>{% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label-custom">New Password</label>
+                                    <div class="pw-field-wrap">
+                                        {{ change_form.new_password(class="form-control form-control-custom", id="own_new_password", placeholder="Minimum 6 characters", oninput="checkStrength(this, 'own-strength-bar', 'own-strength-label')") }}
+                                        <button type="button" class="pw-eye-btn" onclick="togglePw('own_new_password', this)"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
+                                    <div class="strength-bar-wrap"><div class="strength-bar" id="own-strength-bar"></div></div>
+                                    <div class="strength-label text-muted" id="own-strength-label"></div>
+                                    {% for e in change_form.new_password.errors %}<div class="text-danger small mt-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ e }}</div>{% endfor %}
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label-custom">Confirm New Password</label>
+                                    <div class="pw-field-wrap">
+                                        {{ change_form.confirm_password(class="form-control form-control-custom", id="own_confirm_password", placeholder="Re-enter new password") }}
+                                        <button type="button" class="pw-eye-btn" onclick="togglePw('own_confirm_password', this)"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
+                                    {% for e in change_form.confirm_password.errors %}<div class="text-danger small mt-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ e }}</div>{% endfor %}
+                                </div>
+
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-light px-4 py-2 border" style="border-radius:10px;">Cancel</a>
+                                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius:10px;background:linear-gradient(135deg,var(--primary),#0369a1);">
+                                        <i class="fa-solid fa-shield-halved me-2"></i>Update Password
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips panel -->
+                <div class="col-lg-5 mt-4 mt-lg-0">
+                    <div class="card glass-card h-100">
+                        <div class="card-body p-4">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i>Password Tips</h6>
+                            <ul class="list-unstyled" style="font-size:0.85rem;color:var(--text-secondary);">
+                                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>Use at least 8 characters</li>
+                                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>Mix uppercase &amp; lowercase letters</li>
+                                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>Include numbers and symbols</li>
+                                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>Avoid personal info (name, DOB)</li>
+                                <li class="mb-2"><i class="fa-solid fa-check text-success me-2"></i>Don't reuse old passwords</li>
+                                <li><i class="fa-solid fa-check text-success me-2"></i>Change every 90 days</li>
+                            </ul>
+                            <hr style="border-color:var(--border-color);">
+                            <div class="text-muted" style="font-size:0.8rem;">
+                                <i class="fa-solid fa-clock me-2 text-primary"></i>
+                                <strong>Logged in as:</strong> {{ current_user.username }}
+                                <br><i class="fa-solid fa-user-tag me-2 text-primary mt-1"></i>
+                                <strong>Role:</strong> {{ current_user.role }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ===== TAB 5: PROFILE PICTURE ===== -->
+        <div class="settings-tab-pane {% if active_tab == 'profile_picture' %}active{% endif %}" id="pane-profile_picture">
+            <div class="row">
+                <div class="col-lg-6 mx-auto">
+                    <div class="card glass-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#0369a1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-user-circle text-white fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">Profile Picture</h5>
+                                    <p class="text-muted small mb-0">Upload, crop, and manage your custom profile photo</p>
+                                </div>
+                            </div>
+
+                            <div class="profile-pic-container">
+                                <div class="profile-pic-frame-outer">
+                                    <div class="profile-pic-frame-inner">
+                                        {% set user_photo = current_user.profile_picture or (current_user.resident.profile_photo if current_user.resident else None) %}
+                                        {% if user_photo and user_photo not in ['', 'None', 'none', 'null', None] %}
+                                        <img src="{{ url_for('static', filename='uploads/profile_pics/' + user_photo) }}" class="profile-pic-preview-img" id="profile-preview" alt="Profile Picture" onerror="this.style.display='none'; document.getElementById('profile-initials').classList.remove('d-none');">
+                                        <div class="profile-pic-initials d-none" id="profile-initials">
+                                            {% if current_user.role == 'users' and current_user.resident %}{{ current_user.resident.name[0].upper() }}{% else %}{{ current_user.username[0].upper() }}{% endif %}
+                                        </div>
+                                        {% else %}
+                                        <div class="profile-pic-initials" id="profile-initials">
+                                            {% if current_user.role == 'users' and current_user.resident %}{{ current_user.resident.name[0].upper() }}{% else %}{{ current_user.username[0].upper() }}{% endif %}
+                                        </div>
+                                        <img src="" class="profile-pic-preview-img d-none" id="profile-preview" alt="Profile Picture">
+                                        {% endif %}
+                                    </div>
+                                    <label for="profile_pic_input" class="profile-pic-upload-overlay" title="Upload Photo">
+                                        <i class="fa-solid fa-camera"></i>
+                                    </label>
+                                </div>
+
+                                <div class="profile-pic-meta-info">
+                                    <h5>{% if current_user.role == 'users' and current_user.resident %}{{ current_user.resident.name }}{% else %}{{ current_user.username }}{% endif %}</h5>
+                                    <p>{{ current_user.role | title }} Account</p>
+                                </div>
+
+                                <form method="POST" action="{{ url_for('auth.upload_profile_picture') }}" enctype="multipart/form-data" class="w-100 mt-2">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="file" id="profile_pic_input" name="profile_pic" accept=".jpg,.jpeg,.png,.webp" class="d-none" onchange="previewImage(this)">
+                                    
+                                    <div class="alert alert-secondary small py-2 px-3 mb-3 border-0" style="font-size:0.78rem; border-radius:10px; background: rgba(0,0,0,0.02);">
+                                        <i class="fa-solid fa-circle-info me-2 text-primary"></i>Supports JPG, JPEG, PNG, and WebP formats. Max file size: 5MB. Images will be automatically cropped and optimized.
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold" id="upload-save-btn" disabled style="border-radius:10px; background:linear-gradient(135deg,var(--primary),#0369a1);">
+                                            <i class="fa-solid fa-cloud-arrow-up me-2"></i>Save Profile Picture
+                                        </button>
+                                        
+                                        {% if current_user.profile_picture %}
+                                        <button type="button" class="btn btn-outline-danger px-3" onclick="confirmDeleteProfilePic()" style="border-radius:10px;" title="Remove Photo">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </form>
+
+                                {% if current_user.profile_picture %}
+                                <form id="delete-profile-pic-form" method="POST" action="{{ url_for('auth.delete_profile_picture') }}" class="d-none">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ===== TAB 2: USER PASSWORD MANAGEMENT ===== -->
+        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+        <div class="settings-tab-pane {% if active_tab == 'user_management' %}active{% endif %}" id="pane-user_management">
+            <div class="card glass-card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#4f46e5);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fa-solid fa-user-gear text-white fs-5"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">User Password Management</h5>
+                            <p class="text-muted small mb-0">
+                                {% if current_user.role == 'SUPER ADMIN' %}
+                                Reset passwords for all users (Admins &amp; Residents)
+                                {% else %}
+                                Reset passwords for resident users only
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="info-box mb-4">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>
+                            Search and select a user, then set a new password. The user will need to use this new password on their next login.
+                            {% if current_user.role == 'admin' %}
+                            <strong>Note:</strong> As Admin, you can only reset passwords for resident (users) accounts.
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('auth.settings_reset_user_password') }}" id="form-reset-password" autocomplete="off">
+                        {{ reset_form.csrf_token }}
+
+                        <!-- Searchable user dropdown via Select2 -->
+                        <div class="mb-3">
+                            <label class="form-label-custom">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i>Select User to Reset Password
+                            </label>
+
+                            {% if users %}
+                            {# Render the actual select with all options — Select2 will enhance it #}
+                            <select name="{{ reset_form.user_id.name }}"
+                                    id="reset_user_select"
+                                    class="form-select form-control-custom"
+                                    style="width:100%;">
+                                <option value="">— Search by name or role —</option>
+                                {% for u in users %}
+                                <option value="{{ u.id }}"
+                                        data-initial="{{ u.username[0].upper() }}"
+                                        data-role="{{ u.role }}"
+                                        {% if reset_form.user_id.data == u.id %}selected{% endif %}>
+                                    {{ u.username }} ({{ u.role }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <div class="text-center py-4 text-muted">
+                                <i class="fa-solid fa-users-slash fs-2 mb-2 d-block"></i>
+                                No users available for password reset.
+                            </div>
+                            {% endif %}
+
+                            {% for e in reset_form.user_id.errors %}
+                            <div class="text-danger small mt-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ e }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Selected user confirmation banner (shown on selection) -->
+                        <div id="selected-user-banner" class="selected-banner {% if not reset_form.user_id.data %}d-none{% endif %}">
+                            <div class="selected-banner-avatar" id="banner-avatar">?</div>
+                            <div>
+                                <div class="fw-semibold" style="font-size:0.9rem;">
+                                    <i class="fa-solid fa-circle-check text-success me-1"></i>
+                                    Resetting password for: <span id="selected-user-display" class="text-primary"></span>
+                                </div>
+                                <div class="text-muted" style="font-size:0.78rem;" id="selected-user-role"></div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">
+                                <label class="form-label-custom">New Password</label>
+                                <div class="pw-field-wrap">
+                                    {{ reset_form.new_password(class="form-control form-control-custom", id="reset_new_password", placeholder="Min. 6 characters", oninput="checkStrength(this, 'reset-strength-bar', 'reset-strength-label')") }}
+                                    <button type="button" class="pw-eye-btn" onclick="togglePw('reset_new_password', this)"><i class="fa-solid fa-eye"></i></button>
+                                </div>
+                                <div class="strength-bar-wrap"><div class="strength-bar" id="reset-strength-bar"></div></div>
+                                <div class="strength-label text-muted" id="reset-strength-label"></div>
+                                {% for e in reset_form.new_password.errors %}<div class="text-danger small mt-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-custom">Confirm New Password</label>
+                                <div class="pw-field-wrap">
+                                    {{ reset_form.confirm_password(class="form-control form-control-custom", id="reset_confirm_password", placeholder="Re-enter new password") }}
+                                    <button type="button" class="pw-eye-btn" onclick="togglePw('reset_confirm_password', this)"><i class="fa-solid fa-eye"></i></button>
+                                </div>
+                                {% for e in reset_form.confirm_password.errors %}<div class="text-danger small mt-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>{{ e }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{{ url_for('main.dashboard') }}" class="btn btn-light px-4 py-2 border" style="border-radius:10px;">Cancel</a>
+                            <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" id="reset-submit-btn"
+                                    {% if not reset_form.user_id.data %}disabled{% endif %}
+                                    style="border-radius:10px;background:linear-gradient(135deg,#7c3aed,#4f46e5);border:none;">
+                                <i class="fa-solid fa-rotate-right me-2"></i>Reset Password
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.role == 'SUPER ADMIN' %}
+        <!-- ===== TAB 3: EMAIL CONFIGURATION ===== -->
+        <div class="settings-tab-pane {% if active_tab == 'email_settings' %}active{% endif %}" id="pane-email_settings">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card glass-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#059669,#0d9488);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-envelope text-white fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">SMTP Email Settings</h5>
+                                    <p class="text-muted small mb-0">Configure custom or Gmail SMTP for system notification emails</p>
+                                </div>
+                            </div>
+
+                            <div class="info-box mb-4">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>These credentials are used by the RWA system to dispatch official emails (e.g. resident access ID cards). If you use Gmail, ensure 2-Step Verification is active and generate an <strong>App Password</strong>. Do not use your primary password.</span>
+                            </div>
+
+                            <!-- Preset Selection Dropdown -->
+                            <div class="mb-4 bg-light p-3 rounded border" style="font-size: 0.85rem;">
+                                <label class="form-label-custom fw-bold text-secondary">Pre-fill Configuration (Preset)</label>
+                                <select class="form-select form-control-custom" id="smtp_preset">
+                                    <option value="">-- Select Preset to Pre-fill --</option>
+                                    <option value="gmail_custom">Gmail (Custom credentials)</option>
+                                    <option value="custom">Custom SMTP Server</option>
+                                </select>
+                                <div class="form-text" style="font-size: 0.72rem;">Selecting a preset will populate standard settings below. You can still edit any populated value.</div>
+                            </div>
+
+                            <form method="POST" action="{{ url_for('auth.settings_email_config') }}" id="form-email-settings" autocomplete="off">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <!-- Use Default SMTP Switch -->
+                                <div class="form-check form-switch mb-4 p-3 bg-light rounded border d-flex align-items-center">
+                                    <input class="form-check-input ms-0 me-3" type="checkbox" role="switch" id="use_default_smtp" name="use_default_smtp" style="width: 2.8em; height: 1.5em; cursor: pointer;" {% if not tenant or tenant.smtp_fallback_enabled %}checked{% endif %}>
+                                    <div>
+                                        <label class="form-check-label fw-bold text-dark mb-0" for="use_default_smtp" style="font-size: 0.88rem; cursor: pointer;">
+                                            Use Default SMTP (Developer Fallback)
+                                        </label>
+                                        <div class="form-text ms-0 mt-0.5" style="font-size: 0.74rem; color: #64748b; line-height: 1.35;">
+                                            When active, all notifications are routed through the secure developer fallback SMTP server. No custom configurations are required.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label-custom">SMTP Host</label>
+                                    <input type="text" name="smtp_host" id="smtp_host" class="form-control form-control-custom" 
+                                           placeholder="smtp.gmail.com" required 
+                                           value="{{ email_config.smtp_host if email_config and email_config.smtp_host else '' }}">
+                                </div>
+
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label-custom">SMTP Port</label>
+                                        <input type="number" name="smtp_port" id="smtp_port" class="form-control form-control-custom" 
+                                               placeholder="587" required 
+                                               value="{{ email_config.smtp_port if email_config and email_config.smtp_port else '' }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label-custom">Connection Security</label>
+                                        <select name="smtp_security" id="smtp_security" class="form-select form-control-custom" required>
+                                            <option value="STARTTLS" {% if email_config and email_config.smtp_security == 'STARTTLS' %}selected{% endif %}>STARTTLS</option>
+                                            <option value="SSL/TLS" {% if email_config and email_config.smtp_security == 'SSL/TLS' %}selected{% endif %}>SSL/TLS</option>
+                                            <option value="None" {% if email_config and email_config.smtp_security == 'None' %}selected{% endif %}>None (Plain)</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label-custom">SMTP Username / Gmail Address</label>
+                                    <input type="text" name="smtp_username" id="smtp_username" class="form-control form-control-custom" 
+                                           placeholder="example@gmail.com" required 
+                                           value="{{ email_config.smtp_username if email_config and email_config.smtp_username else (email_config.gmail_id if email_config else '') }}">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label-custom">SMTP Password / Gmail App Password</label>
+                                    <div class="pw-field-wrap">
+                                        <input type="password" name="smtp_password" id="smtp_app_password" class="form-control form-control-custom" 
+                                               placeholder="Enter password to change" 
+                                               value="{{ decrypted_password }}">
+                                        <button type="button" class="pw-eye-btn" onclick="togglePw('smtp_app_password', this)"><i class="fa-solid fa-eye"></i></button>
+                                    </div>
+                                    <div class="form-text text-info" style="font-size: 0.72rem;">* Note: App Password is optional if already configured. Enter a new password only to change it.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label-custom">Sender Display Name</label>
+                                    <input type="text" name="from_name" id="from_name" class="form-control form-control-custom" 
+                                           placeholder="e.g. Smart City Management" required 
+                                           value="{{ email_config.from_name if email_config and email_config.from_name else (email_config.sender_name if email_config else '') }}">
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label-custom">From Email Address</label>
+                                    <input type="email" name="from_email" id="from_email" class="form-control form-control-custom" 
+                                           placeholder="example@gmail.com" required 
+                                           value="{{ email_config.from_email if email_config and email_config.from_email else (email_config.gmail_id if email_config else '') }}">
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                    <div>
+                                        <button type="button" class="btn btn-outline-info px-4 py-2 fw-semibold" id="test-connection-btn" style="border-radius:10px;">
+                                            <i class="fa-solid fa-paper-plane me-2"></i>Test Connection
+                                        </button>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-light px-4 py-2 border" style="border-radius:10px;">Cancel</a>
+                                        <button type="submit" id="save-email-settings-btn" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius:10px;background:linear-gradient(135deg,#059669,#0d9488);border:none;">
+                                            <i class="fa-solid fa-envelope me-2"></i>Save Configuration
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert mt-3" id="test-connection-status" style="display: none; border-radius: 8px; font-size: 0.85rem;"></div>
+                                
+                                <div class="mt-4 text-center">
+                                    <span class="text-danger fw-semibold" style="font-size: 0.82rem;">
+                                        <i class="fa-solid fa-circle-exclamation me-1"></i>Defualt Developer smtp active .if you want to change configure your own
+                                    </span>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Test SMTP Connection Modal -->
+                <div class="modal fade text-start" id="testSmtpModal" tabindex="-1" aria-labelledby="testSmtpModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" style="max-width: 450px;">
+                        <div class="modal-content border-0 shadow" style="border-radius: 12px; overflow: hidden;">
+                            <div class="modal-header bg-light py-3">
+                                <h6 class="modal-title fw-bold text-dark" id="testSmtpModalLabel">
+                                    <i class="fa-solid fa-paper-plane text-info me-2"></i>Test SMTP Connection
+                                </h6>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="mb-3">
+                                    <label class="form-label-custom fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Recipient Email Address</label>
+                                    <input type="email" class="form-control form-control-custom" id="test_recipient_email" placeholder="e.g. user@example.com" value="{{ current_user.email }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label-custom fw-semibold text-secondary mb-1" style="font-size: 0.8rem;">Test Email Message Text</label>
+                                    <textarea class="form-control form-control-custom" id="test_message_body" rows="3" placeholder="Enter custom message body..." required>This is a test email sent from the RWA SMTP settings dashboard.</textarea>
+                                </div>
+                                <div class="alert mt-3" id="modal-test-status" style="display: none; border-radius: 8px; font-size: 0.85rem;"></div>
+                            </div>
+                            <div class="modal-footer bg-light py-2 px-3">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 8px;">Cancel</button>
+                                <button type="button" class="btn btn-sm btn-info text-white" id="modal-send-test-btn" style="border-radius: 8px; background-color: #0284c7; border: none; font-weight: 500;">Send Test Email</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guidance panel -->
+                <div class="col-lg-5 mt-4 mt-lg-0">
+                    <div class="card glass-card h-100">
+                        <div class="card-body p-4">
+                            <h6 class="fw-bold mb-3"><i class="fa-solid fa-graduation-cap text-success me-2"></i>Setup Guide</h6>
+                            <p class="small text-muted mb-3">To generate a Google App Password:</p>
+                            <ol class="text-muted ps-3 mb-4" style="font-size:0.85rem; line-height: 1.6;">
+                                <li class="mb-2">Go to your <strong>Google Account Settings</strong>.</li>
+                                <li class="mb-2">Enable <strong>2-Step Verification</strong> under Security.</li>
+                                <li class="mb-2">Search for <strong>"App Passwords"</strong> in the settings search bar.</li>
+                                <li class="mb-2">Enter a custom name (e.g. "Clubhouse") and click <strong>Create</strong>.</li>
+                                <li class="mb-2">Copy the generated 16-character code and paste it in the field to the left.</li>
+                            </ol>
+                            <hr style="border-color:var(--border-color);">
+                            <div class="text-muted small">
+                                <i class="fa-solid fa-lock me-2 text-success"></i>
+                                Credentials are encrypted with standard AES-256 before storage in the database.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.role == 'SUPER ADMIN' %}
+        <!-- ===== TAB: TIME ZONE SETTINGS (Super Admin Only) ===== -->
+        <div class="settings-tab-pane {% if active_tab == 'timezone_settings' %}active{% endif %}" id="pane-timezone_settings">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card glass-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#059669,#0d9488);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-globe text-white fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0">System Time Zone</h5>
+                                    <p class="text-muted small mb-0">All dates &amp; times across the system use this setting</p>
+                                </div>
+                            </div>
+                            <div class="info-box mb-4">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>This affects how all timestamps are <strong>displayed</strong> in Visitor Management, Reports, Audit Logs, Notifications, and QR Pass expiry. The database always stores UTC &mdash; this converts it to local time. Only <strong>Super Admin</strong> can change this.</span>
+                            </div>
+                            <!-- Live Clock Preview -->
+                            <div class="mb-4 p-3 rounded-3 border" style="background: rgba(5,150,105,0.05); border-color: rgba(5,150,105,0.2) !important;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <i class="fa-solid fa-clock text-success"></i>
+                                    <span class="fw-semibold text-dark" style="font-size:0.85rem;">Current Local Time (selected zone)</span>
+                                </div>
+                                <div id="tz-clock-preview" class="fw-bold" style="font-size:1.4rem; color: #059669; letter-spacing:1px;">--:--:--</div>
+                                <div id="tz-date-preview" class="text-muted small mt-1">Loading...</div>
+                            </div>
+                            <form method="POST" action="{{ url_for('auth.settings_timezone') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-4">
+                                    <label class="form-label fw-semibold text-dark">Select Time Zone</label>
+                                    <select class="form-select border-2" name="system_timezone" id="tz-select" style="border-radius:10px; font-size:0.9rem;">
+                                        <optgroup label="India">
+                                            <option value="Asia/Kolkata" {% if timezone_setting == 'Asia/Kolkata' %}selected{% endif %}>Asia/Kolkata &mdash; IST (UTC+5:30) &#11088; Default</option>
+                                        </optgroup>
+                                        <optgroup label="Middle East &amp; Asia">
+                                            <option value="Asia/Dubai" {% if timezone_setting == 'Asia/Dubai' %}selected{% endif %}>Asia/Dubai &mdash; GST (UTC+4:00)</option>
+                                            <option value="Asia/Singapore" {% if timezone_setting == 'Asia/Singapore' %}selected{% endif %}>Asia/Singapore &mdash; SGT (UTC+8:00)</option>
+                                            <option value="Asia/Tokyo" {% if timezone_setting == 'Asia/Tokyo' %}selected{% endif %}>Asia/Tokyo &mdash; JST (UTC+9:00)</option>
+                                            <option value="Asia/Karachi" {% if timezone_setting == 'Asia/Karachi' %}selected{% endif %}>Asia/Karachi &mdash; PKT (UTC+5:00)</option>
+                                            <option value="Asia/Dhaka" {% if timezone_setting == 'Asia/Dhaka' %}selected{% endif %}>Asia/Dhaka &mdash; BST (UTC+6:00)</option>
+                                        </optgroup>
+                                        <optgroup label="Europe">
+                                            <option value="Europe/London" {% if timezone_setting == 'Europe/London' %}selected{% endif %}>Europe/London &mdash; GMT/BST</option>
+                                            <option value="Europe/Paris" {% if timezone_setting == 'Europe/Paris' %}selected{% endif %}>Europe/Paris &mdash; CET (UTC+1:00)</option>
+                                        </optgroup>
+                                        <optgroup label="Americas">
+                                            <option value="America/New_York" {% if timezone_setting == 'America/New_York' %}selected{% endif %}>America/New_York &mdash; EST/EDT</option>
+                                            <option value="America/Chicago" {% if timezone_setting == 'America/Chicago' %}selected{% endif %}>America/Chicago &mdash; CST/CDT</option>
+                                            <option value="America/Los_Angeles" {% if timezone_setting == 'America/Los_Angeles' %}selected{% endif %}>America/Los_Angeles &mdash; PST/PDT</option>
+                                        </optgroup>
+                                        <optgroup label="Universal">
+                                            <option value="UTC" {% if timezone_setting == 'UTC' %}selected{% endif %}>UTC &mdash; Universal Coordinated Time (UTC+0:00)</option>
+                                        </optgroup>
+                                    </select>
+                                    <div class="form-text mt-1"><i class="fa-solid fa-circle-info me-1 text-primary"></i>All new visitor entries, QR pass expiry, and report timestamps will use this zone after saving.</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-success fw-bold px-4">
+                                        <i class="fa-solid fa-floppy-disk me-2"></i>Save Time Zone
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="switchTab('change_password')">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+        <!-- ===== TAB: RWA CONFIGURATION ===== -->
+        <div class="settings-tab-pane {% if active_tab == 'rwa_settings' %}active{% endif %}" id="pane-rwa_settings">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card glass-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#0369a1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-building text-white fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">RWA Configuration</h5>
+                                    <p class="text-muted small mb-0">Configure the name of the Resident Welfare Association (RWA)</p>
+                                </div>
+                            </div>
+
+                            <form method="POST" action="{{ url_for('auth.settings_rwa_name') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-4">
+                                    <label class="form-label-custom" for="rwa-name-input">RWA Name</label>
+                                    <input type="text" class="form-control form-control-custom" id="rwa-name-input" name="rwa_name" value="{{ rwa_name or '' }}" readonly disabled placeholder="Contact Developer to Change" maxlength="100">
+                                    <div class="form-text mt-1"><i class="fa-solid fa-lock me-1 text-muted"></i>Only system developers can set or change the society/RWA name from the Developer Console.</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-secondary fw-bold px-4" style="border-radius:10px;" disabled>
+                                        <i class="fa-solid fa-lock me-2"></i>Locked Configuration
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="switchTab('change_password')" style="border-radius:10px;">
+                                        Back
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== TAB: SUBSCRIPTION DETAILS ===== -->
+        <div class="settings-tab-pane {% if active_tab == 'subscription_details' %}active{% endif %}" id="pane-subscription_details">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="card glass-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#0369a1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fa-solid fa-credit-card text-white fs-5"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">Subscription Details</h5>
+                                    <p class="text-muted small mb-0">View subscription plan, status, and resource limits</p>
+                                </div>
+                            </div>
+
+                            {% if g.tenant %}
+                            <div class="mb-4 p-3 rounded border" style="background: rgba(0,0,0,0.015);">
+                                <div class="row g-3">
+                                    <div class="col-6 col-sm-4">
+                                        <span class="text-muted small d-block mb-1">Plan:</span>
+                                        <span class="badge bg-primary text-white" style="font-size: 0.85rem; font-weight: 600; padding: 6px 12px; border-radius: 6px;">
+                                            {{ g.tenant.subscription_plan or 'Trial' }}
+                                        </span>
+                                    </div>
+                                    <div class="col-6 col-sm-4">
+                                        <span class="text-muted small d-block mb-1">Status:</span>
+                                        {% if g.tenant.status == 'Active' %}
+                                        <span class="badge bg-success text-white" style="font-size: 0.85rem; font-weight: 600; padding: 6px 12px; border-radius: 6px;">
+                                            {{ g.tenant.status }}
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-warning text-dark" style="font-size: 0.85rem; font-weight: 600; padding: 6px 12px; border-radius: 6px;">
+                                            {{ g.tenant.status }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <span class="text-muted small d-block mb-1">Expiry Date:</span>
+                                        <span class="fw-bold text-dark">
+                                            {% if g.tenant.subscription_expiry_date %}
+                                                {{ g.tenant.subscription_expiry_date.strftime('%d %b %Y') }}
+                                            {% else %}
+                                                Unlimited (Lifetime)
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Resource Allocation & Limits</h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-6">
+                                    <div class="p-3 rounded border text-center h-100" style="background: rgba(0,0,0,0.015);">
+                                        <i class="fa-solid fa-users text-primary mb-2 fs-5"></i>
+                                        <span class="text-muted small d-block">Max User Limit</span>
+                                        <strong class="fs-5 text-dark">{{ g.tenant.user_limit }}</strong>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-3 rounded border text-center h-100" style="background: rgba(0,0,0,0.015);">
+                                        <i class="fa-solid fa-building text-primary mb-2 fs-5"></i>
+                                        <span class="text-muted small d-block">Max Tower Limit</span>
+                                        <strong class="fs-5 text-dark">{{ g.tenant.tower_limit }}</strong>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-3 rounded border text-center h-100" style="background: rgba(0,0,0,0.015);">
+                                        <i class="fa-solid fa-person-walking-luggage text-primary mb-2 fs-5"></i>
+                                        <span class="text-muted small d-block">Max Monthly Visitors</span>
+                                        <strong class="fs-5 text-dark">{{ g.tenant.visitor_limit }}</strong>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-3 rounded border text-center h-100" style="background: rgba(0,0,0,0.015);">
+                                        <i class="fa-solid fa-umbrella-beach text-primary mb-2 fs-5"></i>
+                                        <span class="text-muted small d-block">Max Bookable Facilities</span>
+                                        <strong class="fs-5 text-dark">{{ g.tenant.facility_limit }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-text text-muted">
+                                <i class="fa-solid fa-circle-info me-1"></i> Subscriptions are managed globally. If you need to upgrade your limits or renew your plan, please contact platform support or system developers.
+                            </div>
+                            {% else %}
+                            <div class="alert alert-warning">
+                                No active tenant profile context found.
+                            </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                                <button type="button" class="btn btn-outline-secondary" onclick="switchTab('change_password')" style="border-radius:10px;">
+                                    Back
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ---- Tab switching ----
+function switchTab(tab) {
+    document.querySelectorAll('.settings-tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('pane-' + tab).classList.add('active');
+    document.getElementById('tab-' + tab.replace('_', '-')).classList.add('active');
+}
+
+// ---- Password visibility toggle ----
+function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+    } else {
+        inp.type = 'password';
+        btn.innerHTML = '<i class="fa-solid fa-eye"></i>';
+    }
+}
+
+// ---- Password strength meter ----
+function checkStrength(input, barId, labelId) {
+    const val = input.value;
+    const bar = document.getElementById(barId);
+    const lbl = document.getElementById(labelId);
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+        {pct: '0%',   color: '#e5e7eb', text: ''},
+        {pct: '25%',  color: '#ef4444', text: 'Weak'},
+        {pct: '50%',  color: '#f97316', text: 'Fair'},
+        {pct: '75%',  color: '#eab308', text: 'Good'},
+        {pct: '90%',  color: '#22c55e', text: 'Strong'},
+        {pct: '100%', color: '#16a34a', text: 'Very Strong'},
+    ];
+    const lvl = levels[score] || levels[0];
+    bar.style.width      = lvl.pct;
+    bar.style.background = lvl.color;
+    lbl.textContent      = lvl.text;
+    lbl.style.color      = lvl.color;
+}
+
+// ---- Select2 custom template ----
+function formatUserOption(option) {
+    if (!option.id) return option.text;
+    const initial  = $(option.element).data('initial') || option.text[0].toUpperCase();
+    const role     = $(option.element).data('role') || '';
+    const roleClass = role === 'SUPER ADMIN' ? 'role-super' : role === 'admin' ? 'role-admin' : '';
+    const badgeClass = role === 'SUPER ADMIN' ? 'badge-super' : role === 'admin' ? 'badge-admin' : 'badge-users';
+    return $(`
+        <div class="s2-user-option">
+            <div class="s2-avatar ${roleClass}">${initial}</div>
+            <div class="s2-user-info">
+                <span class="s2-username">${option.text.split(' (')[0]}</span>
+                <span class="s2-role-badge ${badgeClass}">${role}</span>
+            </div>
+        </div>
+    `);
+}
+
+function formatUserSelection(option) {
+    if (!option.id) return option.text;
+    return option.text;
+}
+
+// ---- Init Select2 + selection handler ----
+$(document).ready(function () {
+    const $sel = $('#reset_user_select');
+    if ($sel.length) {
+        $sel.select2({
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: '— Search by name or role —',
+            allowClear: true,
+            templateResult:    formatUserOption,
+            templateSelection: formatUserSelection,
+        });
+
+        // On change: update confirmation banner + enable submit
+        $sel.on('change', function () {
+            const uid = $(this).val();
+            const banner    = document.getElementById('selected-user-banner');
+            const submitBtn = document.getElementById('reset-submit-btn');
+
+            if (!uid) {
+                banner.classList.add('d-none');
+                submitBtn.disabled = true;
+                return;
+            }
+
+            const opt  = $(this).find('option:selected');
+            const text = opt.text();
+            const name = text.split(' (')[0];
+            const role = opt.data('role') || '';
+            const init = opt.data('initial') || name[0].toUpperCase();
+
+            document.getElementById('banner-avatar').textContent    = init;
+            document.getElementById('selected-user-display').textContent = name;
+            document.getElementById('selected-user-role').textContent    = role;
+
+            banner.classList.remove('d-none');
+            submitBtn.disabled = false;
+        });
+
+        // On load: trigger change if value already set (form validation error redirect)
+        if ($sel.val()) {
+            $sel.trigger('change');
+        }
+    }
+});
+
+function previewImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('profile-preview');
+            const initials = document.getElementById('profile-initials');
+            if (preview) {
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+                preview.style.display = 'block';
+            }
+            if (initials) {
+                initials.classList.add('d-none');
+            }
+            const saveBtn = document.getElementById('upload-save-btn');
+            if (saveBtn) {
+                saveBtn.disabled = false;
+            }
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function confirmDeleteProfilePic() {
+    if (confirm("Are you sure you want to remove your profile picture?")) {
+        document.getElementById('delete-profile-pic-form').submit();
+    }
+}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Live clock in selected timezone (client-side approximation)
+    function updateTzClock() {
+        const sel = document.getElementById('tz-select');
+        if (!sel) return;
+        const tz = sel.value;
+        try {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-IN', { timeZone: tz, hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString('en-IN', { timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const clockEl = document.getElementById('tz-clock-preview');
+            const dateEl  = document.getElementById('tz-date-preview');
+            if (clockEl) clockEl.textContent = timeStr;
+            if (dateEl)  dateEl.textContent  = dateStr;
+        } catch(e) {}
+    }
+    const tzSel = document.getElementById('tz-select');
+    if (tzSel) {
+        tzSel.addEventListener('change', updateTzClock);
+        setInterval(updateTzClock, 1000);
+        updateTzClock();
+    }
+    const presetSel = document.getElementById('smtp_preset');
+    if (presetSel) {
+        presetSel.addEventListener('change', function() {
+            const val = this.value;
+            if (val === 'gmail_custom') {
+                document.getElementById('smtp_host').value = 'smtp.gmail.com';
+                document.getElementById('smtp_port').value = '587';
+                document.getElementById('smtp_security').value = 'STARTTLS';
+                document.getElementById('smtp_username').value = '';
+                document.getElementById('smtp_app_password').value = '';
+                document.getElementById('from_name').value = '';
+                document.getElementById('from_email').value = '';
+            }
+        });
+    }
+
+    const testBtn = document.getElementById('test-connection-btn');
+    if (testBtn) {
+        testBtn.addEventListener('click', function() {
+            const testModal = new bootstrap.Modal(document.getElementById('testSmtpModal'));
+            document.getElementById('modal-test-status').style.display = 'none';
+            testModal.show();
+        });
+    }
+
+    const modalSendBtn = document.getElementById('modal-send-test-btn');
+    if (modalSendBtn) {
+        modalSendBtn.addEventListener('click', function() {
+            const recipientEmail = document.getElementById('test_recipient_email').value.trim();
+            const messageBody = document.getElementById('test_message_body').value.trim();
+            const statusDiv = document.getElementById('modal-test-status');
+            
+            if (!recipientEmail) {
+                alert("Please enter a valid recipient email address.");
+                return;
+            }
+            
+            modalSendBtn.disabled = true;
+            const originalText = modalSendBtn.innerHTML;
+            modalSendBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Sending...';
+            
+            statusDiv.style.display = 'none';
+            statusDiv.className = 'alert mt-3';
+            
+            const formData = new FormData();
+            formData.append('csrf_token', '{{ csrf_token() }}');
+            formData.append('recipient_email', recipientEmail);
+            formData.append('message_body', messageBody);
+            formData.append('use_default_smtp', document.getElementById('use_default_smtp').checked ? 'on' : 'off');
+            
+            // Append form inputs (even if disabled)
+            formData.append('smtp_host', document.getElementById('smtp_host').value);
+            formData.append('smtp_port', document.getElementById('smtp_port').value);
+            formData.append('smtp_security', document.getElementById('smtp_security').value);
+            formData.append('smtp_username', document.getElementById('smtp_username').value);
+            formData.append('smtp_password', document.getElementById('smtp_app_password').value);
+            formData.append('from_name', document.getElementById('from_name').value);
+            formData.append('from_email', document.getElementById('from_email').value);
+            
+            fetch("{{ url_for('auth.test_tenant_smtp') }}", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json().then(data => ({ status: response.status, body: data })))
+            .then(res => {
+                modalSendBtn.disabled = false;
+                modalSendBtn.innerHTML = originalText;
+                statusDiv.style.display = 'block';
+                if (res.status === 200 && res.body.success) {
+                    statusDiv.classList.add('alert-success');
+                    statusDiv.textContent = res.body.message || 'SMTP Connection Test successful!';
+                } else {
+                    statusDiv.classList.add('alert-danger');
+                    statusDiv.textContent = (res.body && res.body.message) ? res.body.message : 'SMTP Connection Test failed.';
+                }
+            })
+            .catch(err => {
+                modalSendBtn.disabled = false;
+                modalSendBtn.innerHTML = originalText;
+                statusDiv.style.display = 'block';
+                statusDiv.classList.add('alert-danger');
+                statusDiv.textContent = 'An error occurred while testing connection: ' + err;
+            });
+        });
+    }
+
+    const defaultSmtpToggle = document.getElementById('use_default_smtp');
+    function updateSmtpFormState() {
+        if (!defaultSmtpToggle) return;
+        const useDefault = defaultSmtpToggle.checked;
+        const fields = [
+            document.getElementById('smtp_preset'),
+            document.getElementById('smtp_host'),
+            document.getElementById('smtp_port'),
+            document.getElementById('smtp_security'),
+            document.getElementById('smtp_username'),
+            document.getElementById('smtp_app_password'),
+            document.getElementById('from_name'),
+            document.getElementById('from_email')
+        ];
+        const testBtn = document.getElementById('test-connection-btn');
+        
+        fields.forEach(el => {
+            if (el) {
+                el.disabled = useDefault;
+                if (useDefault) {
+                    el.removeAttribute('required');
+                    el.style.opacity = '0.65';
+                } else {
+                    if (el.id !== 'smtp_app_password' && el.id !== 'smtp_preset') {
+                        el.setAttribute('required', 'required');
+                    }
+                    el.style.opacity = '1';
+                }
+            }
+        });
+        if (testBtn) {
+            testBtn.disabled = false;
+            testBtn.style.opacity = '1';
+        }
+        const saveBtn = document.getElementById('save-email-settings-btn');
+        if (saveBtn) {
+            saveBtn.disabled = useDefault;
+            saveBtn.style.opacity = useDefault ? '0.65' : '1';
+            saveBtn.style.cursor = useDefault ? 'not-allowed' : 'pointer';
+        }
+    }
+
+    if (defaultSmtpToggle) {
+        defaultSmtpToggle.addEventListener('change', function() {
+            const useDefault = this.checked;
+            updateSmtpFormState();
+            
+            const formData = new FormData();
+            formData.append('csrf_token', '{{ csrf_token() }}');
+            formData.append('use_default_smtp', useDefault ? 'on' : 'off');
+            
+            fetch("{{ url_for('auth.settings_email_config') }}", {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log("Fallback SMTP state synced.");
+                }
+            })
+            .catch(err => {
+                console.error("AJAX SMTP state sync failed:", err);
+            });
+        });
+        updateSmtpFormState();
+    }
+});
+</script>
+{% endblock %}
+

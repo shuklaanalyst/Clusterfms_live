@@ -1,0 +1,1715 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics & Reports - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-custom-item active">Analytics</li>
+{% endblock %}
+
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Premium layout rules */
+    :root {
+        --primary-accent: #0284c7;
+        --success-accent: #10b981;
+        --warning-accent: #f59e0b;
+        --danger-accent: #ef4444;
+        --purple-accent: #8b5cf6;
+        --info-accent: #06b6d4;
+        --slate-accent: #64748b;
+    }
+
+    /* Floating Filter Trigger Button */
+    .filter-trigger-btn {
+        position: relative;
+        border-radius: 8px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+    }
+
+    /* Slide-out Filter Drawer */
+    .filter-drawer {
+        position: fixed;
+        top: 0;
+        right: -360px; /* Hidden by default */
+        width: 360px;
+        height: 100vh;
+        background-color: var(--bg-secondary);
+        border-left: 1px solid var(--border-color);
+        box-shadow: var(--shadow-lg);
+        z-index: 1060;
+        transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-drawer.open {
+        right: 0;
+    }
+
+    .filter-drawer-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--dark-glass);
+    }
+
+    .filter-drawer-body {
+        padding: 24px;
+        overflow-y: auto;
+        flex-grow: 1;
+    }
+
+    .filter-drawer-footer {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border-color);
+        background-color: var(--dark-glass);
+        display: flex;
+        gap: 12px;
+    }
+
+    .drawer-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(15, 23, 42, 0.4);
+        z-index: 1050;
+        display: none;
+        backdrop-filter: blur(4px);
+    }
+
+    .drawer-backdrop.show {
+        display: block;
+    }
+
+    /* Responsive Grid for 14 KPI Cards */
+    .kpi-grid-container-custom {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    @media (min-width: 768px) {
+        .kpi-grid-container-custom {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .kpi-grid-container-custom {
+            grid-template-columns: repeat(7, 1fr);
+        }
+    }
+
+    .kpi-card-compact {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px 14px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+    }
+
+    .kpi-card-compact:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--primary);
+    }
+
+    .kpi-card-compact::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 3.5px;
+        height: 100%;
+        background: var(--primary);
+        opacity: 0.8;
+    }
+
+    .kpi-card-theme-1::before { background: var(--primary-accent); }
+    .kpi-card-theme-2::before { background: var(--success-accent); }
+    .kpi-card-theme-3::before { background: var(--warning-accent); }
+    .kpi-card-theme-4::before { background: var(--purple-accent); }
+    .kpi-card-theme-5::before { background: var(--info-accent); }
+    .kpi-card-theme-6::before { background: var(--danger-accent); }
+    .kpi-card-theme-7::before { background: var(--slate-accent); }
+
+    .kpi-icon-container {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    .kpi-content {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .kpi-title {
+        font-size: 0.60rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+        margin-bottom: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .kpi-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0;
+        line-height: 1.2;
+    }
+
+    .kpi-meta {
+        font-size: 0.58rem;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        white-space: nowrap;
+    }
+
+    /* Tabbed Cockpit Area */
+    .cockpit-tabs-card {
+        background-color: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 30px;
+        transition: background-color 0.3s ease, border-color 0.3s ease;
+        padding: 20px;
+    }
+
+    .cockpit-nav-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+    }
+
+    .cockpit-nav-pills .nav-link {
+        border-radius: 8px;
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        background-color: var(--dark-glass);
+        border: 1px solid transparent;
+        padding: 8px 16px;
+        transition: all 0.2s ease;
+    }
+
+    .cockpit-nav-pills .nav-link:hover {
+        color: var(--primary);
+        background-color: var(--primary-light);
+    }
+
+    .cockpit-nav-pills .nav-link.active {
+        color: #ffffff;
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    /* Tab Panes layouts */
+    .tab-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .tab-section-title {
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0;
+        font-size: 1.05rem;
+    }
+
+    /* Charts embedded inside tabs */
+    .chart-embed-box {
+        background-color: var(--dark-glass);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 16px;
+    }
+
+    /* Shimmer Skeleton Loaders */
+    @keyframes skeleton-glow {
+        0% { opacity: 0.6; }
+        50% { opacity: 1; }
+        100% { opacity: 0.6; }
+    }
+
+    .skeleton-text {
+        height: 16px;
+        background-color: var(--border-color);
+        border-radius: 4px;
+        animation: skeleton-glow 1.5s ease-in-out infinite;
+        display: inline-block;
+    }
+
+    .skeleton-text-lg { height: 22px; width: 50%; }
+    .skeleton-text-md { height: 16px; width: 70%; }
+    .skeleton-text-sm { height: 12px; width: 40%; }
+
+    .pane-loader-overlay {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 0;
+        color: var(--text-secondary);
+    }
+
+    /* Custom scrollable table container */
+    .table-container-scroll {
+        max-height: 400px;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+    }
+
+    .table-compact th {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+        color: var(--text-secondary);
+        border-bottom: 2px solid var(--border-color);
+        padding: 10px 14px;
+        position: sticky;
+        top: 0;
+        background-color: var(--bg-secondary);
+        z-index: 5;
+    }
+
+    .table-compact td {
+        font-size: 0.85rem;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-color);
+        padding: 10px 14px;
+        white-space: nowrap;
+    }
+
+    .table-compact tbody tr:hover {
+        background-color: var(--dark-glass);
+    }
+
+    /* Quick insights widgets */
+    .insight-card {
+        background-color: var(--dark-glass);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: flex-start;
+    }
+
+    .insight-icon {
+        font-size: 1.35rem;
+        margin-right: 14px;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .insight-body h6 {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 4px;
+        font-size: 0.9rem;
+    }
+
+    .insight-body p {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        margin-bottom: 0;
+        line-height: 1.4;
+    }
+
+    .custom-pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- --- Top Header & Trigger Action Bar --- -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0 text-dark"></h4>
+    <button type="button" class="btn btn-sm btn-primary filter-trigger-btn px-3 py-1.5" onclick="toggleFilterDrawer()">
+        <i class="fa-solid fa-filter me-1.5"></i> Filter Analytics
+    </button>
+</div>
+
+<!-- --- KPI Grid (14 Compact Cards) --- -->
+<div class="kpi-grid-container-custom" id="kpi-grid">
+    <!-- Card 1: Total Bookings -->
+    <div class="kpi-card-compact kpi-card-theme-1">
+        <div class="kpi-icon-container" style="background-color: rgba(59, 130, 246, 0.1); color: #3b82f6;">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Total</div>
+            <div class="kpi-value" id="kpi-total-bookings"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta" id="kpi-bookings-growth-wrapper" style="display:none;">
+                <span class="fw-semibold" id="kpi-bookings-growth">0%</span>
+                <span class="text-muted">vs prev</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Card 2: Today's Bookings -->
+    <div class="kpi-card-compact kpi-card-theme-4">
+        <div class="kpi-icon-container" style="background-color: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+            <i class="fa-solid fa-calendar-day"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Today</div>
+            <div class="kpi-value" id="kpi-today-bookings"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Today's sessions</span></div>
+        </div>
+    </div>
+
+    <!-- Card 7: Pending Booking (Moved after Today) -->
+    <div class="kpi-card-compact kpi-card-theme-3">
+        <div class="kpi-icon-container" style="background-color: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Pending</div>
+            <div class="kpi-value" id="kpi-pending-bookings-count"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Awaiting approval</span></div>
+        </div>
+    </div>
+
+    <!-- Card 3: Upcoming Bookings -->
+    <div class="kpi-card-compact kpi-card-theme-5">
+        <div class="kpi-icon-container" style="background-color: rgba(6, 182, 212, 0.1); color: #06b6d4;">
+            <i class="fa-solid fa-clock"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Upcoming</div>
+            <div class="kpi-value" id="kpi-upcoming-bookings"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Scheduled future</span></div>
+        </div>
+    </div>
+
+    <!-- Card 4: Completed Bookings -->
+    <div class="kpi-card-compact kpi-card-theme-2">
+        <div class="kpi-icon-container" style="background-color: rgba(16, 185, 129, 0.1); color: #10b981;">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Completed</div>
+            <div class="kpi-value" id="kpi-completed-bookings"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Past sessions</span></div>
+        </div>
+    </div>
+
+    <!-- Card 5: Cancelled Bookings -->
+    <div class="kpi-card-compact kpi-card-theme-6">
+        <div class="kpi-icon-container" style="background-color: rgba(244, 63, 94, 0.1); color: #f43f5e;">
+            <i class="fa-solid fa-circle-xmark"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Cancelled</div>
+            <div class="kpi-value" id="kpi-cancelled-bookings"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Declined sessions</span></div>
+        </div>
+    </div>
+
+    <!-- Card 6: Total Revenue -->
+    <div class="kpi-card-compact kpi-card-theme-2">
+        <div class="kpi-icon-container" style="background-color: rgba(16, 185, 129, 0.1); color: #10b981;">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Total Revenue</div>
+            <div class="kpi-value" id="kpi-total-revenue"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta" id="kpi-revenue-growth-wrapper" style="display:none;">
+                <span class="fw-semibold" id="kpi-revenue-growth">0%</span>
+                <span class="text-muted">vs prev</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 8: Deposits Collected -->
+    <div class="kpi-card-compact kpi-card-theme-5">
+        <div class="kpi-icon-container" style="background-color: rgba(20, 184, 166, 0.1); color: #14b8a6;">
+            <i class="fa-solid fa-vault"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Deposits Collected</div>
+            <div class="kpi-value" id="kpi-deposits-collected"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Security pool</span></div>
+        </div>
+    </div>
+
+    <!-- Card 9: Pending Deposits -->
+    <div class="kpi-card-compact kpi-card-theme-3">
+        <div class="kpi-icon-container" style="background-color: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Pending Deposits</div>
+            <div class="kpi-value" id="kpi-pending-deposits"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">In pending loop</span></div>
+        </div>
+    </div>
+
+    <!-- Card 10: Avg Booking Value -->
+    <div class="kpi-card-compact kpi-card-theme-4">
+        <div class="kpi-icon-container" style="background-color: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+            <i class="fa-solid fa-calculator"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Avg Value</div>
+            <div class="kpi-value" id="kpi-avg-booking-value"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Per session value</span></div>
+        </div>
+    </div>
+
+    <!-- Card 11: Booking Utilization % -->
+    <div class="kpi-card-compact kpi-card-theme-3">
+        <div class="kpi-icon-container" style="background-color: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+            <i class="fa-solid fa-percent"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Utilization %</div>
+            <div class="kpi-value" id="kpi-utilization-rate"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Session efficiency</span></div>
+        </div>
+    </div>
+
+    <!-- Card 12: Most Booked Facility -->
+    <div class="kpi-card-compact kpi-card-theme-5">
+        <div class="kpi-icon-container" style="background-color: rgba(236, 72, 153, 0.1); color: #ec4899;">
+            <i class="fa-solid fa-star"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Most Booked</div>
+            <div class="kpi-value text-truncate" id="kpi-most-booked-facility" style="font-size: 0.88rem;"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Top booked facility</span></div>
+        </div>
+    </div>
+
+    <!-- Card 13: Total Facilities -->
+    <div class="kpi-card-compact kpi-card-theme-1">
+        <div class="kpi-icon-container" style="background-color: rgba(2, 132, 199, 0.1); color: #0284c7;">
+            <i class="fa-solid fa-building"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Total Facilities</div>
+            <div class="kpi-value" id="kpi-total-facilities"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Total physical assets</span></div>
+        </div>
+    </div>
+
+    <!-- Card 14: Active Facilities -->
+    <div class="kpi-card-compact kpi-card-theme-2">
+        <div class="kpi-icon-container" style="background-color: rgba(16, 185, 129, 0.1); color: #10b981;">
+            <i class="fa-solid fa-toggle-on"></i>
+        </div>
+        <div class="kpi-content">
+            <div class="kpi-title">Active Facilities</div>
+            <div class="kpi-value" id="kpi-active-facilities"><span class="skeleton-text skeleton-text-lg"></span></div>
+            <div class="kpi-meta"><span class="text-muted">Online facilities</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- --- Tabbed Data Cockpit Card --- -->
+<div class="cockpit-tabs-card">
+    <ul class="nav cockpit-nav-pills" id="analytics-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-btn-bookings" data-bs-toggle="pill" data-bs-target="#pane-recent-bookings" type="button" role="tab">
+                <i class="fa-solid fa-clock-rotate-left me-1"></i> Recent Bookings
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-btn-performance" data-bs-toggle="pill" data-bs-target="#pane-facility-perf" type="button" role="tab">
+                <i class="fa-solid fa-server me-1"></i> Facility Performance
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-btn-revenue" data-bs-toggle="pill" data-bs-target="#pane-revenue-summary" type="button" role="tab">
+                <i class="fa-solid fa-coins me-1"></i> Revenue Summary
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-btn-top-users" data-bs-toggle="pill" data-bs-target="#pane-top-users" type="button" role="tab">
+                <i class="fa-solid fa-ranking-star me-1"></i> Top Users Leaderboard
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-btn-insights" data-bs-toggle="pill" data-bs-target="#pane-insights" type="button" role="tab">
+                <i class="fa-regular fa-lightbulb me-1"></i> Insights
+            </button>
+        </li>
+    </ul>
+    
+    <div class="tab-content" id="analytics-tabs-content">
+        <!-- Tab 1: Recent Bookings -->
+        <div id="pane-recent-bookings" class="tab-pane fade show active" role="tabpanel">
+            <div class="tab-section-header">
+                <h5 class="tab-section-title">Latest Booking Requests</h5>
+                <div class="d-flex gap-2 flex-wrap">
+                    <input type="text" id="bookings-search" class="form-control form-control-sm" placeholder="Search resident or event..." style="max-width: 220px; border-radius: 8px;">
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" style="border-radius: 8px;">
+                            <i class="fa-solid fa-download me-1"></i> Export
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item tab-export-btn" data-format="excel" href="#"><i class="fa-regular fa-file-excel text-success me-2"></i> Excel</a></li>
+                            <li><a class="dropdown-item tab-export-btn" data-format="csv" href="#"><i class="fa-solid fa-file-csv text-info me-2"></i> CSV</a></li>
+                            <li><a class="dropdown-item tab-export-btn" data-format="pdf" href="#"><i class="fa-regular fa-file-pdf text-danger me-2"></i> PDF</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row g-4 align-items-start">
+                <div class="col-lg-8 col-12">
+                    <div class="table-container-scroll">
+                        <table class="table table-hover align-middle table-compact w-100">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortBookings('id')" style="cursor:pointer; width: 8%;">ID <i class="fa-solid fa-sort small ms-1"></i></th>
+                                    <th onclick="sortBookings('resident_name')" style="cursor:pointer; width: 20%;">Resident <i class="fa-solid fa-sort small ms-1"></i></th>
+                                    <th onclick="sortBookings('facility_name')" style="cursor:pointer; width: 22%;">Facility <i class="fa-solid fa-sort small ms-1"></i></th>
+                                    <th onclick="sortBookings('event_name')" style="cursor:pointer; width: 18%;">Event <i class="fa-solid fa-sort small ms-1"></i></th>
+                                    <th onclick="sortBookings('booking_date')" style="cursor:pointer; width: 12%;">Date <i class="fa-solid fa-sort small ms-1"></i></th>
+                                    <th style="width: 12%;">Time Slot</th>
+                                    <th onclick="sortBookings('charges')" class="text-end" style="cursor:pointer; width: 10%;">Charges (₹) <i class="fa-solid fa-sort small ms-1"></i></th>
+                                    <th class="text-center" style="width: 8%;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-table-body">
+                                <!-- Filled dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="custom-pagination">
+                        <span class="small text-muted" id="bookings-page-info">Showing 0-0 of 0 entries</span>
+                        <div class="d-flex gap-1" id="bookings-pagination-btns"></div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-12">
+                    <div class="chart-embed-box">
+                        <h6 class="fw-bold mb-3 text-dark text-center"><i class="fa-solid fa-circle-question text-danger me-1"></i> Status Distribution</h6>
+                        <div style="position: relative; height: 260px; width: 100%">
+                            <canvas id="chart-status-donut"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Facility Performance -->
+        <div id="pane-facility-perf" class="tab-pane fade" role="tabpanel">
+            <div class="tab-section-header">
+                <h5 class="tab-section-title">Facility Logistics & Performance</h5>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" style="border-radius: 8px;">
+                        <i class="fa-solid fa-download me-1"></i> Export
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item tab-export-btn" data-format="excel" href="#"><i class="fa-regular fa-file-excel text-success me-2"></i> Excel</a></li>
+                        <li><a class="dropdown-item tab-export-btn" data-format="csv" href="#"><i class="fa-solid fa-file-csv text-info me-2"></i> CSV</a></li>
+                        <li><a class="dropdown-item tab-export-btn" data-format="pdf" href="#"><i class="fa-regular fa-file-pdf text-danger me-2"></i> PDF</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="table-container-scroll mb-4">
+                <table class="table table-hover align-middle table-compact w-100">
+                    <thead>
+                        <tr>
+                            <th>Facility Name</th>
+                            <th class="text-center">Total Bookings</th>
+                            <th class="text-center">Cancelled Bookings</th>
+                            <th class="text-center">Utilization Rate (%)</th>
+                            <th class="text-end">Avg Session Value (₹)</th>
+                            <th class="text-end">Total Charges (₹)</th>
+                            <th class="text-end">Refundable Deposits (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="facility-perf-table-body">
+                        <!-- Filled dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4 col-12">
+                    <div class="chart-embed-box">
+                        <h6 class="fw-bold mb-3 text-dark text-center"><i class="fa-solid fa-chart-pie text-success me-1"></i> Booking Distribution</h6>
+                        <div style="position: relative; height: 220px; width: 100%">
+                            <canvas id="chart-facility-donut"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <div class="chart-embed-box">
+                        <h6 class="fw-bold mb-3 text-dark text-center"><i class="fa-solid fa-umbrella-beach text-warning me-1"></i> Weekday vs Weekend</h6>
+                        <div style="position: relative; height: 220px; width: 100%">
+                            <canvas id="chart-weekday-weekend"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <div class="chart-embed-box">
+                        <h6 class="fw-bold mb-3 text-dark text-center"><i class="fa-solid fa-clock text-info me-1"></i> Peak Booking Hours</h6>
+                        <div style="position: relative; height: 220px; width: 100%">
+                            <canvas id="chart-peak-hours"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Revenue Summary -->
+        <div id="pane-revenue-summary" class="tab-pane fade" role="tabpanel">
+            <div class="tab-section-header">
+                <h5 class="tab-section-title">Monthly Revenue Matrix & Financial Trends</h5>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" style="border-radius: 8px;">
+                        <i class="fa-solid fa-download me-1"></i> Export
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item tab-export-btn" data-format="excel" href="#"><i class="fa-regular fa-file-excel text-success me-2"></i> Excel</a></li>
+                        <li><a class="dropdown-item tab-export-btn" data-format="csv" href="#"><i class="fa-solid fa-file-csv text-info me-2"></i> CSV</a></li>
+                        <li><a class="dropdown-item tab-export-btn" data-format="pdf" href="#"><i class="fa-regular fa-file-pdf text-danger me-2"></i> PDF</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="table-container-scroll mb-4">
+                <table class="table table-hover align-middle table-compact w-100">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th class="text-center">Bookings Volume</th>
+                            <th class="text-end">Booking Revenue (₹)</th>
+                            <th class="text-end">Security Deposits (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="revenue-summary-table-body">
+                        <!-- Filled dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-7 col-12">
+                    <div class="chart-embed-box">
+                        <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-chart-line text-primary me-1"></i> Booking & Revenue Trend</h6>
+                        <div style="position: relative; height: 260px; width: 100%">
+                            <canvas id="chart-monthly-trend"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-12">
+                    <div class="chart-embed-box">
+                        <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-chart-column text-primary me-1"></i> Revenue vs Deposits Breakdown</h6>
+                        <div style="position: relative; height: 260px; width: 100%">
+                            <canvas id="chart-revenue-deposits"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 4: Top Users Leaderboard -->
+        <div id="pane-top-users" class="tab-pane fade" role="tabpanel">
+            <div class="tab-section-header">
+                <h5 class="tab-section-title">Top Active Residents Leaderboard</h5>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" style="border-radius: 8px;">
+                        <i class="fa-solid fa-download me-1"></i> Export
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item tab-export-btn" data-format="excel" href="#"><i class="fa-regular fa-file-excel text-success me-2"></i> Excel</a></li>
+                        <li><a class="dropdown-item tab-export-btn" data-format="csv" href="#"><i class="fa-solid fa-file-csv text-info me-2"></i> CSV</a></li>
+                        <li><a class="dropdown-item tab-export-btn" data-format="pdf" href="#"><i class="fa-regular fa-file-pdf text-danger me-2"></i> PDF</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="table-container-scroll">
+                <table class="table table-hover align-middle table-compact w-100">
+                    <thead>
+                        <tr>
+                            <th>Resident Name</th>
+                            <th class="text-center">Flat Number</th>
+                            <th class="text-center">Bookings Count</th>
+                            <th class="text-end">Total Booking Spend (₹)</th>
+                            <th class="text-center">Last Booking Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-users-table-body">
+                        <!-- Filled dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 5: Insights -->
+        <div id="pane-insights" class="tab-pane fade" role="tabpanel">
+            <h5 class="fw-bold text-dark mb-4">Strategic Operational Insights</h5>
+            
+            <div class="row g-3">
+                <div class="col-md-6 col-12">
+                    <div class="insight-card">
+                        <div class="insight-icon text-success">
+                            <i class="fa-solid fa-money-bill-trend-up"></i>
+                        </div>
+                        <div class="insight-body">
+                            <h6>Revenue Generation Driver</h6>
+                            <p>The highest revenue generating facility is <strong class="text-success" id="insight-highest-revenue-facility">...</strong>. Focus promotion, scheduling availability, and premium slots around this asset to maximize RWA yield.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-12">
+                    <div class="insight-card">
+                        <div class="insight-icon text-warning">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="insight-body">
+                            <h6>Asset Under-Utilization Alert</h6>
+                            <p>The least utilized facility based on booking requests is <strong class="text-warning" id="insight-lowest-utilization-facility">...</strong>. Consider revising active hourly charges, organizing community coaching, or converting it to an alternative sport/lounge.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-12">
+                    <div class="insight-card">
+                        <div class="insight-icon text-primary">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div class="insight-body">
+                            <h6>Peak Demand Days</h6>
+                            <p>Most resident requests are registered for <strong class="text-primary" id="insight-highest-booking-day">...</strong>. Staffing and facility support teams should plan maximum support, cleanliness rotations, and support desks on this day of the week.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-12">
+                    <div class="insight-card">
+                        <div class="insight-icon text-info">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div class="insight-body">
+                            <h6>Period-over-Period Performance</h6>
+                            <p>Comparing metrics with the previous equivalent date range: Bookings counts shifted by <strong id="insight-bookings-growth">0%</strong> and overall gross billing shift is <strong id="insight-revenue-growth">0%</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- --- Slide-out Filter Drawer --- -->
+<div id="filter-drawer" class="filter-drawer">
+    <div class="filter-drawer-header">
+        <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-sliders text-primary me-2"></i> Filter Analytics</h5>
+        <button type="button" class="btn-close text-reset" onclick="toggleFilterDrawer()"></button>
+    </div>
+    
+    <div class="filter-drawer-body">
+        <form id="analytics-filter-form" class="row g-3">
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">Start Date</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="fa-solid fa-calendar-alt"></i></span>
+                    <input type="date" id="filter-start-date" name="start_date" class="form-control">
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">End Date</label>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="fa-solid fa-calendar-alt"></i></span>
+                    <input type="date" id="filter-end-date" name="end_date" class="form-control">
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">Tower</label>
+                <select id="filter-tower" name="tower_id" class="form-select form-select-sm">
+                    <option value="">All Towers</option>
+                    {% for t in towers %}
+                    <option value="{{ t.id }}">{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">Facility</label>
+                <select id="filter-facility" name="facility_id" class="form-select form-select-sm">
+                    <option value="">All Facilities</option>
+                    {% for f in facilities %}
+                    <option value="{{ f.id }}">{{ f.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">Resident Type</label>
+                <select id="filter-resident-type" name="resident_type" class="form-select form-select-sm">
+                    <option value="">All Types</option>
+                    <option value="Owner">Owner</option>
+                    <option value="Tenant">Tenant</option>
+                </select>
+            </div>
+            
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">Slot Type</label>
+                <select id="filter-slot-type" name="slot_type" class="form-select form-select-sm">
+                    <option value="">All Slots</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Evening">Evening</option>
+                    <option value="Full Day">Full Day</option>
+                    <option value="Custom">Custom</option>
+                </select>
+            </div>
+            
+            <div class="col-12">
+                <label class="form-label small fw-semibold text-secondary mb-1">Booking Status</label>
+                <select id="filter-status" name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+        </form>
+    </div>
+    
+    <div class="filter-drawer-footer">
+        <button type="button" id="btn-reset-filters" class="btn btn-sm btn-outline-secondary w-50" style="border-radius: 8px;">
+            <i class="fa-solid fa-rotate-left me-1"></i> Reset
+        </button>
+        <button type="button" id="btn-apply-filters" class="btn btn-sm btn-primary w-50" style="border-radius: 8px;" onclick="applyFilters()">
+            <i class="fa-solid fa-check me-1"></i> Apply
+        </button>
+    </div>
+</div>
+
+<!-- Backdrop overlay -->
+<div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleFilterDrawer()"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Live Globals & Lazy Loading Cache State
+    let charts = {};
+    let recentBookingsData = [];
+    let currentSortColumn = 'id';
+    let currentSortDirection = 'desc';
+    let currentBookingsPage = 1;
+    const bookingsPageSize = 10;
+    
+    // Cache map for tabs loading: maps pane ID to filter query string used during load
+    let tabLastLoadedFilters = {
+        'pane-recent-bookings': null,
+        'pane-facility-perf': null,
+        'pane-revenue-summary': null,
+        'pane-top-users': null,
+        'pane-insights': null
+    };
+
+    const formatCurrency = (val) => '₹' + parseFloat(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Reset filters button trigger
+        document.getElementById('btn-reset-filters').addEventListener('click', function() {
+            document.getElementById('analytics-filter-form').reset();
+            applyFilters();
+        });
+        
+        // Search Input in Bookings Table
+        document.getElementById('bookings-search').addEventListener('input', function() {
+            currentBookingsPage = 1;
+            renderRecentBookingsTable();
+        });
+        
+        // Bind Theme Toggler
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        if (themeBtn) {
+            themeBtn.addEventListener('click', () => {
+                setTimeout(updateChartThemes, 100);
+            });
+        }
+        
+        // Bind export action triggers inside tabs
+        document.querySelectorAll('.tab-export-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const format = this.getAttribute('data-format');
+                triggerReportExport(format);
+            });
+        });
+
+        // Bind Bootstrap nav-pills activation for Lazy Loading
+        const pillTabButtons = document.querySelectorAll('#analytics-tabs button[data-bs-toggle="pill"]');
+        pillTabButtons.forEach(button => {
+            button.addEventListener('shown.bs.tab', function(event) {
+                const targetPaneId = event.target.getAttribute('data-bs-target').replace('#', '');
+                fetchAnalyticsDataForPane(targetPaneId);
+            });
+        });
+
+        // Initial Load on Dashboard load (active tab is pane-recent-bookings)
+        fetchAnalyticsDataForPane('pane-recent-bookings');
+    });
+
+    // Toggle Filter Drawer Sidebar
+    function toggleFilterDrawer() {
+        const drawer = document.getElementById('filter-drawer');
+        const backdrop = document.getElementById('drawer-backdrop');
+        
+        if (drawer.classList.contains('open')) {
+            drawer.classList.remove('open');
+            backdrop.classList.remove('show');
+            document.body.classList.remove('overflow-hidden');
+        } else {
+            drawer.classList.add('open');
+            backdrop.classList.add('show');
+            document.body.classList.add('overflow-hidden');
+        }
+    }
+
+    // Apply Filter form submission
+    function applyFilters() {
+        toggleFilterDrawer();
+        
+        // 1. Invalidate caches for all tabs so they are forced to load new filtered datasets
+        Object.keys(tabLastLoadedFilters).forEach(key => {
+            tabLastLoadedFilters[key] = null;
+        });
+
+        // 2. Query data for the currently active tab
+        const activeTabPane = document.querySelector('#analytics-tabs-content .tab-pane.active');
+        if (activeTabPane) {
+            fetchAnalyticsDataForPane(activeTabPane.id);
+        }
+    }
+
+    // Lazy load dataset specifically for the designated pane
+    function fetchAnalyticsDataForPane(paneId) {
+        const form = document.getElementById('analytics-filter-form');
+        const formData = new FormData(form);
+        const params = new URLSearchParams(formData).toString();
+
+        // Avoid repeated requests if filters have not altered since last pane load
+        if (tabLastLoadedFilters[paneId] === params) {
+            return; 
+        }
+
+        showPaneLoader(paneId);
+
+        // Hide offline banner on new attempt
+        hideOfflineBanner();
+
+        fetch(`/reports/api/analytics-data?${params}`)
+            .then(res => {
+                if (!res.ok) throw new Error('Failed to retrieve analytics payload');
+                return res.json();
+            })
+            .then(data => {
+                // Update cache mapping
+                tabLastLoadedFilters[paneId] = params;
+                
+                // Update global KPI metric blocks
+                renderKPIs(data.kpi, data.insights);
+
+                // Initialize tables/graphs dynamically dependent on current active pane
+                if (paneId === 'pane-recent-bookings') {
+                    recentBookingsData = data.recent_bookings || [];
+                    renderRecentBookingsTable();
+                    renderStatusChart(data.status_distribution);
+                } else if (paneId === 'pane-facility-perf') {
+                    renderFacilityPerformanceTable(data.facility_performance);
+                    renderFacilityCharts(data);
+                } else if (paneId === 'pane-revenue-summary') {
+                    renderRevenueSummaryTable(data.revenue_summary);
+                    renderRevenueCharts(data);
+                } else if (paneId === 'pane-top-users') {
+                    renderTopUsersTable(data.top_users);
+                } else if (paneId === 'pane-insights') {
+                    renderInsights(data.insights);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                const isOffline = !navigator.onLine;
+                showPaneError(paneId, isOffline);
+                if (isOffline) showOfflineBanner();
+            });
+    }
+
+    // Show loaders specific to pane
+    function showPaneLoader(paneId) {
+        const pane = document.getElementById(paneId);
+        if (!pane) return;
+
+        // Clean existing contents for loaders except headings/controls
+        if (paneId === 'pane-recent-bookings') {
+            document.getElementById('bookings-table-body').innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center py-4">
+                        <span class="skeleton-text skeleton-text-md d-block mx-auto mb-2" style="width: 50%;"></span>
+                        <span class="skeleton-text skeleton-text-sm d-block mx-auto" style="width: 30%;"></span>
+                    </td>
+                </tr>
+            `;
+        } else if (paneId === 'pane-facility-perf') {
+            document.getElementById('facility-perf-table-body').innerHTML = `
+                <tr><td colspan="7" class="text-center py-4"><span class="skeleton-text skeleton-text-md d-block mx-auto" style="width: 50%;"></span></td></tr>
+            `;
+        } else if (paneId === 'pane-revenue-summary') {
+            document.getElementById('revenue-summary-table-body').innerHTML = `
+                <tr><td colspan="4" class="text-center py-4"><span class="skeleton-text skeleton-text-md d-block mx-auto" style="width: 50%;"></span></td></tr>
+            `;
+        } else if (paneId === 'pane-top-users') {
+            document.getElementById('top-users-table-body').innerHTML = `
+                <tr><td colspan="5" class="text-center py-4"><span class="skeleton-text skeleton-text-md d-block mx-auto" style="width: 50%;"></span></td></tr>
+            `;
+        }
+    }
+
+    function showPaneError(paneId, isOffline) {
+        const tableBodyMap = {
+            'pane-recent-bookings': 'bookings-table-body',
+            'pane-facility-perf': 'facility-perf-table-body',
+            'pane-revenue-summary': 'revenue-summary-table-body',
+            'pane-top-users': 'top-users-table-body'
+        };
+        const bodyId = tableBodyMap[paneId];
+        if (bodyId) {
+            if (isOffline) {
+                document.getElementById(bodyId).innerHTML = `
+                    <tr><td colspan="10" class="text-center py-5">
+                        <div style="font-size: 2.5rem; margin-bottom: 12px;"><i class="fa-solid fa-wifi" style="color: var(--danger-accent); opacity: 0.7;"></i></div>
+                        <div class="fw-bold" style="font-size: 1.1rem; color: var(--text-primary);">Ohh! So sorry !!!!!</div>
+                        <div class="mt-1" style="color: var(--text-secondary); font-size: 0.9rem;">You might be offline........</div>
+                        <button class="btn btn-sm btn-outline-primary mt-3" style="border-radius: 8px;" onclick="retryCurrentPane()">
+                            <i class="fa-solid fa-rotate-right me-1"></i> Retry
+                        </button>
+                    </td></tr>
+                `;
+            } else {
+                document.getElementById(bodyId).innerHTML = `
+                    <tr><td colspan="10" class="text-center py-4 text-danger"><i class="fa-solid fa-circle-exclamation me-1"></i> Failed to retrieve analytics data.</td></tr>
+                `;
+            }
+        }
+    }
+
+    function showOfflineBanner() {
+        let banner = document.getElementById('offline-banner');
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'offline-banner';
+            banner.style.cssText = 'background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 1px solid #f59e0b; border-radius: 12px; padding: 16px 24px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15); animation: fadeInUp 0.4s ease-out;';
+            banner.innerHTML = `
+                <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.4rem; color: #d97706;"></i>
+                <div style="flex-grow: 1;">
+                    <div style="font-weight: 700; color: #92400e; font-size: 0.95rem;">Ohh! So sorry !!!!!</div>
+                    <div style="color: #a16207; font-size: 0.82rem; margin-top: 2px;">You might be offline........ Please check your internet connection and try again.</div>
+                </div>
+                <button onclick="retryCurrentPane()" class="btn btn-sm" style="background: #f59e0b; color: #fff; border-radius: 8px; font-weight: 600; white-space: nowrap;">
+                    <i class="fa-solid fa-rotate-right me-1"></i> Retry
+                </button>
+            `;
+            const kpiGrid = document.getElementById('kpi-grid');
+            kpiGrid.parentNode.insertBefore(banner, kpiGrid);
+        }
+        banner.style.display = 'flex';
+    }
+
+    function hideOfflineBanner() {
+        const banner = document.getElementById('offline-banner');
+        if (banner) banner.style.display = 'none';
+    }
+
+    function retryCurrentPane() {
+        const activeTabPane = document.querySelector('#analytics-tabs-content .tab-pane.active');
+        if (activeTabPane) {
+            // Invalidate cache for this pane to force re-fetch
+            tabLastLoadedFilters[activeTabPane.id] = null;
+            fetchAnalyticsDataForPane(activeTabPane.id);
+        }
+    }
+
+    // Listen for online/offline events to auto-show/hide banner
+    window.addEventListener('offline', function() { showOfflineBanner(); });
+    window.addEventListener('online', function() {
+        hideOfflineBanner();
+        // Auto-retry current pane when back online
+        retryCurrentPane();
+    });
+
+    // Render Global KPI Dashboard Metrics
+    function renderKPIs(kpi, insights) {
+        if (!kpi) return;
+        document.getElementById('kpi-total-bookings').textContent = kpi.total_bookings;
+        document.getElementById('kpi-today-bookings').textContent = kpi.today_bookings;
+        document.getElementById('kpi-upcoming-bookings').textContent = kpi.upcoming_bookings;
+        document.getElementById('kpi-completed-bookings').textContent = kpi.completed_bookings;
+        document.getElementById('kpi-cancelled-bookings').textContent = kpi.cancelled_bookings;
+        
+        document.getElementById('kpi-total-revenue').textContent = formatCurrency(kpi.total_revenue);
+        document.getElementById('kpi-deposits-collected').textContent = formatCurrency(kpi.deposits_collected);
+        document.getElementById('kpi-pending-deposits').textContent = formatCurrency(kpi.pending_deposits);
+        document.getElementById('kpi-avg-booking-value').textContent = formatCurrency(kpi.avg_booking_value);
+        
+        document.getElementById('kpi-utilization-rate').textContent = (kpi.utilization_rate || 0) + '%';
+        document.getElementById('kpi-most-booked-facility').textContent = kpi.most_booked_facility || 'N/A';
+        document.getElementById('kpi-pending-bookings-count').textContent = kpi.pending_bookings;
+        document.getElementById('kpi-total-facilities').textContent = kpi.total_facilities;
+        document.getElementById('kpi-active-facilities').textContent = kpi.active_facilities;
+        
+        // Growth indicators
+        if (insights) {
+            const bGrowthEl = document.getElementById('kpi-bookings-growth');
+            const bWrapper = document.getElementById('kpi-bookings-growth-wrapper');
+            if (insights.bookings_growth !== undefined) {
+                bWrapper.style.display = 'flex';
+                bGrowthEl.className = insights.bookings_growth >= 0 ? 'fw-semibold text-success' : 'fw-semibold text-danger';
+                bGrowthEl.innerHTML = (insights.bookings_growth >= 0 ? '+' : '') + insights.bookings_growth + '% ' +
+                    (insights.bookings_growth >= 0 ? '<i class="fa-solid fa-arrow-trend-up"></i>' : '<i class="fa-solid fa-arrow-trend-down"></i>');
+            } else {
+                bWrapper.style.display = 'none';
+            }
+            
+            const rGrowthEl = document.getElementById('kpi-revenue-growth');
+            const rWrapper = document.getElementById('kpi-revenue-growth-wrapper');
+            if (insights.revenue_growth !== undefined) {
+                rWrapper.style.display = 'flex';
+                rGrowthEl.className = insights.revenue_growth >= 0 ? 'fw-semibold text-success' : 'fw-semibold text-danger';
+                rGrowthEl.innerHTML = (insights.revenue_growth >= 0 ? '+' : '') + insights.revenue_growth + '% ' +
+                    (insights.revenue_growth >= 0 ? '<i class="fa-solid fa-arrow-trend-up"></i>' : '<i class="fa-solid fa-arrow-trend-down"></i>');
+            } else {
+                rWrapper.style.display = 'none';
+            }
+        }
+    }
+
+    // Chart.js Theme Configurations
+    function getThemeColors() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+            text: isDark ? '#9ca3af' : '#64748b',
+            grid: isDark ? '#1f2937' : '#e2e8f0',
+            tooltipBg: isDark ? '#1f2937' : '#0f172a'
+        };
+    }
+    
+    function updateChartThemes() {
+        const colors = getThemeColors();
+        Object.keys(charts).forEach(key => {
+            const chart = charts[key];
+            if (!chart) return;
+            if (chart.options.scales) {
+                if (chart.options.scales.x) {
+                    chart.options.scales.x.grid.color = colors.grid;
+                    chart.options.scales.x.ticks.color = colors.text;
+                }
+                if (chart.options.scales.y) {
+                    chart.options.scales.y.grid.color = colors.grid;
+                    chart.options.scales.y.ticks.color = colors.text;
+                }
+                if (chart.options.scales.y1) {
+                    chart.options.scales.y1.grid.color = colors.grid;
+                    chart.options.scales.y1.ticks.color = colors.text;
+                }
+            }
+            if (chart.options.plugins && chart.options.plugins.legend) {
+                chart.options.plugins.legend.labels.color = colors.text;
+            }
+            chart.update();
+        });
+    }
+
+    // Tab 1: Render Recent Bookings Table & Status Donut Chart
+    function renderStatusChart(statusDist) {
+        const colors = getThemeColors();
+        if (charts.statusDonut) charts.statusDonut.destroy();
+        
+        const canvas = document.getElementById('chart-status-donut');
+        if (!canvas) return;
+
+        const ctxStatus = canvas.getContext('2d');
+        charts.statusDonut = new Chart(ctxStatus, {
+            type: 'pie',
+            data: {
+                labels: ['Approved', 'Pending', 'Cancelled', 'Rejected', 'Completed'],
+                datasets: [{
+                    data: [
+                        statusDist.Approved || 0,
+                        statusDist.Pending || 0,
+                        statusDist.Cancelled || 0,
+                        statusDist.Rejected || 0,
+                        statusDist.Completed || 0
+                    ],
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#6c757d', '#3b82f6'],
+                    borderWidth: 2,
+                    borderColor: 'var(--bg-secondary)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: colors.text, boxWidth: 10, font: { family: 'Outfit', size: 10 } }
+                    }
+                }
+            }
+        });
+    }
+
+    function sortBookings(column) {
+        if (currentSortColumn === column) {
+            currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+        } else {
+            currentSortColumn = column;
+            currentSortDirection = 'asc';
+        }
+        
+        recentBookingsData.sort((a, b) => {
+            let valA = a[column];
+            let valB = b[column];
+            
+            if (typeof valA === 'string') {
+                return currentSortDirection === 'asc' 
+                    ? valA.localeCompare(valB) 
+                    : valB.localeCompare(valA);
+            } else {
+                return currentSortDirection === 'asc' 
+                    ? valA - valB 
+                    : valB - valA;
+            }
+        });
+        
+        currentBookingsPage = 1;
+        renderRecentBookingsTable();
+    }
+
+    function renderRecentBookingsTable() {
+        const tbody = document.getElementById('bookings-table-body');
+        const query = document.getElementById('bookings-search').value.toLowerCase().trim();
+        
+        let filtered = recentBookingsData;
+        if (query) {
+            filtered = recentBookingsData.filter(b => 
+                (b.resident_name || '').toLowerCase().includes(query) ||
+                (b.facility_name || '').toLowerCase().includes(query) ||
+                (b.event_name || '').toLowerCase().includes(query) ||
+                (b.status || '').toLowerCase().includes(query)
+            );
+        }
+        
+        const total = filtered.length;
+        const totalPages = Math.ceil(total / bookingsPageSize) || 1;
+        if (currentBookingsPage > totalPages) currentBookingsPage = totalPages;
+        
+        const startIdx = (currentBookingsPage - 1) * bookingsPageSize;
+        const endIdx = Math.min(startIdx + bookingsPageSize, total);
+        const pageItems = filtered.slice(startIdx, endIdx);
+        
+        if (pageItems.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No recent bookings matching criteria</td></tr>`;
+            document.getElementById('bookings-page-info').textContent = 'Showing 0-0 of 0 entries';
+            document.getElementById('bookings-pagination-btns').innerHTML = '';
+            return;
+        }
+        
+        let html = '';
+        pageItems.forEach(b => {
+            let statusBadge = '';
+            if (b.status === 'Approved') statusBadge = '<span class="badge bg-success-subtle text-success px-2 py-1 rounded">Approved</span>';
+            else if (b.status === 'Pending') statusBadge = '<span class="badge bg-warning-subtle text-warning px-2 py-1 rounded">Pending</span>';
+            else if (b.status === 'Cancelled') statusBadge = '<span class="badge bg-danger-subtle text-danger px-2 py-1 rounded">Cancelled</span>';
+            else statusBadge = `<span class="badge bg-secondary-subtle text-secondary px-2 py-1 rounded">${b.status}</span>`;
+            
+            html += `
+                <tr>
+                    <td>#${b.id}</td>
+                    <td class="fw-semibold">${b.resident_name}</td>
+                    <td>${b.facility_name}</td>
+                    <td class="text-wrap" style="max-width: 150px;">${b.event_name || 'N/A'}</td>
+                    <td>${b.booking_date}</td>
+                    <td>${b.time_range}</td>
+                    <td class="text-end fw-semibold text-dark">${formatCurrency(b.charges)}</td>
+                    <td class="text-center">${statusBadge}</td>
+                </tr>
+            `;
+        });
+        
+        tbody.innerHTML = html;
+        document.getElementById('bookings-page-info').textContent = `Showing ${startIdx + 1}-${endIdx} of ${total} entries`;
+        
+        // Pagination btns
+        let pgHtml = '';
+        pgHtml += `<button class="btn btn-xs btn-outline-secondary" onclick="changeBookingsPage(${currentBookingsPage - 1})" ${currentBookingsPage === 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left"></i></button>`;
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= currentBookingsPage - 1 && i <= currentBookingsPage + 1)) {
+                pgHtml += `<button class="btn btn-xs ${i === currentBookingsPage ? 'btn-primary' : 'btn-outline-secondary'}" onclick="changeBookingsPage(${i})">${i}</button>`;
+            } else if (i === 2 || i === totalPages - 1) {
+                pgHtml += `<span class="px-1 text-muted">...</span>`;
+            }
+        }
+        pgHtml += `<button class="btn btn-xs btn-outline-secondary" onclick="changeBookingsPage(${currentBookingsPage + 1})" ${currentBookingsPage === totalPages ? 'disabled' : ''}><i class="fa-solid fa-chevron-right"></i></button>`;
+        document.getElementById('bookings-pagination-btns').innerHTML = pgHtml;
+    }
+    
+    function changeBookingsPage(page) {
+        currentBookingsPage = page;
+        renderRecentBookingsTable();
+    }
+
+    // Tab 2: Render Facility Performance & Facility Charts
+    function renderFacilityPerformanceTable(data) {
+        const tbody = document.getElementById('facility-perf-table-body');
+        if (!data || data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No facility records found</td></tr>`;
+            return;
+        }
+        
+        let html = '';
+        data.forEach(row => {
+            html += `
+                <tr>
+                    <td class="fw-bold text-dark">${row.name}</td>
+                    <td class="text-center"><span class="badge bg-primary px-2 py-1 rounded-pill">${row.total_bookings}</span></td>
+                    <td class="text-center text-danger">${row.cancelled}</td>
+                    <td class="text-center fw-semibold">${row.utilization_rate}%</td>
+                    <td class="text-end">${formatCurrency(row.avg_value)}</td>
+                    <td class="text-end text-success fw-semibold">${formatCurrency(row.revenue)}</td>
+                    <td class="text-end text-secondary">${formatCurrency(row.deposits)}</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function renderFacilityCharts(data) {
+        const colors = getThemeColors();
+
+        // Donut: Facility Bookings Donut
+        if (charts.facilityDonut) charts.facilityDonut.destroy();
+        const canvasFac = document.getElementById('chart-facility-donut');
+        if (canvasFac) {
+            const ctxFac = canvasFac.getContext('2d');
+            const facLabels = (data.facility_performance || []).map(f => f.name);
+            const facCounts = (data.facility_performance || []).map(f => f.total_bookings);
+            charts.facilityDonut = new Chart(ctxFac, {
+                type: 'doughnut',
+                data: {
+                    labels: facLabels,
+                    datasets: [{
+                        data: facCounts,
+                        backgroundColor: ['#3b82f6', '#10b981', '#8b5cf6', '#ec4899', '#f59e0b', '#06b6d4', '#f43f5e', '#14b8a6'],
+                        borderWidth: 2,
+                        borderColor: 'var(--bg-secondary)',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // Doughnut: Weekday vs Weekend
+        if (charts.weekdayWeekend) charts.weekdayWeekend.destroy();
+        const canvasDay = document.getElementById('chart-weekday-weekend');
+        if (canvasDay) {
+            const ctxDay = canvasDay.getContext('2d');
+            charts.weekdayWeekend = new Chart(ctxDay, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Weekday', 'Weekend'],
+                    datasets: [{
+                        data: [data.weekday_weekend.weekday, data.weekday_weekend.weekend],
+                        backgroundColor: ['#7c3aed', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: 'var(--bg-secondary)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: colors.text, boxWidth: 10, font: { family: 'Outfit', size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Line: Peak Booking Hours
+        if (charts.peakHours) charts.peakHours.destroy();
+        const canvasPeak = document.getElementById('chart-peak-hours');
+        if (canvasPeak) {
+            const ctxPeak = canvasPeak.getContext('2d');
+            charts.peakHours = new Chart(ctxPeak, {
+                type: 'line',
+                data: {
+                    labels: data.peak_hours.labels,
+                    datasets: [{
+                        label: 'Bookings',
+                        data: data.peak_hours.counts,
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.08)',
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#06b6d4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: colors.grid }, ticks: { color: colors.text, font: { size: 9 } } },
+                        y: { beginAtZero: true, grid: { color: colors.grid }, ticks: { color: colors.text } }
+                    }
+                }
+            });
+        }
+    }
+
+    // Tab 3: Render Revenue Summary & Revenue Charts
+    function renderRevenueSummaryTable(data) {
+        const tbody = document.getElementById('revenue-summary-table-body');
+        if (!data || data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-muted">No monthly records found</td></tr>`;
+            return;
+        }
+        
+        let html = '';
+        data.forEach(row => {
+            html += `
+                <tr>
+                    <td class="fw-semibold text-dark">${row.month}</td>
+                    <td class="text-center"><span class="badge bg-dark-subtle text-dark px-2.5 py-1 rounded-pill">${row.bookings_count}</span></td>
+                    <td class="text-end text-success fw-bold">${formatCurrency(row.revenue)}</td>
+                    <td class="text-end text-secondary">${formatCurrency(row.deposits)}</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function renderRevenueCharts(data) {
+        const colors = getThemeColors();
+
+        // Dual Axis Trend Line/Bar
+        if (charts.monthlyTrend) charts.monthlyTrend.destroy();
+        const canvasTrend = document.getElementById('chart-monthly-trend');
+        if (canvasTrend) {
+            const ctxTrend = canvasTrend.getContext('2d');
+            charts.monthlyTrend = new Chart(ctxTrend, {
+                type: 'bar',
+                data: {
+                    labels: data.trends.labels,
+                    datasets: [
+                        {
+                            label: 'Charges (₹)',
+                            data: data.trends.revenue,
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderColor: '#10b981',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Bookings Volume',
+                            data: data.trends.bookings,
+                            type: 'line',
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                            fill: true,
+                            tension: 0.3,
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#3b82f6',
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: colors.text, font: { family: 'Outfit' } } }
+                    },
+                    scales: {
+                        x: { grid: { color: colors.grid }, ticks: { color: colors.text } },
+                        y: {
+                            position: 'left',
+                            title: { display: true, text: 'Bookings Count', color: colors.text },
+                            grid: { color: colors.grid },
+                            ticks: { color: colors.text }
+                        },
+                        y1: {
+                            position: 'right',
+                            title: { display: true, text: 'Charges (₹)', color: colors.text },
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: colors.text }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Horizontal Bar Chart Revenue vs Deposits per facility
+        if (charts.revenueDeposits) charts.revenueDeposits.destroy();
+        const canvasRevDep = document.getElementById('chart-revenue-deposits');
+        if (canvasRevDep) {
+            const ctxRevDep = canvasRevDep.getContext('2d');
+            const revDepLabels = (data.facility_performance || []).map(f => f.name);
+            const revDepRevenue = (data.facility_performance || []).map(f => f.revenue);
+            const revDepDeposits = (data.facility_performance || []).map(f => f.deposits);
+            
+            charts.revenueDeposits = new Chart(ctxRevDep, {
+                type: 'bar',
+                data: {
+                    labels: revDepLabels,
+                    datasets: [
+                        {
+                            label: 'Charges (₹)',
+                            data: revDepRevenue,
+                            backgroundColor: '#10b981',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Security Deposits (₹)',
+                            data: revDepDeposits,
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { labels: { color: colors.text, font: { family: 'Outfit' } } }
+                    },
+                    scales: {
+                        x: { grid: { color: colors.grid }, ticks: { color: colors.text } },
+                        y: { grid: { color: colors.grid }, ticks: { color: colors.text, font: { size: 9 } } }
+                    }
+                }
+            });
+        }
+    }
+
+    // Tab 4: Render Top Users Leaderboard
+    function renderTopUsersTable(data) {
+        const tbody = document.getElementById('top-users-table-body');
+        if (!data || data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No leaderboard logs available</td></tr>`;
+            return;
+        }
+        
+        let html = '';
+        data.forEach((row, idx) => {
+            let rankBadge = '';
+            if (idx === 0) rankBadge = '<i class="fa-solid fa-crown text-warning me-1"></i> ';
+            else if (idx === 1) rankBadge = '<i class="fa-solid fa-medal text-secondary me-1"></i> ';
+            else if (idx === 2) rankBadge = '<i class="fa-solid fa-medal text-danger-subtle me-1" style="color: #cd7f32 !important;"></i> ';
+            
+            html += `
+                <tr>
+                    <td class="fw-bold">${rankBadge}${row.name}</td>
+                    <td class="text-center">${row.flat}</td>
+                    <td class="text-center"><span class="badge bg-info-subtle text-info px-2 py-1 rounded-pill fw-semibold">${row.booking_count}</span></td>
+                    <td class="text-end text-success fw-semibold">${formatCurrency(row.total_spend)}</td>
+                    <td class="text-center text-muted">${row.last_booking}</td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    // Tab 5: Render insights text
+    function renderInsights(insights) {
+        if (!insights) return;
+        document.getElementById('insight-highest-revenue-facility').textContent = insights.highest_revenue_facility || 'N/A';
+        document.getElementById('insight-lowest-utilization-facility').textContent = insights.lowest_utilization_facility || 'N/A';
+        document.getElementById('insight-highest-booking-day').textContent = insights.highest_booking_day || 'N/A';
+        
+        const bGrowthEl = document.getElementById('insight-bookings-growth');
+        if (insights.bookings_growth !== undefined) {
+            bGrowthEl.className = insights.bookings_growth >= 0 ? 'text-success' : 'text-danger';
+            bGrowthEl.textContent = (insights.bookings_growth >= 0 ? '+' : '') + insights.bookings_growth + '%';
+        }
+        
+        const rGrowthEl = document.getElementById('insight-revenue-growth');
+        if (insights.revenue_growth !== undefined) {
+            rGrowthEl.className = insights.revenue_growth >= 0 ? 'text-success' : 'text-danger';
+            rGrowthEl.textContent = (insights.revenue_growth >= 0 ? '+' : '') + insights.revenue_growth + '%';
+        }
+    }
+
+    // Trigger report export
+    function triggerReportExport(format) {
+        const form = document.getElementById('analytics-filter-form');
+        const formData = new FormData(form);
+        formData.set('report_type', 'bookings');
+        const params = new URLSearchParams(formData).toString();
+        window.location.href = `/reports/export/${format}?${params}`;
+    }
+</script>
+{% endblock %}

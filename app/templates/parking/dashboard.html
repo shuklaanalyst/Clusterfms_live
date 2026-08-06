@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block title %}Live Parking Dashboard - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('parking.dashboard') }}">Parking Management</a></li>
+<li class="breadcrumb-custom-item active">Live Dashboard</li>
+{% endblock %}
+
+{% block page_title %}Real-Time Parking Operations Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+    <!-- Alerts Panel -->
+    <div class="col-12 {% if not alerts %}d-none{% endif %}" id="alerts-panel-wrapper">
+        <div class="card border-0 shadow-sm" style="border-radius:14px; background: var(--bg-secondary);">
+            <div class="card-body p-3">
+                <h6 class="fw-bold text-danger mb-2"><i class="fa-solid fa-triangle-exclamation me-2"></i>Active Parking Alerts</h6>
+                <div class="d-flex flex-column gap-2" id="alerts-container">
+                    {% for alert in alerts %}
+                    <div class="alert alert-{{ alert.type }} mb-0 py-2 px-3 border-0 small" style="border-radius:8px;">
+                        <i class="fa-solid fa-circle-info me-2"></i>{{ alert.msg }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:14px; background: linear-gradient(135deg, #1E3A5F, #0F172A); color: white;">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-square-parking"></i>
+                </div>
+                <div>
+                    <div class="small fw-semibold text-white text-opacity-75 text-uppercase" style="letter-spacing: 0.05em; font-size: 0.75rem;">Total Slots</div>
+                    <div class="fs-3 fw-bold" id="kpi-total-slots">{{ total_slots }}</div>
+                    <div class="small text-white text-opacity-50">Overall provisioned slots</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:14px; background: var(--bg-secondary); border: 1px solid var(--border-color);">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <div class="small text-muted fw-semibold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.75rem;">Available Slots</div>
+                    <div class="fs-3 fw-bold text-success" id="kpi-available-slots">{{ available_slots }}</div>
+                    <div class="small text-muted" id="kpi-occupied-slots-sub">{{ occupied_slots }} slots occupied</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resident Parking Card -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:14px; background: var(--bg-secondary); border: 1px solid var(--border-color);">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-house-chimney-user"></i>
+                </div>
+                <div class="w-100">
+                    <div class="small text-muted fw-semibold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.75rem;">Resident Parking</div>
+                    <div class="fs-4 fw-bold text-primary" id="kpi-resident-occupied">{{ resident_occupied }} / {{ resident_total }} Occupied</div>
+                    <div class="small text-success" id="kpi-resident-available">{{ resident_available }} Available slots</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visitor Parking Card -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm h-100" style="border-radius:14px; background: var(--bg-secondary); border: 1px solid var(--border-color);">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-3 bg-info bg-opacity-10 text-info d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                    <i class="fa-solid fa-truck-ramp-box"></i>
+                </div>
+                <div class="w-100">
+                    <div class="small text-muted fw-semibold text-uppercase" style="letter-spacing: 0.05em; font-size: 0.75rem;">Visitor Parking</div>
+                    <div class="fs-4 fw-bold text-info" id="kpi-visitor-occupied">{{ visitor_occupied }} / {{ visitor_total }} Occupied</div>
+                    <div class="small text-success" id="kpi-visitor-available">{{ visitor_available }} Available slots</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second row metrics -->
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm" style="border-radius:12px; background: var(--bg-secondary);">
+            <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-bold">Today's Entries</span>
+                <span class="badge bg-primary rounded-pill fs-6 px-3 py-1" id="metric-today-entries">{{ today_entries }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm" style="border-radius:12px; background: var(--bg-secondary);">
+            <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-bold">Today's Exits</span>
+                <span class="badge bg-success rounded-pill fs-6 px-3 py-1" id="metric-today-exits">{{ today_exits }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm" style="border-radius:12px; background: var(--bg-secondary);">
+            <div class="card-body py-2 px-3 d-flex justify-content-between align-items-center">
+                <span class="small text-muted fw-bold">Overnight Parking</span>
+                <span class="badge bg-warning text-dark rounded-pill fs-6 px-3 py-1" id="metric-overnight">{{ overnight_count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Map Grid and Floor Map -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm" style="border-radius:16px;">
+            <div class="card-header bg-white p-3 border-bottom">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-map-location-dot me-2 text-primary"></i>Interactive Parking Layout Map</h5>
+                    
+                    <!-- Color Code Definitions Legend -->
+                    <div class="d-flex align-items-center gap-3 flex-wrap" style="font-size: 0.8rem;">
+                        <span class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded-circle bg-success animate-pulse" style="width: 10px; height: 10px;"></span>
+                            <span class="text-muted fw-bold">Available</span>
+                        </span>
+                        <span class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded-circle bg-primary" style="width: 10px; height: 10px;"></span>
+                            <span class="text-muted fw-bold">Available-Rent from Apex</span>
+                        </span>
+                        <span class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #fd7e14;"></span>
+                            <span class="text-muted fw-bold">Available-Rent from Resident</span>
+                        </span>
+                        <span class="d-flex align-items-center gap-1">
+                            <span class="d-inline-block rounded-circle bg-danger" style="width: 10px; height: 10px;"></span>
+                            <span class="text-muted fw-bold">Not Available</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Floor selector tabs -->
+                <ul class="nav nav-pills nav-pills-custom mb-4" id="floor-tabs" role="tablist">
+                    {% for fl_name, fl_slots in floors.items() %}
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link {% if loop.first %}active{% endif %} fw-bold px-4 py-2 text-uppercase" 
+                                id="tab-{{ fl_name }}" 
+                                data-bs-toggle="pill" 
+                                data-bs-target="#pane-{{ fl_name }}" 
+                                type="button" 
+                                role="tab" 
+                                aria-selected="{% if loop.first %}true{% else %}false{% endif %}">
+                            {{ fl_name }}
+                        </button>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="tab-content" id="floor-tab-content">
+                    {% for fl_name, fl_slots in floors.items() %}
+                    <div class="tab-pane fade {% if loop.first %}show active{% endif %} floor-pane" id="pane-{{ fl_name }}" data-floor="{{ fl_name }}" role="tabpanel">
+                        <div style="overflow-x: auto; width: 100%;">
+                            <div class="parking-grid" id="grid-{{ fl_name }}" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; min-width: 660px; margin-bottom: 16px;">
+                                {% for s in fl_slots %}
+                                    {% set page_idx = (loop.index0 // 18) %}
+                                    {% set color_class = '' %}
+                                    {% set icon = 'fa-circle-check' %}
+                                    {% set btn_style = 'height: 90px; border-radius:12px; font-weight: 700; transition: all 0.2s; width: 100%;' %}
+                                    {% if s.status != 'Available' %}
+                                        {% set color_class = 'btn-danger' %}
+                                        {% if s.status == 'Occupied' %}
+                                            {% set icon = 'fa-circle-xmark' %}
+                                        {% elif s.status == 'Reserved' %}
+                                            {% set icon = 'fa-bookmark' %}
+                                        {% elif s.status == 'Blocked' %}
+                                            {% set icon = 'fa-ban' %}
+                                        {% endif %}
+                                    {% else %}
+                                        {% if s.ownership_type == 'Rent from Apex' %}
+                                            {% set color_class = 'btn-primary text-light' %}
+                                        {% elif s.ownership_type == 'Rent from Resident' %}
+                                            {% set color_class = 'text-white border-0' %}
+                                            {% set btn_style = btn_style ~ ' background-color: #fd7e14 !important; border-color: #fd7e14 !important;' %}
+                                        {% else %}
+                                            {% set color_class = 'btn-outline-success' %}
+                                        {% endif %}
+                                    {% endif %}
+                                    <button type="button" 
+                                            id="slot-btn-{{ s.id }}"
+                                            data-slot-id="{{ s.id }}"
+                                            data-page="{{ page_idx }}"
+                                            class="btn {{ color_class }} d-flex flex-column align-items-center justify-content-center p-3 text-center border-2 slot-btn {% if page_idx > 0 %}d-none{% endif %}" 
+                                            style="{{ btn_style }}"
+                                            onclick="showSlotDetails('{{ s.id }}')">
+                                        <span style="font-size: 0.72rem; opacity: 0.85; margin-bottom: 2px;">{{ s.parking_type }}</span>
+                                        <span class="fs-6">{{ s.slot_number }}</span>
+                                        <i class="fa-solid {{ icon }} mt-1" style="font-size: 0.85rem;"></i>
+                                    </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        {% set total_pages = ((fl_slots|length - 1) // 18) + 1 %}
+                        {% if total_pages > 1 %}
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                            <span class="small text-muted fw-bold">Page <span id="page-num-{{ fl_name }}">1</span> of {{ total_pages }}</span>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-primary px-3 fw-bold" 
+                                        type="button" 
+                                        id="prev-btn-{{ fl_name }}" 
+                                        onclick="changePage('{{ fl_name }}', -1, {{ total_pages }})" 
+                                        disabled>
+                                    <i class="fa-solid fa-chevron-left me-1"></i> Prev
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary px-3 fw-bold" 
+                                        type="button" 
+                                        id="next-btn-{{ fl_name }}" 
+                                        onclick="changePage('{{ fl_name }}', 1, {{ total_pages }})">
+                                    Next <i class="fa-solid fa-chevron-right ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slot Details Sidebar Pane -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm" style="border-radius:16px;">
+            <div class="card-header bg-white p-3 border-bottom">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-circle-info me-2 text-primary"></i>Slot Information Panel</h5>
+            </div>
+            <div class="card-body p-4 text-center" id="detail-panel-placeholder">
+                <div class="py-5 text-muted">
+                    <i class="fa-solid fa-arrows-to-dot fa-3x mb-3 text-opacity-50 text-secondary"></i>
+                    <p class="mb-0 fw-semibold">Select any parking slot from the layout map to view active parking information.</p>
+                </div>
+            </div>
+            <div class="card-body p-4 d-none" id="detail-panel-content">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                    <h4 class="fw-extrabold mb-0 text-primary" id="det-slot-num">P1-R01</h4>
+                    <span class="badge fs-6 px-3 py-1" id="det-status-badge">Available</span>
+                </div>
+                
+                <table class="table table-borderless table-sm small mb-4">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted fw-bold" style="width: 40%;">Slot Number:</td>
+                            <td class="text-dark fw-bold" id="det-slot-num-row">-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Floor Level:</td>
+                            <td class="text-dark fw-bold" id="det-floor">-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Zone:</td>
+                            <td class="text-dark fw-bold" id="det-zone">-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Category:</td>
+                            <td class="text-dark fw-bold" id="det-type">-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Status:</td>
+                            <td class="text-dark fw-bold" id="det-status-text">-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Type of Parking:</td>
+                            <td class="text-dark fw-bold" id="det-ownership">-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Assigned Resident:</td>
+                            <td class="text-dark fw-bold" id="det-assigned">-</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Vehicle Number:</td>
+                            <td class="text-dark fw-bold" id="det-assigned-veh">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div id="occupied-details-box" class="p-3 bg-light border rounded-3 text-start d-none">
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-2"><i class="fa-solid fa-car me-2 text-danger"></i>Current Occupant Details</h6>
+                    <table class="table table-sm table-borderless small mb-0">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted" style="width: 40%;">Vehicle Number:</td>
+                                <td class="fw-bold text-dark" id="det-vehicle-num">MH12AB1234</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">User Category:</td>
+                                <td class="fw-bold text-primary" id="det-user-type">Resident</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Owner/Visitor:</td>
+                                <td class="fw-bold text-dark" id="det-owner">Amit Kumar</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Location details:</td>
+                                <td class="fw-bold text-dark" id="det-location">Flat 302 (Tower A)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Entry Time:</td>
+                                <td class="fw-bold text-dark" id="det-entry-time">-</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Duration:</td>
+                                <td class="fw-bold text-danger" id="det-duration">-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentSelectedSlotId = null;
+    const activePages = {};
+
+    function changePage(floor, direction, totalPages) {
+        if (!activePages[floor]) {
+            activePages[floor] = 0;
+        }
+        
+        const oldPage = activePages[floor];
+        let newPage = oldPage + direction;
+        
+        if (newPage < 0 || newPage >= totalPages) return;
+        
+        activePages[floor] = newPage;
+        
+        // Hide all slots on the old page, show slots on the new page
+        const grid = document.getElementById(`grid-${floor}`);
+        if (grid) {
+            const slots = grid.querySelectorAll('.slot-btn');
+            slots.forEach(slot => {
+                const page = parseInt(slot.getAttribute('data-page') || '0');
+                if (page === newPage) {
+                    slot.classList.remove('d-none');
+                } else {
+                    slot.classList.add('d-none');
+                }
+            });
+        }
+        
+        // Update page number text
+        const pageNumSpan = document.getElementById(`page-num-${floor}`);
+        if (pageNumSpan) {
+            pageNumSpan.innerText = newPage + 1;
+        }
+        
+        // Enable/Disable buttons
+        const prevBtn = document.getElementById(`prev-btn-${floor}`);
+        const nextBtn = document.getElementById(`next-btn-${floor}`);
+        if (prevBtn) prevBtn.disabled = (newPage === 0);
+        if (nextBtn) nextBtn.disabled = (newPage === totalPages - 1);
+    }
+
+    function showSlotDetails(slotId) {
+        currentSelectedSlotId = slotId;
+        
+        // Toggle placeholder out, content in
+        document.getElementById('detail-panel-placeholder').classList.add('d-none');
+        const content = document.getElementById('detail-panel-content');
+        content.classList.remove('d-none');
+        
+        // Fetch details
+        fetch(`/parking/slot/details/${slotId}`)
+            .then(res => res.json())
+            .then(data => {
+                updateDetailsPanel(data);
+            });
+    }
+
+    function updateDetailsPanel(data) {
+        document.getElementById('det-slot-num').innerText = data.slot_number;
+        document.getElementById('det-slot-num-row').innerText = data.slot_number;
+        document.getElementById('det-floor').innerText = data.floor || 'None';
+        document.getElementById('det-zone').innerText = data.zone || 'None';
+        document.getElementById('det-type').innerText = data.parking_type || 'None';
+        document.getElementById('det-status-text').innerText = data.status || 'None';
+        let ownershipTypeVal = data.ownership_type || 'Owner';
+        if (ownershipTypeVal === 'Own') ownershipTypeVal = 'Owner';
+        document.getElementById('det-ownership').innerText = ownershipTypeVal;
+        document.getElementById('det-assigned').innerText = data.assigned_to || 'None';
+        document.getElementById('det-assigned-veh').innerText = data.assigned_vehicle || 'NA';
+        
+        const badge = document.getElementById('det-status-badge');
+        badge.innerText = data.status;
+        badge.className = "badge fs-6 px-3 py-1";
+        if(data.status === 'Available') {
+            badge.classList.add('bg-success');
+        } else if(data.status === 'Occupied') {
+            badge.classList.add('bg-danger');
+        } else if(data.status === 'Reserved') {
+            badge.classList.add('bg-primary');
+        } else {
+            badge.classList.add('bg-secondary');
+        }
+        
+        const occBox = document.getElementById('occupied-details-box');
+        if(data.is_occupied) {
+            occBox.classList.remove('d-none');
+            document.getElementById('det-vehicle-num').innerText = data.vehicle_number;
+            document.getElementById('det-user-type').innerText = data.user_type;
+            document.getElementById('det-owner').innerText = data.owner;
+            document.getElementById('det-location').innerText = data.location;
+            document.getElementById('det-entry-time').innerText = data.entry_time;
+            document.getElementById('det-duration').innerText = data.duration;
+        } else {
+            occBox.classList.add('d-none');
+        }
+    }
+
+    function refreshSelectedSlotDetailsQuietly(slotId) {
+        fetch(`/parking/slot/details/${slotId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (currentSelectedSlotId === slotId) {
+                    updateDetailsPanel(data);
+                }
+            });
+    }
+
+    // Dynamic Real-time refresh (AJAX/Fetch)
+    setInterval(() => {
+        fetch('/parking/api/live-status')
+            .then(res => res.json())
+            .then(data => {
+                // Update KPI Cards
+                document.getElementById('kpi-total-slots').innerText = data.total_slots;
+                document.getElementById('kpi-available-slots').innerText = data.available_slots;
+                document.getElementById('kpi-occupied-slots-sub').innerText = `${data.occupied_slots} slots occupied`;
+                document.getElementById('kpi-resident-occupied').innerText = `${data.resident_occupied} / ${data.resident_total} Occupied`;
+                document.getElementById('kpi-resident-available').innerText = `${data.resident_available} Available slots`;
+                document.getElementById('kpi-visitor-occupied').innerText = `${data.visitor_occupied} / ${data.visitor_total} Occupied`;
+                document.getElementById('kpi-visitor-available').innerText = `${data.visitor_available} Available slots`;
+                
+                // Update row metrics
+                document.getElementById('metric-today-entries').innerText = data.today_entries;
+                document.getElementById('metric-today-exits').innerText = data.today_exits;
+                document.getElementById('metric-overnight').innerText = data.overnight_count;
+                
+                // Update Alerts
+                const alertWrapper = document.getElementById('alerts-panel-wrapper');
+                const alertContainer = document.getElementById('alerts-container');
+                if (data.alerts && data.alerts.length > 0) {
+                    alertWrapper.classList.remove('d-none');
+                    alertContainer.innerHTML = data.alerts.map(alert => `
+                        <div class="alert alert-${alert.type} mb-0 py-2 px-3 border-0 small" style="border-radius:8px;">
+                            <i class="fa-solid fa-circle-info me-2"></i>${alert.msg}
+                        </div>
+                    `).join('');
+                } else {
+                    alertWrapper.classList.add('d-none');
+                    alertContainer.innerHTML = '';
+                }
+                
+                // Update Layout Map slots in-place
+                data.slots.forEach(slot => {
+                    const btn = document.getElementById(`slot-btn-${slot.id}`);
+                    if (btn) {
+                        const page = parseInt(btn.getAttribute('data-page') || '0');
+                        const pane = btn.closest('.floor-pane');
+                        const floorName = pane ? pane.getAttribute('data-floor') : '';
+                        const currentPage = activePages[floorName] || 0;
+                        const isHiddenPage = (page !== currentPage);
+
+                        // Reset dynamic classes and inline styles
+                        btn.className = "btn d-flex flex-column align-items-center justify-content-center p-3 text-center border-2 slot-btn" + (isHiddenPage ? " d-none" : "");
+                        btn.style.backgroundColor = '';
+                        btn.style.borderColor = '';
+                        btn.style.color = '';
+                        
+                        let iconClass = 'fa-circle-check';
+                        if (slot.status !== 'Available') {
+                            btn.classList.add('btn-danger');
+                            if (slot.status === 'Occupied') {
+                                iconClass = 'fa-circle-xmark';
+                            } else if (slot.status === 'Reserved') {
+                                iconClass = 'fa-bookmark';
+                            } else if (slot.status === 'Blocked') {
+                                iconClass = 'fa-ban';
+                            }
+                        } else {
+                            if (slot.ownership_type === 'Rent from Apex') {
+                                btn.classList.add('btn-primary', 'text-light');
+                                iconClass = 'fa-circle-check';
+                            } else if (slot.ownership_type === 'Rent from Resident') {
+                                btn.classList.add('text-white', 'border-0');
+                                btn.style.setProperty('background-color', '#fd7e14', 'important');
+                                btn.style.setProperty('border-color', '#fd7e14', 'important');
+                                iconClass = 'fa-circle-check';
+                            } else {
+                                btn.classList.add('btn-outline-success');
+                            }
+                        }
+                        
+                        const icon = btn.querySelector('i');
+                        if (icon) {
+                            icon.className = `fa-solid ${iconClass} mt-1`;
+                        }
+                    }
+                });
+                
+                // Refresh Slot details if one is selected
+                if (currentSelectedSlotId !== null) {
+                    refreshSelectedSlotDetailsQuietly(currentSelectedSlotId);
+                }
+            })
+            .catch(err => console.error("Error updating live parking status:", err));
+    }, 10000); // refresh every 10 seconds smoothly
+</script>
+{% endblock %}

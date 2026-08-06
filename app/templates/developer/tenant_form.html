@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Tenant — {{ tenant.name }}{% else %}Tenant Onboarding Wizard{% endif %} — {{ app_name }}{% endblock %}
+
+{% block content %}
+<!-- Loading Overlay -->
+<div id="loadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.85); backdrop-filter:blur(8px); z-index:9999; justify-content:center; align-items:center; flex-direction:column; color:#fff; font-family:'Segoe UI',system-ui,sans-serif;">
+    <div style="background:rgba(30, 41, 59, 0.8); padding:40px; border-radius:24px; border:1px solid rgba(255,255,255,0.1); box-shadow:0 25px 50px -12px rgba(0,0,0,0.5); text-align:center; max-width:500px; width:95%;">
+        <div class="spinner-border text-success mb-4" role="status" style="width: 3.5rem; height: 3.5rem; border-width: 0.3em;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <h4 class="fw-bold mb-1" id="loaderTitle">Creating & Seeding Tenant</h4>
+        <p class="text-white-50 mb-3" id="loaderStatus" style="font-size: 0.95rem; font-weight: 500;">Initiating onboarding...</p>
+        
+        <!-- Live Counters -->
+        <div class="row g-2 mb-4 text-start" style="font-size: 0.85rem; background: rgba(0,0,0,0.25); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+            <div class="col-6 mb-1">
+                <span class="text-white-50">Clusters Created:</span> <strong id="countClusters" class="text-success float-end">0</strong>
+            </div>
+            <div class="col-6 mb-1">
+                <span class="text-white-50">Towers Created:</span> <strong id="countTowers" class="text-success float-end">0</strong>
+            </div>
+            <div class="col-6 mb-1">
+                <span class="text-white-50">Flats Created:</span> <strong id="countFlats" class="text-success float-end">0</strong>
+            </div>
+            <div class="col-6 mb-1">
+                <span class="text-white-50">Users Created:</span> <strong id="countUsers" class="text-success float-end">0</strong>
+            </div>
+            <div class="col-12 border-top pt-1 mt-1">
+                <span class="text-white-50">Facilities Created:</span> <strong id="countFacilities" class="text-success float-end">0</strong>
+            </div>
+        </div>
+
+        <div style="background:rgba(0,0,0,0.2); padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.05);" class="mb-3">
+            <span class="d-block text-uppercase tracking-wider text-success fw-semibold mb-0.5" style="font-size: 0.72rem;">Estimated Time Remaining</span>
+            <span class="fs-4 fw-bold" id="countdownTimer">~ -- seconds</span>
+        </div>
+        <div class="progress mb-4" style="height: 6px; background: rgba(255,255,255,0.1);">
+            <div id="loaderProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%"></div>
+        </div>
+        
+        <button type="button" id="btnMinimize" class="btn btn-outline-light btn-sm px-4" style="border-radius: 8px; font-size: 0.8rem; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.05);">
+            <i class="fa-solid fa-minimize me-1"></i> Run in Background
+        </button>
+    </div>
+</div>
+
+<!-- Minimized Progress Card -->
+<div id="minimizedProgressCard" style="display:none; position:fixed; bottom:20px; right:20px; width:320px; background:rgba(30, 41, 59, 0.95); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.15); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.4); z-index:9999; padding:15px; color:#fff; font-family:'Segoe UI',system-ui,sans-serif;">
+    <div class="d-flex align-items-center mb-2">
+        <div class="spinner-border text-success spinner-border-sm me-2" role="status" style="border-width: 0.18em; width: 1.1rem; height: 1.1rem;"></div>
+        <strong class="text-success" style="font-size: 0.85rem;">Onboarding Tenant...</strong>
+        <button type="button" class="btn btn-sm btn-outline-light ms-auto py-0 px-2" style="font-size: 0.65rem; border-radius: 4px;" id="btnRestoreOverlay" title="Maximize">
+            <i class="fa-solid fa-maximize"></i>
+        </button>
+    </div>
+    <div id="miniStatus" style="font-size: 0.78rem; font-weight: 500;" class="text-white-50 mb-1">Initiating onboarding...</div>
+    <div class="progress mb-2" style="height: 4px; background: rgba(255,255,255,0.1);">
+        <div id="miniProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: 0%"></div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center" style="font-size: 0.7rem;">
+        <span id="miniTimer" class="fw-semibold">~ -- seconds</span>
+        <span class="text-white-50">Flats: <strong id="miniCountFlats" class="text-success">0</strong></span>
+    </div>
+</div>
+
+<div class="container py-4" style="max-width: 900px;">
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-primary text-white p-4 rounded-top-4">
+            <h3 class="mb-0">
+                {% if is_edit %}
+                    <i class="fa-solid fa-edit me-2"></i> Edit Tenant: {{ tenant.name }}
+                {% else %}
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Tenant Creation Wizard
+                {% endif %}
+            </h3>
+            <p class="mb-0 text-white-50">Onboard a new residential society/RWA with isolated databases in a single step.</p>
+        </div>
+        <div class="card-body p-4">
+            <div id="errorAlertContainer" class="alert alert-danger shadow-sm border-0 mb-4" style="display:none; border-radius:12px;">
+                <div class="d-flex align-items-center">
+                    <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i>
+                    <span id="errorAlertText" class="fw-semibold"></span>
+                </div>
+            </div>
+            <form method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Section 1: Basic Information -->
+                <h5 class="text-primary border-bottom pb-2 mb-3">1. Basic Details</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label font-weight-bold">RWA Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" value="{{ tenant.name if tenant else '' }}" required placeholder="e.g. RWA Gold">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Society / Apartment Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="society_name" value="{{ tenant.society_name if tenant else '' }}" required placeholder="e.g. Gold Crest Apartments">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Cluster / Group Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="cluster_name" value="{{ tenant.cluster_name if tenant else '' }}" required placeholder="e.g. North Zone Cluster">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Subdomain (Unique ID) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" name="subdomain" value="{{ tenant.subdomain if tenant else '' }}" required placeholder="e.g. goldcrest">
+                            <span class="input-group-text">.clusterfms.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Contact Details -->
+                <h5 class="text-primary border-bottom pb-2 mb-3">2. Contact & Administrative Details</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Super Admin Email <span class="text-danger">*</span></label>
+                        <input type="email" class="form-control" name="email" value="{{ tenant.email if tenant else '' }}" required placeholder="superadmin@society.com">
+                        <div class="form-text">Welcome email & temporary password will be sent here.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="mobile" value="{{ tenant.mobile if tenant else '' }}" required placeholder="e.g. +91 98765 43210">
+                    </div>
+                </div>
+
+                <!-- Section 3: Physical Address & Reg Details -->
+                <h5 class="text-primary border-bottom pb-2 mb-3">3. Location & Business Registry</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">City</label>
+                        <input type="text" class="form-control" name="city" value="{{ tenant.city if tenant else '' }}" placeholder="Pune">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">State</label>
+                        <input type="text" class="form-control" name="state" value="{{ tenant.state if tenant else '' }}" placeholder="Maharashtra">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Country</label>
+                        <input type="text" class="form-control" name="country" value="{{ tenant.country if tenant else 'India' }}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" name="address" rows="2" placeholder="Street details, locality...">{{ tenant.address if tenant else '' }}</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">PIN Code</label>
+                        <input type="text" class="form-control" name="pin_code" value="{{ tenant.pin_code if tenant else '' }}" placeholder="411001">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">GST Number (Optional)</label>
+                        <input type="text" class="form-control" name="gst_number" value="{{ tenant.gst_number if tenant else '' }}" placeholder="27AAAAA0000A1Z5">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Registration Number</label>
+                        <input type="text" class="form-control" name="registration_number" value="{{ tenant.registration_number if tenant else '' }}" placeholder="MAH/MUM/123/2026">
+                    </div>
+                </div>
+
+                <!-- Section 4: Physical Infrastructure (Only on Creation) -->
+                {% if not is_edit %}
+                <h5 class="text-primary border-bottom pb-2 mb-3">4. Auto-Generate Infrastructure</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label font-weight-bold">Number of Towers <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="number_of_towers" placeholder="e.g. 2" min="1" required style="background-color: #fff5f5; border-color: #f5c2c2;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label font-weight-bold">Floors per Tower <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="floors_per_tower" placeholder="e.g. 5" min="1" required style="background-color: #fff5f5; border-color: #f5c2c2;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label font-weight-bold">Flats per Floor <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" name="flats_per_floor" placeholder="e.g. 4" min="1" required style="background-color: #fff5f5; border-color: #f5c2c2;">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-text text-success">
+                            <i class="fa-solid fa-circle-info me-1"></i> These values will automatically populate the database with Towers & Flats matching the dimensions. Layouts can be customized (towers/flats added or deleted) after onboarding.
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Section 5: Branding & Customization -->
+                <h5 class="text-primary border-bottom pb-2 mb-3">{% if is_edit %}4{% else %}5{% endif %}. Branding & Themes</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label">Theme Primary Color</label>
+                        <input type="color" class="form-control form-control-color w-100" name="theme_color" value="{{ tenant.theme_color if tenant else '#0d6efd' }}">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">App Title / Brand Name</label>
+                        <input type="text" class="form-control" name="app_name" value="{{ tenant.app_name if tenant else 'Cluster FMS' }}" placeholder="e.g. MySociety Gate">
+                    </div>
+                    {% if is_edit %}
+                    <div class="col-12">
+                        <label class="form-label">Footer Copyright / Text</label>
+                        <input type="text" class="form-control" name="footer" value="{{ tenant.footer if tenant else '' }}" placeholder="© 2026 RWA Gold Crest. All rights reserved.">
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-5">
+                    <a href="{{ url_for('developer.tenants_list') }}" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-2"></i> Back to Tenants
+                    </a>
+                    <button type="submit" class="btn btn-success px-4 py-2">
+                        {% if is_edit %}
+                            <i class="fa-solid fa-save me-2"></i> Update Tenant
+                        {% else %}
+                            <i class="fa-solid fa-circle-check me-2"></i> Create & Seed Tenant
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Minimize / Maximize handlers
+    const overlay = document.getElementById('loadingOverlay');
+    const miniCard = document.getElementById('minimizedProgressCard');
+
+    document.getElementById('btnMinimize').addEventListener('click', function(e) {
+        e.stopPropagation();
+        overlay.style.display = 'none';
+        miniCard.style.display = 'block';
+    });
+
+    document.getElementById('btnRestoreOverlay').addEventListener('click', function(e) {
+        e.stopPropagation();
+        miniCard.style.display = 'none';
+        overlay.style.display = 'flex';
+    });
+
+    document.querySelector('form').addEventListener('submit', async function(e) {
+        const towersInput = document.querySelector('input[name="number_of_towers"]');
+        if (!towersInput) {
+            return;
+        }
+
+        e.preventDefault();
+        
+        const errContainer = document.getElementById('errorAlertContainer');
+        errContainer.style.display = 'none';
+
+        const towers = parseInt(towersInput.value) || 0;
+        const floors = parseInt(document.querySelector('input[name="floors_per_tower"]').value) || 0;
+        const flats = parseInt(document.querySelector('input[name="flats_per_floor"]').value) || 0;
+
+        const totalFlats = towers * floors * flats;
+        
+        // 2 seconds baseline + 5ms per flat
+        const estimatedSeconds = Math.max(3, Math.ceil(2 + (totalFlats * 0.005)));
+
+        overlay.style.display = 'flex';
+        miniCard.style.display = 'none';
+
+        let secondsLeft = estimatedSeconds;
+        const timerText = document.getElementById('countdownTimer');
+        const progressBar = document.getElementById('loaderProgressBar');
+        const loaderTitle = document.getElementById('loaderTitle');
+        const loaderStatus = document.getElementById('loaderStatus');
+
+        timerText.textContent = `~ ${secondsLeft} seconds`;
+        document.getElementById('miniTimer').textContent = `~ ${secondsLeft} seconds`;
+        
+        const interval = setInterval(function() {
+            secondsLeft--;
+            if (secondsLeft > 0) {
+                const timerStr = `~ ${secondsLeft} seconds`;
+                timerText.textContent = timerStr;
+                document.getElementById('miniTimer').textContent = timerStr;
+                const elapsedPercent = ((estimatedSeconds - secondsLeft) / estimatedSeconds) * 100;
+                const widthPercent = `${Math.min(95, elapsedPercent)}%`;
+                progressBar.style.width = widthPercent;
+                document.getElementById('miniProgressBar').style.width = widthPercent;
+            } else {
+                clearInterval(interval);
+                timerText.textContent = 'Finalizing...';
+                document.getElementById('miniTimer').textContent = 'Finalizing...';
+                loaderTitle.textContent = 'Almost Ready!';
+                progressBar.style.width = '99%';
+                document.getElementById('miniProgressBar').style.width = '99%';
+            }
+        }, 1000);
+
+        try {
+            const formData = new FormData(e.target);
+            const response = await fetch(e.target.action || window.location.href, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            if (!response.ok) {
+                clearInterval(interval);
+                overlay.style.display = 'none';
+                miniCard.style.display = 'none';
+                const data = await response.json();
+                document.getElementById('errorAlertText').textContent = data.error || 'A validation error occurred.';
+                errContainer.style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop();
+
+                for (const line of lines) {
+                    if (!line.trim()) continue;
+                    let data;
+                    try {
+                        data = JSON.parse(line);
+                    } catch (pErr) {
+                        console.error('JSON parse error:', pErr);
+                        continue;
+                    }
+
+                    if (data.step === 'error') {
+                        clearInterval(interval);
+                        overlay.style.display = 'none';
+                        miniCard.style.display = 'none';
+                        document.getElementById('errorAlertText').textContent = data.message || 'An error occurred.';
+                        errContainer.style.display = 'block';
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+
+                    if (data.message) {
+                        loaderStatus.textContent = data.message;
+                        document.getElementById('miniStatus').textContent = data.message;
+                    }
+
+                    if (data.clusters !== undefined) document.getElementById('countClusters').textContent = Number(data.clusters).toLocaleString();
+                    if (data.towers !== undefined) document.getElementById('countTowers').textContent = Number(data.towers).toLocaleString();
+                    if (data.flats !== undefined) {
+                        document.getElementById('countFlats').textContent = Number(data.flats).toLocaleString();
+                        document.getElementById('miniCountFlats').textContent = Number(data.flats).toLocaleString();
+                    }
+                    if (data.users !== undefined) document.getElementById('countUsers').textContent = Number(data.users).toLocaleString();
+                    if (data.facilities !== undefined) document.getElementById('countFacilities').textContent = Number(data.facilities).toLocaleString();
+
+                    if (data.step === 'success' && data.redirect_url) {
+                        clearInterval(interval);
+                        progressBar.style.width = '100%';
+                        document.getElementById('miniProgressBar').style.width = '100%';
+                        loaderStatus.textContent = 'Redirecting...';
+                        document.getElementById('miniStatus').textContent = 'Redirecting...';
+                        setTimeout(() => {
+                            window.location.href = data.redirect_url;
+                        }, 500);
+                        return;
+                    }
+                }
+            }
+
+        } catch (fetchErr) {
+            clearInterval(interval);
+            overlay.style.display = 'none';
+            miniCard.style.display = 'none';
+            document.getElementById('errorAlertText').textContent = 'Connection error: ' + fetchErr.message;
+            errContainer.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+</script>
+{% endblock %}

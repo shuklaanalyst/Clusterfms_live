@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Reports - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Analysis</li>
+<li class="breadcrumb-custom-item active">Reports</li>
+{% endblock %}
+
+{% block page_title %}RWA Analytical Reports{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Reports Configuration and Filters -->
+    <div class="col-xl-3">
+        <div class="card glass-card p-4">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-sliders text-primary me-2"></i> Report Config</h5>
+            
+            <form id="filter-form" method="GET" action="{{ url_for('reports.list_reports') }}">
+                <div class="mb-3">
+                    <label for="report_type" class="form-label-custom">Report Dataset</label>
+                    <select class="form-select form-control-custom bg-light" id="report_type" name="report_type">
+                        <option value="residents" {% if report_type == 'residents' %}selected{% endif %}>Resident Register</option>
+                        <option value="bookings" {% if report_type == 'bookings' %}selected{% endif %}>Facility Bookings Log</option>
+                        <option value="attendance" {% if report_type == 'attendance' %}selected{% endif %}>Attendance Logs (Gym/Club)</option>
+                        <option value="long_time_no_see" {% if report_type == 'long_time_no_see' %}selected{% endif %}>Long Time No See</option>
+                    </select>
+                </div>
+                
+                <div class="border-top pt-3 mt-3">
+                    <h6 class="fw-bold text-secondary mb-3 small"><i class="fa-solid fa-filter me-1"></i> Cascading Property Filters</h6>
+                    
+                    <div class="mb-3">
+                        <label for="cluster_id" class="form-label-custom">Cluster Name</label>
+                        <select class="form-select form-control-custom" id="cluster_id" name="cluster_id">
+                            <option value="">-- All Clusters --</option>
+                            {% for c in clusters %}
+                            <option value="{{ c.id }}" {% if filters.cluster_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="tower_id" class="form-label-custom">Tower Name</label>
+                        <select class="form-select form-control-custom" id="tower_id" name="tower_id" {% if not filters.tower_id %}disabled{% endif %}>
+                            <option value="">-- All Towers --</option>
+                            {% if filters.tower_id %}
+                                <option value="{{ filters.tower_id }}" selected>Selected Tower</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    
+
+                    
+                    <div class="mb-3">
+                        <label for="flat_id" class="form-label-custom">Flat Number</label>
+                        <select class="form-select form-control-custom" id="flat_id" name="flat_id" {% if not filters.flat_id %}disabled{% endif %}>
+                            <option value="">-- All Flats --</option>
+                            {% if filters.flat_id %}
+                                <option value="{{ filters.flat_id }}" selected>Selected Flat</option>
+                            {% endif %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="resident_type" class="form-label-custom">Resident Type</label>
+                        <select class="form-select form-control-custom" id="resident_type" name="resident_type">
+                            <option value="">-- All Types --</option>
+                            <option value="Owner" {% if filters.resident_type == 'Owner' %}selected{% endif %}>Owner</option>
+                            <option value="Tenant" {% if filters.resident_type == 'Tenant' %}selected{% endif %}>Tenant</option>
+                        </select>
+                    </div>
+                </div>
+                
+                {% if report_type in ['bookings', 'attendance'] %}
+                <div class="border-top pt-3 mt-3" id="facility-filters-section">
+                    <h6 class="fw-bold text-secondary mb-3 small"><i class="fa-solid fa-dumbbell me-1"></i> Facility & Date Filters</h6>
+                    
+                    <div class="mb-3">
+                        <label for="facility_id" class="form-label-custom">Facility Area</label>
+                        <select class="form-select form-control-custom" id="facility_id" name="facility_id">
+                            <option value="">-- All Facilities --</option>
+                            {% for f in facilities %}
+                            <option value="{{ f.id }}" {% if filters.facility_id == f.id %}selected{% endif %}>{{ f.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="start_date" class="form-label-custom">From Date</label>
+                        <input type="date" class="form-control form-control-custom" id="start_date" name="start_date" value="{{ filters.start_date or '' }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="end_date" class="form-label-custom">To Date</label>
+                        <input type="date" class="form-control form-control-custom" id="end_date" name="end_date" value="{{ filters.end_date or '' }}">
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary py-2.5 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i> Query Report
+                    </button>
+                    <a href="{{ url_for('reports.list_reports') }}" class="btn btn-light py-2 border" style="border-radius: 10px;">Clear Filters</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Report Output Data Grid -->
+    <div class="col-xl-9">
+        <div class="card glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-table text-primary me-2"></i> Report Query Results</h5>
+                
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="exportData('csv')"><i class="fa-solid fa-file-csv me-1 text-success"></i> Export CSV</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="exportData('excel')"><i class="fa-solid fa-file-excel me-1 text-success"></i> Export Excel</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="exportData('pdf')"><i class="fa-solid fa-file-pdf me-1 text-danger"></i> Export PDF</button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-custom align-middle" id="report-results-table">
+                    {% if report_type == 'residents' %}
+                    <thead>
+                        <tr>
+                            <th>Cluster</th>
+                            <th>Tower</th>
+                            <th>Flat</th>
+                            <th>Resident Name</th>
+                            <th>Type</th>
+                            <th>Mobile</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td class="fw-semibold text-dark">{{ r.cluster.name }}</td>
+                            <td class="fw-semibold text-secondary"><i class="fa-solid fa-building text-muted me-1"></i> {{ r.tower.name }}</td>
+                            <td class="fw-bold text-dark">{{ r.flat.flat_number }}</td>
+                            <td class="fw-bold text-dark">{{ r.name }}</td>
+                            <td>{{ r.type }}</td>
+                            <td><code>{{ r.mobile }}</code></td>
+                            <td>{{ r.email }}</td>
+                            <td>{{ r.status }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    
+                    {% elif report_type == 'bookings' %}
+                    <thead>
+                        <tr>
+                            <th>Cluster</th>
+                            <th>Tower</th>
+                            <th>Flat</th>
+                            <th>Resident</th>
+                            <th>Res. Type</th>
+                            <th>Facility</th>
+                            <th>Purpose</th>
+                            <th>Date</th>
+                            <th>Timing</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in results %}
+                        <tr>
+                            <td class="fw-semibold text-dark">{{ b.cluster.name }}</td>
+                            <td class="fw-semibold text-secondary"><i class="fa-solid fa-building text-muted me-1"></i> {{ b.tower.name }}</td>
+                            <td class="fw-bold text-dark">{{ b.flat.flat_number }}</td>
+                            <td class="fw-bold text-dark">{{ b.resident.name }}</td>
+                            <td>{{ b.resident.type }}</td>
+                            <td class="fw-semibold text-primary">{{ b.facility.name }}</td>
+                            <td class="text-secondary">{{ b.event_name }}</td>
+                            <td>{{ b.booking_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ b.start_time.strftime('%H:%M') }} - {{ b.end_time.strftime('%H:%M') }}</td>
+                            <td>{{ b.status }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    
+                    {% elif report_type == 'attendance' %}
+                    <thead>
+                        <tr>
+                            <th>Cluster</th>
+                            <th>Tower</th>
+                            <th>Flat</th>
+                            <th>Resident</th>
+                            <th>Res. Type</th>
+                            <th>Facility</th>
+                            <th>Date</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Duration (Mins)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in results %}
+                        <tr>
+                            <td class="fw-semibold text-dark">{{ a.cluster.name }}</td>
+                            <td class="fw-semibold text-secondary"><i class="fa-solid fa-building text-muted me-1"></i> {{ a.tower.name }}</td>
+                            <td class="fw-bold text-dark">{{ a.flat.flat_number }}</td>
+                            <td class="fw-bold text-dark">{{ a.resident.name }}</td>
+                            <td>{{ a.resident.type }}</td>
+                            <td class="fw-semibold text-primary">{{ a.facility.name }}</td>
+                            <td>{{ a.date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ a.check_in.strftime('%H:%M') }}</td>
+                            <td>{{ a.check_out.strftime('%H:%M') if a.check_out else 'Active' }}</td>
+                            <td>{{ a.duration_mins or 'Active' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    
+                    {% elif report_type == 'long_time_no_see' %}
+                    <thead>
+                        <tr>
+                            <th>Resident Name</th>
+                            <th>Tower</th>
+                            <th>Flat</th>
+                            <th>Most Visited Facility</th>
+                            <th class="text-center">Total Check-Ins</th>
+                            <th class="text-center">Total Time Spent</th>
+                            <th>Last Visit</th>
+                            <th class="text-center">Days Since Last Visit</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        var reportType = '{{ report_type }}';
+        if (reportType === 'long_time_no_see') {
+            $('#report-results-table').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: '{{ url_for("reports.long_time_no_see_api") }}',
+                pageLength: 10,
+                order: [[7, 'desc']],
+                columns: [
+                    { data: 'name' },
+                    { data: 'tower' },
+                    { data: 'flat' },
+                    { data: 'most_visited_facility', orderable: false },
+                    { data: 'total_checkins', className: 'text-center' },
+                    { data: 'total_time_spent', className: 'text-center fw-bold text-success' },
+                    { data: 'last_visit' },
+                    { data: 'days_since_last_visit', className: 'text-center fw-bold text-danger' }
+                ],
+                language: {
+                    emptyTable: 'No facility usage data available.',
+                    processing: '<div class="spinner-border spinner-border-sm text-primary" role="status"></div> Loading...'
+                }
+            });
+        } else {
+            $('#report-results-table').DataTable({
+                "order": [],
+                "pageLength": 15
+            });
+        }
+        
+        // Setup report_type selector to submit form when changed to refresh dropdown fields configuration
+        $('#report_type').on('change', function() {
+            $('#filter-form').submit();
+        });
+    });
+
+    function exportData(format) {
+        const form = document.getElementById('filter-form');
+        // Serialize parameters
+        const params = new URLSearchParams(new FormData(form)).toString();
+        window.location.href = `/reports/export/${format}?${params}`;
+    }
+</script>
+{% endblock %}

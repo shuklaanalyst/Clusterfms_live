@@ -1,0 +1,450 @@
+{% extends "base.html" %}
+
+{% block title %}Developer Console — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="margin-top: -100px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Developer Dashboard</h1>
+            <p class="text-muted">Platform overview, system analytics, and tenant management.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('developer.create_tenant') }}" class="btn btn-primary btn-sm px-3 fw-bold" style="border-radius: 8px;">
+                <i class="fa-solid fa-plus me-2"></i> Create Tenant
+            </a>
+        </div>
+    </div>
+
+    <!-- Compact Analytics Row -->
+    <div class="row g-2 mb-4">
+        <!-- Total RWAs -->
+        <div class="col-xl col-md-4 col-6">
+            <div class="card shadow-sm border-0 h-100 py-1" style="background: rgba(255, 255, 255, 0.9); border-left: 3px solid var(--bs-primary) !important; border-radius: 8px;">
+                <div class="card-body p-2 px-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col">
+                            <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Total Tenants</span>
+                            <span class="fs-6 fw-bold text-dark">{{ total_rwas }}</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-building text-primary opacity-50" style="font-size: 1rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Active RWAs -->
+        <div class="col-xl col-md-4 col-6">
+            <div class="card shadow-sm border-0 h-100 py-1" style="background: rgba(255, 255, 255, 0.9); border-left: 3px solid var(--bs-success) !important; border-radius: 8px;">
+                <div class="card-body p-2 px-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col">
+                            <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Active</span>
+                            <span class="fs-6 fw-bold text-success">{{ active_rwas }}</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-circle-check text-success opacity-50" style="font-size: 1rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inactive RWAs -->
+        <div class="col-xl col-md-4 col-6">
+            <div class="card shadow-sm border-0 h-100 py-1" style="background: rgba(255, 255, 255, 0.9); border-left: 3px solid var(--bs-danger) !important; border-radius: 8px;">
+                <div class="card-body p-2 px-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col">
+                            <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Suspended</span>
+                            <span class="fs-6 fw-bold text-danger">{{ inactive_rwas }}</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-circle-xmark text-danger opacity-50" style="font-size: 1rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Residents -->
+        <div class="col-xl col-md-4 col-6">
+            <div class="card shadow-sm border-0 h-100 py-1" style="background: rgba(255, 255, 255, 0.9); border-left: 3px solid var(--bs-info) !important; border-radius: 8px;">
+                <div class="card-body p-2 px-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col">
+                            <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Total Residents</span>
+                            <span class="fs-6 fw-bold text-info">{{ total_residents }}</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-users text-info opacity-50" style="font-size: 1rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Users -->
+        <div class="col-xl col-md-4 col-6">
+            <div class="card shadow-sm border-0 h-100 py-1" style="background: rgba(255, 255, 255, 0.9); border-left: 3px solid var(--bs-purple, #6f42c1) !important; border-radius: 8px;">
+                <div class="card-body p-2 px-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col">
+                            <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Total Users</span>
+                            <span class="fs-6 fw-bold text-dark">{{ total_users }}</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-user-gear opacity-50" style="font-size: 1rem; color: #6f42c1;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Active Users -->
+        <div class="col-xl col-md-4 col-6">
+            <div class="card shadow-sm border-0 h-100 py-1" style="background: rgba(255, 255, 255, 0.9); border-left: 3px solid var(--bs-teal, #20c997) !important; border-radius: 8px;">
+                <div class="card-body p-2 px-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col">
+                            <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Active Users</span>
+                            <span class="fs-6 fw-bold text-teal" style="color: var(--bs-teal, #20c997) !important;">{{ total_active_users }}</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-user-check opacity-50" style="font-size: 1rem; color: var(--bs-teal, #20c997);"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Super Admins -->
+        <div class="col-xl col-md-4 col-6">
+            <div class="card shadow-sm border-0 h-100 py-1" style="background: rgba(255, 255, 255, 0.9); border-left: 3px solid #e11d48 !important; border-radius: 8px;">
+                <div class="card-body p-2 px-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col">
+                            <span class="text-muted d-block text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Super Admins</span>
+                            <span class="fs-6 fw-bold text-danger" style="color: #e11d48 !important;">{{ total_admins }}</span>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fa-solid fa-user-shield opacity-50" style="font-size: 1rem; color: #e11d48;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs border-bottom mb-4" id="devDashboardTabs" role="tablist" style="border-color: rgba(0,0,0,0.08) !important;">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold text-secondary py-2 px-3" id="tenants-tab" data-bs-toggle="tab" data-bs-target="#tenants-pane" type="button" role="tab" aria-controls="tenants-pane" aria-selected="true" style="border-radius: 8px 8px 0 0; font-size: 0.9rem;">
+                <i class="fa-solid fa-building me-2 text-primary"></i>Registered Tenants
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold text-secondary py-2 px-3" id="system-tab" data-bs-toggle="tab" data-bs-target="#system-pane" type="button" role="tab" aria-controls="system-pane" aria-selected="false" style="border-radius: 8px 8px 0 0; font-size: 0.9rem;">
+                <i class="fa-solid fa-heart-pulse me-2 text-danger"></i>System Health
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold text-secondary py-2 px-3" id="metrics-tab" data-bs-toggle="tab" data-bs-target="#metrics-pane" type="button" role="tab" aria-controls="metrics-pane" aria-selected="false" style="border-radius: 8px 8px 0 0; font-size: 0.9rem;">
+                <i class="fa-solid fa-chart-line me-2 text-info"></i>Resource Allocation & Metrics
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="devDashboardTabsContent">
+        <!-- Tenants Directory Pane -->
+        <div class="tab-pane fade show active" id="tenants-pane" role="tabpanel" aria-labelledby="tenants-tab" tabindex="0">
+            <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; background: #fff;">
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle custom-beautified-table text-nowrap" id="tenants-table" style="width: 100%; font-size: 0.82rem;">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tenant Name</th>
+                                    <th>Society Name</th>
+                                    <th>Subdomain</th>
+                                    <th>Admin Email</th>
+                                    <th class="text-center">Clusters</th>
+                                    <th class="text-center">Towers</th>
+                                    <th class="text-center">Flats</th>
+                                    <th class="text-center">Users</th>
+                                    <th class="text-center">SMTP Config</th>
+                                    <th class="text-center">Plan</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Health Pane -->
+        <div class="tab-pane fade" id="system-pane" role="tabpanel" aria-labelledby="system-tab" tabindex="0">
+            <div class="card shadow-sm border-0" style="border-radius: 12px; background: #fff; max-width: 650px;">
+                <div class="card-header bg-white py-3 border-bottom-0">
+                    <h6 class="m-0 fw-bold text-primary"><i class="fa-solid fa-server me-2"></i>Infrastructure & Services Health</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-0">
+                            <div>
+                                <strong class="d-block text-dark" style="font-size: 0.9rem;">Database Connectivity</strong>
+                                <small class="text-muted" style="font-size: 0.78rem;">Primary relational database engine connection (Connected to: <strong>{{ db_name }}</strong>)</small>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success px-3 py-1">Healthy</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-0">
+                            <div>
+                                <strong class="d-block text-dark" style="font-size: 0.9rem;">SMTP Gateway Status</strong>
+                                <small class="text-muted" style="font-size: 0.78rem;">Outbound system alert email service connectivity (Platform-wide Developer SMTP settings; acts as default system-wide fallback)</small>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success px-3 py-1">Connected</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-0">
+                            <div>
+                                <strong class="d-block text-dark" style="font-size: 0.9rem;">File Storage System</strong>
+                                <small class="text-muted" style="font-size: 0.78rem;">Local disk allocation status for logs and uploads</small>
+                            </div>
+                            <span class="badge bg-success-subtle text-success border border-success px-3 py-1">Writable</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resource Allocation & Metrics Pane -->
+        <div class="tab-pane fade" id="metrics-pane" role="tabpanel" aria-labelledby="metrics-tab" tabindex="0">
+            <div class="row g-3">
+                <!-- Card 1: Storage Allocation -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3" style="border-radius: 12px; background: #fff; border-top: 3px solid var(--bs-info) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted fw-semibold uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Storage Allocation</span>
+                            <i class="fa-solid fa-hard-drive text-info opacity-75"></i>
+                        </div>
+                        <div class="lh-sm mb-3">
+                            <h4 class="fw-bold mb-0 text-dark" style="font-size: 1.1rem;">14.2 MB <span class="text-muted" style="font-size: 0.8rem; font-weight: normal;">/ 512 MB</span></h4>
+                            <small class="text-muted" style="font-size: 0.75rem;">Local disk storage capacity</small>
+                        </div>
+                        <div class="progress" style="height: 6px; border-radius: 3px;">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: 2.8%;" aria-valuenow="2.8" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Connected Database -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3" style="border-radius: 12px; background: #fff; border-top: 3px solid var(--bs-primary) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted fw-semibold uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Connected Database</span>
+                            <i class="fa-solid fa-database text-primary opacity-75"></i>
+                        </div>
+                        <div class="lh-sm">
+                            <h4 class="fw-bold text-dark font-monospace mb-1" style="font-size: 1.05rem; letter-spacing: -0.5px;">{{ db_name }}</h4>
+                            <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">Active SQL catalog connection</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Trial Period Tenants -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3" style="border-radius: 12px; background: #fff; border-top: 3px solid var(--bs-warning) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted fw-semibold uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Trial Tenants</span>
+                            <i class="fa-solid fa-flask text-warning opacity-75"></i>
+                        </div>
+                        <div class="lh-sm">
+                            <h4 class="fw-bold mb-0 text-dark" style="font-size: 1.2rem;">{{ trial_rwas }}</h4>
+                            <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">Tenants on developer trial plan</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Platform Super Admins -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3" style="border-radius: 12px; background: #fff; border-top: 3px solid #e11d48 !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted fw-semibold uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Super Admins</span>
+                            <i class="fa-solid fa-user-shield text-danger opacity-75" style="color: #e11d48 !important;"></i>
+                        </div>
+                        <div class="lh-sm">
+                            <h4 class="fw-bold mb-0 text-dark" style="font-size: 1.2rem;">{{ total_admins }}</h4>
+                            <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">Platform-wide administrators</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5: Active Security Guards -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3" style="border-radius: 12px; background: #fff; border-top: 3px solid var(--bs-secondary) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted fw-semibold uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">Security Guards</span>
+                            <i class="fa-solid fa-shield-halved text-secondary opacity-75"></i>
+                        </div>
+                        <div class="lh-sm">
+                            <h4 class="fw-bold mb-0 text-dark" style="font-size: 1.2rem;">{{ total_guards }}</h4>
+                            <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">Gate consoles initialized</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6: SMTP Configured Tenants -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 h-100 p-3" style="border-radius: 12px; background: #fff; border-top: 3px solid var(--bs-success) !important;">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="text-muted fw-semibold uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">SMTP Configured</span>
+                            <i class="fa-solid fa-envelope-circle-check text-success opacity-75"></i>
+                        </div>
+                        <div class="lh-sm">
+                            <h4 class="fw-bold mb-0 text-dark" style="font-size: 1.2rem;">{{ smtp_configured_tenants|length }}</h4>
+                            <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">Tenants with custom SMTP settings</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-beautified-table th {
+        font-weight: 600 !important;
+        font-size: 0.72rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.8px !important;
+        color: #475569 !important;
+        background-color: #f8fafc !important;
+        border-bottom: 2px solid #e2e8f0 !important;
+        padding: 8px 10px !important;
+    }
+    .custom-beautified-table td {
+        padding: 8px 10px !important;
+        font-size: 0.8rem !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        color: #334155;
+    }
+    .custom-beautified-table tbody tr {
+        transition: all 0.15s ease-in-out;
+    }
+    .custom-beautified-table tbody tr:hover {
+        background-color: rgba(2, 132, 199, 0.02) !important;
+    }
+    .dataTables_wrapper .dataTables_filter input {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 6px 12px !important;
+        font-size: 0.85rem !important;
+        transition: all 0.2s;
+    }
+    .dataTables_wrapper .dataTables_filter input:focus {
+        border-color: var(--bs-primary) !important;
+        outline: none !important;
+        box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#tenants-table').DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ url_for('developer.dashboard_tenants_data') }}",
+                type: "GET"
+            },
+            pageLength: 10,
+            lengthMenu: [ [10, 25, 50, -1], [10, 25, 50, "All"] ],
+            order: [[0, 'asc']],
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search tenants..."
+            },
+            columns: [
+                {
+                    data: 'id',
+                    render: function(data) {
+                        return '<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1" style="font-size:0.75rem;font-weight:600;">' + data + '</span>';
+                    }
+                },
+                {
+                    data: 'name',
+                    render: function(data) {
+                        return '<strong class="text-dark">' + data + '</strong>';
+                    }
+                },
+                {
+                    data: 'society_name',
+                    render: function(data) {
+                        return '<span class="text-secondary">' + data + '</span>';
+                    }
+                },
+                {
+                    data: 'subdomain',
+                    render: function(data) {
+                        return '<code class="px-2 bg-light rounded text-primary" style="font-size:0.75rem;">' + data + '</code>';
+                    }
+                },
+                { data: 'email', className: 'text-secondary' },
+                { data: 'clusters', className: 'text-center fw-semibold' },
+                { data: 'towers', className: 'text-center fw-semibold' },
+                { data: 'flats', className: 'text-center fw-semibold text-success' },
+                { data: 'users', className: 'text-center fw-semibold' },
+                {
+                    data: 'smtp_configured',
+                    className: 'text-center',
+                    orderable: false,
+                    searchable: false,
+                    render: function(data) {
+                        if (data) {
+                            return '<span class="badge bg-success bg-opacity-10 text-success border border-success px-2" style="font-size:0.68rem;"><i class="fa-solid fa-circle-check me-1"></i>Configured</span>';
+                        }
+                        return '<span class="badge bg-secondary bg-opacity-10 text-secondary border px-2" style="font-size:0.68rem;"><i class="fa-solid fa-circle-minus me-1"></i>Not Configured</span>';
+                    }
+                },
+                {
+                    data: 'subscription_plan',
+                    className: 'text-center',
+                    render: function(data) {
+                        return '<span class="badge bg-light text-dark border px-2" style="font-size:0.68rem;">' + data + '</span>';
+                    }
+                },
+                {
+                    data: 'status',
+                    className: 'text-center',
+                    render: function(data) {
+                        if (data === 'Active') return '<span class="badge bg-success">Active</span>';
+                        if (data === 'Suspended') return '<span class="badge bg-danger">Suspended</span>';
+                        return '<span class="badge bg-warning text-dark">' + data + '</span>';
+                    }
+                },
+                {
+                    data: null,
+                    className: 'text-center',
+                    orderable: false,
+                    searchable: false,
+                    render: function(data, type, row) {
+                        return '<div class="d-flex gap-1 justify-content-center">' +
+                            '<a href="/developer/tenants/edit/' + row.id + '" class="btn btn-sm text-white px-2 py-0" style="background:#475569;border-radius:4px;font-size:0.68rem;" title="Edit"><i class="fa-solid fa-pen-to-square me-1"></i>Edit</a>' +
+                            '<a href="/developer/features/' + row.id + '" class="btn btn-sm text-white px-2 py-0" style="background:#1e293b;border-radius:4px;font-size:0.68rem;" title="Features"><i class="fa-solid fa-sliders me-1"></i>Features</a>' +
+                            '</div>';
+                    }
+                }
+            ]
+        });
+    });
+</script>
+{% endblock %}

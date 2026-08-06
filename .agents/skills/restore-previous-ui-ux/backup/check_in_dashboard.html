@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Check-In Desk - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Operations</li>
+<li class="breadcrumb-custom-item active">Check-In Desk</li>
+{% endblock %}
+
+{% block page_title %}Front Desk Access Terminal{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Log Check-In Console -->
+    <div class="col-12 col-lg-4 check-in-entry-col">
+        <div class="card glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-clipboard-user text-primary me-2"></i> Register New Entry</h5>
+            <p class="text-muted small mb-4">Search a resident by ID, mobile number, or full name, then specify their destination facility.</p>
+            
+            <form method="POST" action="{{ url_for('attendance.process_check_in') }}">
+                <!-- CSRF Token -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="mb-3">
+                    <label for="search_term" class="form-label-custom">Resident Search</label>
+                    <select class="form-select form-control-custom select2" id="search_term" name="search_term" data-placeholder="-- Choose Resident --" required>
+                        <option value="">-- Choose Resident --</option>
+                        {% for r in residents %}
+                        <option value="{{ r.id }}">{{ r.name }} (Mobile: {{ r.mobile }}, ID: {{ r.id }}){% if r.cluster or r.tower or r.flat %} - {% if r.cluster %}{{ r.cluster.name }}{% endif %}{% if r.tower %}, {{ r.tower.name }}{% endif %}{% if r.flat %}, Flat {{ r.flat.flat_number }}{% endif %}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="facility_id" class="form-label-custom">Destination Facility Area</label>
+                    <select class="form-select form-control-custom bg-light" id="facility_id" name="facility_id" required>
+                        {% if facilities %}
+                        <option value="">-- Select Destination --</option>
+                        {% for f in facilities %}
+                        <option value="{{ f.id }}">{{ f.name }}</option>
+                        {% endfor %}
+                        {% else %}
+                        <option value="">No facilities available.</option>
+                        {% endif %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i> Log Entry (Check-In)
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Active checked-in residents -->
+    <div class="col-12 col-lg-8 check-in-users-col">
+        <div class="card glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-clock-play text-primary me-2"></i> Active Facility Users</h5>
+            <p class="text-muted small mb-4">List of residents currently inside RWA facility zones. Log check-out upon exit.</p>
+            
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>Resident</th>
+                            <th>Cluster</th>
+                            <th>Tower</th>
+                            <th>Flat</th>
+                            <th>Facility</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in active_logs %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ log.resident.name }}</td>
+                            <td>{{ log.cluster.name if log.cluster else 'N/A' }}</td>
+                            <td>{{ log.tower.name if log.tower else 'N/A' }}</td>
+                            <td>{{ log.flat.flat_number if log.flat else 'N/A' }}</td>
+                            <td class="fw-semibold text-primary">{{ log.facility.name }}</td>
+                            <td>{{ log.date.strftime('%d-%m-%Y') }}</td>
+                            <td><span class="badge bg-light text-dark border fw-semibold">{{ log.check_in.strftime('%H:%M') }}</span></td>
+                            <td>
+                                <form method="POST" action="{{ url_for('attendance.process_check_out', id=log.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-danger fw-semibold" style="border-radius: 6px;"><i class="fa-solid fa-right-from-bracket"></i> Out</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

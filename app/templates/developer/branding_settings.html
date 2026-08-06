@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Platform Branding Settings — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4" style="max-width: 850px;">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 mb-0 text-slate-800 fw-bold">Platform Branding</h1>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">Configure global platform assets, theme overrides, and contact details.</p>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('developer.branding_settings') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-palette text-primary me-2"></i>Global Identity & Theme</h6>
+                <div class="row g-3 mb-4">
+                    <!-- Portal Name -->
+                    <div class="col-md-6">
+                        <label for="platform_portal_name" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Portal Name</label>
+                        <input type="text" class="form-control form-control-sm" id="platform_portal_name" name="platform_portal_name" 
+                               value="{{ settings.get('platform_portal_name') or 'Cluster FMS' }}" required placeholder="e.g. Cluster FMS">
+                    </div>
+                    
+                    <!-- Company Name -->
+                    <div class="col-md-6">
+                        <label for="platform_company_name" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Company Name</label>
+                        <input type="text" class="form-control form-control-sm" id="platform_company_name" name="platform_company_name" 
+                               value="{{ settings.get('platform_company_name') or '' }}" placeholder="e.g. Antigravity Solutions Ltd">
+                    </div>
+
+                    <!-- Theme Primary Color -->
+                    <div class="col-md-6">
+                        <label for="platform_theme_color" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Primary Brand Color</label>
+                        <div class="input-group input-group-sm">
+                            <input type="color" class="form-control form-control-color" id="platform_theme_color" name="platform_theme_color" 
+                                   value="{{ settings.get('platform_theme_color') or '#0d6efd' }}" title="Choose primary color" style="max-width: 50px;">
+                            <input type="text" class="form-control form-control-sm" value="{{ settings.get('platform_theme_color') or '#0d6efd' }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Theme Secondary Color -->
+                    <div class="col-md-6">
+                        <label for="platform_secondary_color" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Secondary Color</label>
+                        <div class="input-group input-group-sm">
+                            <input type="color" class="form-control form-control-color" id="platform_secondary_color" name="platform_secondary_color" 
+                                   value="{{ settings.get('platform_secondary_color') or '#6c757d' }}" title="Choose secondary color" style="max-width: 50px;">
+                            <input type="text" class="form-control form-control-sm" value="{{ settings.get('platform_secondary_color') or '#6c757d' }}" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="text-slate-200 my-4">
+
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-photo-film text-primary me-2"></i>Visual Assets</h6>
+                <div class="row g-3 mb-4">
+                    <!-- Logo Upload -->
+                    <div class="col-md-6">
+                        <label for="platform_logo" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Upload Platform Logo</label>
+                        <input class="form-file form-control form-control-sm" type="file" id="platform_logo" name="platform_logo" accept="image/*">
+                        <div class="form-text" style="font-size: 0.7rem;">Horizontal brand layout. Transparent PNG recommended.</div>
+                        {% if settings.get('platform_logo') %}
+                            <div class="mt-2 p-2 border rounded bg-light" style="max-width: 150px;">
+                                <img src="{{ settings.get('platform_logo') }}" alt="Current Logo" class="img-fluid" style="max-height: 40px;">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Favicon Upload -->
+                    <div class="col-md-6">
+                        <label for="platform_favicon" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Upload Favicon</label>
+                        <input class="form-file form-control form-control-sm" type="file" id="platform_favicon" name="platform_favicon" accept="image/*">
+                        <div class="form-text" style="font-size: 0.7rem;">Square icon (16x16 or 32x32 px) in ICO or PNG format.</div>
+                        {% if settings.get('platform_favicon') %}
+                            <div class="mt-2 p-2 border rounded bg-light" style="max-width: 50px; height: 50px;" class="d-flex align-items-center justify-content-center">
+                                <img src="{{ settings.get('platform_favicon') }}" alt="Current Favicon" class="img-fluid" style="max-height: 30px;">
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr class="text-slate-200 my-4">
+
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-envelope-open text-primary me-2"></i>Footer, Login, & Contact Details</h6>
+                <div class="row g-3 mb-4">
+                    <!-- Login screen messaging -->
+                    <div class="col-md-12">
+                        <label for="platform_login_branding" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Login Page Welcome Branding Message</label>
+                        <textarea class="form-control" id="platform_login_branding" name="platform_login_branding" rows="2" style="font-size: 0.85rem;" placeholder="e.g. Welcome to the Cluster Facilities Management Software login portal. Please enter your credentials to log in.">{{ settings.get('platform_login_branding') or '' }}</textarea>
+                    </div>
+
+                    <!-- Footer Details -->
+                    <div class="col-md-12">
+                        <label for="platform_footer" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Footer Copyright & Information Text</label>
+                        <input type="text" class="form-control form-control-sm" id="platform_footer" name="platform_footer" 
+                               value="{{ settings.get('platform_footer') or '' }}" placeholder="e.g. © 2026 Cluster FMS. All Rights Reserved.">
+                    </div>
+
+                    <!-- Support Contact Email -->
+                    <div class="col-md-6">
+                        <label for="platform_contact_email" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Support Contact Email</label>
+                        <input type="email" class="form-control form-control-sm" id="platform_contact_email" name="platform_contact_email" 
+                               value="{{ settings.get('platform_contact_email') or '' }}" placeholder="e.g. support@clusterfms.com">
+                    </div>
+
+                    <!-- Support Contact Phone -->
+                    <div class="col-md-6">
+                        <label for="platform_contact_phone" class="form-label fw-semibold text-secondary" style="font-size: 0.8rem;">Support Contact Phone</label>
+                        <input type="text" class="form-control form-control-sm" id="platform_contact_phone" name="platform_contact_phone" 
+                               value="{{ settings.get('platform_contact_phone') or '' }}" placeholder="e.g. +91 98765 43210">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-sm btn-primary px-4"><i class="fa-solid fa-save me-1"></i>Save Branding Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

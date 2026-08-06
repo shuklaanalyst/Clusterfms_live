@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Master Data</li>
+<li class="breadcrumb-custom-item"><a href="{{ url_for('user_accounts.list_users') }}">Staff Master</a></li>
+<li class="breadcrumb-custom-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<form method="POST" autocomplete="off" enctype="multipart/form-data">
+    {{ form.csrf_token }}
+    <div class="row g-3">
+        <!-- Left Column: Staff Master Details -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card glass-card h-100">
+                <div class="card-body p-3 form-compact">
+                    <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-user-shield text-primary me-2"></i> Staff Master Details</h5>
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label-custom">Username (Login ID) <span class="text-danger">*</span></label>
+                        {{ form.username(class="form-control form-control-custom", id="username", placeholder="e.g. jdoe, society_admin", required=true, autocomplete="new-username") }}
+                        {% if form.username.errors %}
+                            {% for error in form.username.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label-custom">Email Address</label>
+                        {{ form.email(class="form-control form-control-custom", id="email", type="email", placeholder="e.g. jdoe@example.com") }}
+                        {% if form.email.errors %}
+                            {% for error in form.email.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="mobile_number" class="form-label-custom">Mobile Number <span class="text-danger">*</span></label>
+                        {{ form.mobile_number(class="form-control form-control-custom", id="mobile_number", placeholder="e.g. 9876543210", required=true, pattern="[6-9][0-9]{9}", title="Must be a valid 10-digit mobile number starting with 6-9.") }}
+                        {% if form.mobile_number.errors %}
+                            {% for error in form.mobile_number.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="role" class="form-label-custom">Access Role <span class="text-danger">*</span></label>
+                        {{ form.role(class="form-select form-control-custom", id="role", required=true) }}
+                        {% if form.role.errors %}
+                            {% for error in form.role.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                        <small class="text-muted d-block mt-1" id="role-hint"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="status" class="form-label-custom">Account Status</label>
+                        {{ form.status(class="form-select form-control-custom", id="status") }}
+                        {% if form.status.errors %}
+                            {% for error in form.status.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    {% if form.password %}
+                    <div class="mb-3">
+                        <label for="password" class="form-label-custom">Login Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            {{ form.password(class="form-control form-control-custom border-end-0", id="password", placeholder="Minimum 6 characters", required=true, autocomplete="new-password", style="border-top-left-radius: 10px; border-bottom-left-radius: 10px; border-top-right-radius: 0; border-bottom-right-radius: 0;") }}
+                            <span class="input-group-text bg-white border-start-0 cursor-pointer" onclick="togglePasswordVisibility('password')" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-color: var(--border-color);">
+                                <i class="fa-solid fa-eye text-muted" id="toggle-icon-password"></i>
+                            </span>
+                        </div>
+                        {% if form.password.errors %}
+                            {% for error in form.password.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label-custom">Confirm Password <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            {{ form.confirm_password(class="form-control form-control-custom border-end-0", id="confirm_password", placeholder="Repeat password", required=true, autocomplete="new-password", style="border-top-left-radius: 10px; border-bottom-left-radius: 10px; border-top-right-radius: 0; border-bottom-right-radius: 0;") }}
+                            <span class="input-group-text bg-white border-start-0 cursor-pointer" onclick="togglePasswordVisibility('confirm_password')" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-color: var(--border-color);">
+                                <i class="fa-solid fa-eye text-muted" id="toggle-icon-confirm_password"></i>
+                            </span>
+                        </div>
+                        {% if form.confirm_password.errors %}
+                            {% for error in form.confirm_password.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Staff Profile Details -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card glass-card h-100">
+                <div class="card-body p-3 form-compact">
+                    <h5 class="fw-bold text-dark mb-4"><i class="fa-solid fa-address-card text-primary me-2"></i> Staff Profile Details</h5>
+                    
+                    <div class="mb-3">
+                        <label for="employee_id" class="form-label-custom">Employee ID</label>
+                        <input type="text" class="form-control form-control-custom {% if user and user.employee_id %}bg-light{% endif %}" id="employee_id" name="employee_id" value="{{ user.employee_id if user else '' }}" placeholder="Leave blank to auto-generate (e.g. 001)" {% if user and user.employee_id %}readonly{% endif %}>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label-custom">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control form-control-custom" id="full_name" name="full_name" value="{{ user.full_name if user else '' }}" placeholder="e.g. John Doe" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date_of_birth" class="form-label-custom">Date of Birth <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control form-control-custom" id="date_of_birth" name="date_of_birth" value="{{ user.date_of_birth.strftime('%Y-%m-%d') if user and user.date_of_birth else '' }}" required>
+                        <div id="dob-warning" class="text-danger mt-1 small" style="display:none; font-weight: 500;">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Warning: Age is less than 14 years. Employment under 14 violates Child Labor laws.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="staff_category" class="form-label-custom">Staff Category <span class="text-danger">*</span></label>
+                        <select class="form-select form-control-custom" id="staff_category" name="staff_category" required>
+                            <option value="">Select Category</option>
+                            {% for cat in ['Maid', 'Housekeeping', 'Electrician', 'Plumber', 'Carpenter', 'Technician', 'Driver', 'Gardner', 'Cleaner', 'Maintenance', 'Vendor', 'Office Staff', 'Other'] %}
+                                <option value="{{ cat }}" {% if user and user.staff_category == cat %}selected{% endif %}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label-custom d-block">
+                            Working Shifts <span class="text-danger">*</span>
+                            <i class="fa-solid fa-circle-info text-info ms-1 cursor-pointer" data-bs-toggle="tooltip" title="Each shift type interval is equal to 4 hours."></i>
+                        </label>
+                        <div class="d-flex flex-wrap gap-3">
+                            {% for sh in ['First Half', 'Afternoon', 'Second half', 'Night', 'Regular'] %}
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="shifts" value="{{ sh }}" id="shift-{{ loop.index }}"
+                                           {% if user and user.shifts and sh in user.shifts.split(',') %}checked{% endif %}>
+                                    <label class="form-check-label small text-dark" for="shift-{{ loop.index }}">
+                                        {{ sh }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="joining_date" class="form-label-custom">Joining Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control form-control-custom" id="joining_date" name="joining_date" value="{{ user.joining_date.strftime('%Y-%m-%d') if user and user.joining_date else '' }}" required>
+                        </div>
+                        <div class="col-6">
+                            <label for="exit_date" class="form-label-custom">Exit Date (Optional)</label>
+                            <input type="date" class="form-control form-control-custom" id="exit_date" name="exit_date" value="{{ user.exit_date.strftime('%Y-%m-%d') if user and user.exit_date else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="aadhar" class="form-label-custom">Aadhar Attachment (Non-mandatory)</label>
+                        <input type="file" class="form-control form-control-custom" id="aadhar" name="aadhar" accept="image/*,application/pdf">
+                        <small class="text-muted d-block mt-1">Maximum size: 1 MB. Images &gt; 1 MB will be compressed automatically.</small>
+                        {% if user and user.aadhar_attachment %}
+                            <div class="mt-2 p-2 border rounded bg-white d-flex align-items-center justify-content-between">
+                                <span class="small text-truncate"><i class="fa-solid fa-file-arrow-down me-1.5 text-primary"></i>Aadhar Document Saved</span>
+                                <a href="{{ user.aadhar_attachment }}" target="_blank" class="btn btn-xs btn-outline-primary py-0.5 px-2" style="font-size: 0.7rem;">View</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save / Cancel Buttons -->
+    <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="{{ url_for('user_accounts.list_users') }}" class="btn btn-light px-4 py-2 border" style="border-radius: 10px;">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 10px; background-color: var(--primary);">
+            Save Account Details
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    const saExists = {{ 'true' if sa_exists else 'false' }};
+    const userIsSelf = {{ 'true' if (user and user.id == current_user.id) else 'false' }};
+    
+    // Self-protection logic
+    if (userIsSelf) {
+        // Self-protection: disable role and status fields
+        $('#role').prop('disabled', true).addClass('bg-light');
+        $('#status').prop('disabled', true).addClass('bg-light');
+        $('<input>').attr({
+            type: 'hidden',
+            name: 'role',
+            value: $('#role').val()
+        }).appendTo('form');
+        $('<input>').attr({
+            type: 'hidden',
+            name: 'status',
+            value: $('#status').val()
+        }).appendTo('form');
+    } else {
+        // If another active Super Admin exists, disable the Option to select SUPER ADMIN
+        if (saExists) {
+            $("#role option[value='SUPER ADMIN']").attr('disabled', 'disabled').text('Super Admin (Singleton Active)');
+        }
+    }
+
+    const roleHints = {
+        'SUPER ADMIN': 'Super Admin has absolute dashboard visibility, Staff Master administration, and system-wide deletion rights.',
+        'admin': 'Admin can manage flats, residents, facility bookings, visitors, check-ins, and analytics. Cannot manage Super Admin accounts, notice deletions, complaint deletions, or device integrations.',
+        'Security Guard': 'Security Guard can access the Gate Console visitor management screen and log daily attendance.',
+        'Staff': 'Staff represents external service providers, housekeeping, or administrative workers. Can log daily attendance.'
+    };
+
+    function updateRoleHint() {
+        const val = $('#role').val();
+        $('#role-hint').text(roleHints[val] || '');
+    }
+
+    $('#role').on('change', function() {
+        updateRoleHint();
+    });
+    
+    updateRoleHint();
+    
+    // Inline validation for Date of Birth (Age >= 14)
+    function validateDOB() {
+        const dobVal = $('#date_of_birth').val();
+        if (!dobVal) {
+            $('#dob-warning').hide();
+            return;
+        }
+        
+        const dob = new Date(dobVal);
+        const today = new Date();
+        
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+            age--;
+        }
+        
+        if (age < 14) {
+            $('#dob-warning').show();
+        } else {
+            $('#dob-warning').hide();
+        }
+    }
+    
+    $('#date_of_birth').on('change input', validateDOB);
+    validateDOB();
+
+    // Initialize Bootstrap tooltips if any
+    if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    }
+});
+
+function togglePasswordVisibility(fieldId) {
+    const field = document.getElementById(fieldId);
+    const icon = document.getElementById('toggle-icon-' + fieldId);
+    if (field && icon) {
+        if (field.type === 'password') {
+            field.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            field.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+}
+</script>
+{% endblock %}

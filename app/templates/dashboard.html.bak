@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Cluster RWA Facilities Management Software{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Dashboard</li>
+{% endblock %}
+
+{% block page_title %}RWA Overview{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════ ADMIN DASHBOARD ═══════════════════════════ -->
+{% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+
+<!-- ── Section 1: Cluster Details ── -->
+<div class="mb-3">
+    <h6 class="text-primary fw-bold mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-building-user me-2"></i>Cluster Details</h6>
+    <div class="row g-2">
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <a href="{{ url_for('masters.list_clusters') }}" class="text-decoration-none">
+            <div class="micro-kpi-card h-100" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.02) 100%); border-color: rgba(56, 189, 248, 0.25);">
+                <div class="micro-kpi-icon" style="background:rgba(56, 189, 248,.15);color:#0ea5e9;"><i class="fa-solid fa-building-flag fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label" style="color: #0ea5e9; font-weight: 700;">Default Cluster</div>
+                    <div class="micro-kpi-value text-truncate" style="max-width: 130px;" title="{{ default_cluster.name if default_cluster else 'None' }}">{{ default_cluster.name if default_cluster else 'None' }}</div>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <a href="{{ url_for('masters.list_clusters') }}" class="text-decoration-none">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(2,132,199,.1);color:#0284c7;"><i class="fa-solid fa-cubes fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Active Clusters</div>
+                    <div class="micro-kpi-value">{{ total_clusters }}</div>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <a href="{{ url_for('masters.list_flats') }}" class="text-decoration-none">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(16,185,129,.1);color:#10b981;"><i class="fa-solid fa-door-closed fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Total Flats</div>
+                    <div class="micro-kpi-value">{{ total_flats }}</div>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <a href="{{ url_for('masters.list_flats') }}" class="text-decoration-none">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(239,68,68,.1);color:#ef4444;"><i class="fa-solid fa-house-lock fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Occupied Flats</div>
+                    <div class="micro-kpi-value">{{ total_occupied_flats }}</div>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <a href="{{ url_for('masters.list_flats') }}" class="text-decoration-none">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(245,158,11,.1);color:#f59e0b;"><i class="fa-solid fa-house-circle-xmark fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Vacant Flats</div>
+                    <div class="micro-kpi-value">{{ vacant_flats }}</div>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <a href="{{ url_for('masters.list_residents') }}" class="text-decoration-none">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(139,92,246,.1);color:#8b5cf6;"><i class="fa-solid fa-user-tie fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Active Owners</div>
+                    <div class="micro-kpi-value">{{ total_active_owners }}</div>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <a href="{{ url_for('masters.list_residents') }}" class="text-decoration-none">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(16,185,129,.1);color:#10b981;"><i class="fa-solid fa-user-tag fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Active Tenants</div>
+                    <div class="micro-kpi-value">{{ total_active_tenants }}</div>
+                </div>
+            </div>
+            </a>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(59,130,246,.1);color:#3b82f6;"><i class="fa-solid fa-percent fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Occupancy (%)</div>
+                    <div class="micro-kpi-value">{{ "%.2f"|format(overall_occupancy_pct) }}%</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(14,165,233,.1);color:#0ea5e9;"><i class="fa-solid fa-house-user fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Owner Occupancy</div>
+                    <div class="micro-kpi-value">{{ "%.2f"|format(owner_occupancy_pct) }}%</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl col-md-3 col-sm-4 col-6">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(245,158,11,.1);color:#f59e0b;"><i class="fa-solid fa-house-chimney-user fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Tenant Occupancy</div>
+                    <div class="micro-kpi-value">{{ "%.2f"|format(tenant_occupancy_pct) }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Section 2: Facility Details ── -->
+<div class="mb-3">
+    <h6 class="text-primary fw-bold mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-dumbbell me-2"></i>Facility Details</h6>
+    <div class="row g-2">
+        <div class="col-xl-4 col-md-4 col-sm-6">
+            <div class="micro-kpi-card accent-green h-100">
+                <div class="micro-kpi-icon" style="background:rgba(16,185,129,.1);color:#10b981;"><i class="fa-solid fa-dumbbell fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Gym Today</div>
+                    <div class="micro-kpi-value">{{ today_gym_users }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-4 col-sm-6">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(2,132,199,.1);color:#0284c7;"><i class="fa-solid fa-house-chimney-window fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Club Today</div>
+                    <div class="micro-kpi-value">{{ today_club_users }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 col-md-4 col-sm-6">
+            <div class="micro-kpi-card h-100">
+                <div class="micro-kpi-icon" style="background:rgba(139,92,246,.1);color:#8b5cf6;"><i class="fa-solid fa-chess fa-xs"></i></div>
+                <div class="micro-kpi-body">
+                    <div class="micro-kpi-label">Indoor Games</div>
+                    <div class="micro-kpi-value">{{ today_indoor_users }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Layout: 75% Charts | 25% Quick Actions ── -->
+<div class="row g-3 mb-3">
+    <!-- LEFT: Charts (75% ≈ col-lg-9) -->
+    <div class="col-lg-9">
+        <!-- Chart Row 1 -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <div class="card glass-card p-3">
+                    <div class="dash-chart-title"><i class="fa-solid fa-chart-line fa-xs text-primary me-1"></i> Gym Trend (7 Days)</div>
+                    <div style="height:180px;"><canvas id="gymTrendChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card glass-card p-3">
+                    <div class="dash-chart-title"><i class="fa-solid fa-chart-bar fa-xs text-primary me-1"></i> Facility Usage</div>
+                    <div style="height:180px;"><canvas id="utilizationChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <!-- Chart Row 2 -->
+        <div class="row g-3">
+            <div class="col-md-7">
+                <div class="card glass-card p-3">
+                    <div class="dash-chart-title"><i class="fa-solid fa-building-user fa-xs text-primary me-1"></i> Tower-wise Occupancy</div>
+                    <div style="height:180px;"><canvas id="towerDensityChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card glass-card p-3">
+                    <div class="dash-chart-title"><i class="fa-solid fa-chart-pie fa-xs text-primary me-1"></i> Cluster Activity</div>
+                    <div style="height:180px;"><canvas id="clusterUsageChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Info Panel (25% ≈ col-lg-3) -->
+    <div class="col-lg-3">
+        <!-- Quick Actions -->
+        <div class="card glass-card p-3 mb-3">
+            <div class="dash-chart-title mb-2"><i class="fa-solid fa-bolt fa-xs text-warning me-1"></i> Quick Actions</div>
+            <div class="d-flex flex-column gap-2">
+                <a href="{{ url_for('bookings.create_booking') }}" class="btn btn-sm btn-primary fw-semibold" style="border-radius:8px; font-size:0.78rem;">
+                    <i class="fa-solid fa-plus me-1"></i> New Booking
+                </a>
+                <a href="{{ url_for('attendance.check_in_dashboard') }}" class="btn btn-sm btn-outline-success fw-semibold" style="border-radius:8px; font-size:0.78rem;">
+                    <i class="fa-solid fa-right-to-bracket me-1"></i> Check-In Desk
+                </a>
+                <a href="{{ url_for('masters.create_resident') }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius:8px; font-size:0.78rem;">
+                    <i class="fa-solid fa-user-plus me-1"></i> Register Resident
+                </a>
+                <a href="{{ url_for('reports.list_reports') }}" class="btn btn-sm btn-outline-secondary fw-semibold" style="border-radius:8px; font-size:0.78rem;">
+                    <i class="fa-solid fa-file-export me-1"></i> Run Report
+                </a>
+            </div>
+        </div>
+        <!-- Upcoming Events (Next 30 Days) -->
+        <div class="card glass-card p-3" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="dash-chart-title mb-2"><i class="fa-solid fa-calendar-days fa-xs text-primary me-1"></i> Upcoming Events</div>
+            <div class="d-flex flex-column gap-2" style="overflow-y: auto; flex: 1;">
+                {% for event in upcoming_events[:3] %}
+                <div class="p-2 border rounded" style="font-size: 0.78rem; background-color: rgba(255, 255, 255, 0.3);">
+                    <div class="fw-bold text-dark text-truncate" title="{{ event.event_name }}">{{ event.event_name }}</div>
+                    <div class="text-muted mb-1" style="font-size: 0.72rem;">
+                        <i class="fa-regular fa-clock fa-xs me-1"></i>{{ event.booking_date.strftime('%d %b') }}, {{ event.start_time.strftime('%H:%M') }}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-light text-dark border px-2 py-1"><i class="fa-solid fa-location-dot fa-xs text-danger me-1"></i>{{ event.facility.name }}</span>
+                        <span class="text-secondary fw-semibold" style="font-size: 0.7rem;">{{ event.resident.name }} ({{ event.resident.flat.flat_number }})</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-3" style="font-size: 0.75rem;">
+                    <i class="fa-regular fa-calendar-xmark me-1"></i> No events in next 30 days.
+                </div>
+                {% endfor %}
+                
+                {% if upcoming_events|length > 3 %}
+                <!-- Collapsible container for the rest of the events -->
+                <div class="collapse d-flex flex-column gap-2" id="more-events-collapse">
+                    {% for event in upcoming_events[3:] %}
+                    <div class="p-2 border rounded" style="font-size: 0.78rem; background-color: rgba(255, 255, 255, 0.3);">
+                        <div class="fw-bold text-dark text-truncate" title="{{ event.event_name }}">{{ event.event_name }}</div>
+                        <div class="text-muted mb-1" style="font-size: 0.72rem;">
+                            <i class="fa-regular fa-clock fa-xs me-1"></i>{{ event.booking_date.strftime('%d %b') }}, {{ event.start_time.strftime('%H:%M') }}
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-light text-dark border px-2 py-1"><i class="fa-solid fa-location-dot fa-xs text-danger me-1"></i>{{ event.facility.name }}</span>
+                            <span class="text-secondary fw-semibold" style="font-size: 0.7rem;">{{ event.resident.name }} ({{ event.resident.flat.flat_number }})</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <!-- Toggle Button -->
+                <button class="btn btn-xs btn-outline-primary w-100 fw-semibold mt-1" type="button" data-bs-toggle="collapse" data-bs-target="#more-events-collapse" aria-expanded="false" aria-controls="more-events-collapse" id="toggle-more-events" style="font-size: 0.72rem; border-radius: 6px; padding: 2px 0;">
+                    Show More ({{ upcoming_events|length - 3 }} more)
+                </button>
+                <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const collapseEl = document.getElementById('more-events-collapse');
+                    const toggleBtn = document.getElementById('toggle-more-events');
+                    if (collapseEl && toggleBtn) {
+                        collapseEl.addEventListener('shown.bs.collapse', function () {
+                            toggleBtn.textContent = 'Show Less';
+                        });
+                        collapseEl.addEventListener('hidden.bs.collapse', function () {
+                            toggleBtn.textContent = 'Show More ({{ upcoming_events|length - 3 }} more)';
+                        });
+                    }
+                });
+                </script>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Notice Board + System Snapshot Row ── -->
+<div class="row g-3 mb-3">
+    <!-- System Snapshot -->
+    <div class="col-lg-6">
+        <div class="card glass-card p-3 h-100">
+            <div class="dash-chart-title mb-2"><i class="fa-solid fa-table-cells fa-xs text-primary me-1"></i> System Snapshot</div>
+            <table class="table table-xls mb-0" style="font-size:0.75rem;">
+                <tbody>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2">Date</td><td class="py-1 px-2 fw-bold text-dark">{{ now.strftime('%d %b %Y') if now else '—' }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2">Total Residents</td><td class="py-1 px-2">{{ total_residents }} in {{ total_flats }} Flats ({{ total_towers }} Towers)</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2">Active / Pending Bookings</td><td class="py-1 px-2"><span class="text-success fw-bold">{{ active_bookings }}</span> / <span class="text-warning fw-bold">{{ upcoming_bookings }}</span></td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2">Today's Usage (Gym/Club/Indoor)</td><td class="py-1 px-2">{{ today_gym_users }} / {{ today_club_users }} / {{ today_indoor_users }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2">Owner Occupancy</td><td class="py-1 px-2">{{ "%.2f"|format(owner_occupancy_pct) }}%</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2">Tenant Occupancy</td><td class="py-1 px-2">{{ "%.2f"|format(tenant_occupancy_pct) }}%</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Notices -->
+    <div class="col-lg-6">
+        <div class="card glass-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="dash-chart-title mb-0"><i class="fa-solid fa-bullhorn fa-xs text-primary me-1"></i> Society Notices</div>
+                {% if current_user.role in ['SUPER ADMIN', 'admin'] %}
+                <a href="{{ url_for('main.create_notice') }}" class="btn btn-xs btn-outline-primary" style="font-size:0.7rem; border-radius:6px; padding:2px 8px;"><i class="fa-solid fa-plus me-1"></i>Post</a>
+                {% endif %}
+            </div>
+            <div class="notice-list">
+                {% for notice in notices[:3] %}
+                <div class="notice-item-compact">
+                    <div class="notice-title-compact">{{ notice.title }}</div>
+                    <div class="notice-meta-compact">
+                        <i class="fa-solid fa-user fa-xs me-1"></i>{{ notice.creator.username }}
+                        <span class="ms-2"><i class="fa-solid fa-calendar fa-xs me-1"></i>{{ notice.created_at.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <div class="notice-body-compact">{{ notice.content }}</div>
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted" style="font-size:0.8rem;"><i class="fa-solid fa-box-open me-1"></i> No notices posted yet.</div>
+                {% endfor %}
+                
+                {% if notices|length > 3 %}
+                <div class="collapse d-flex flex-column gap-2" id="more-admin-notices-collapse">
+                    {% for notice in notices[3:] %}
+                    <div class="notice-item-compact" style="margin-top: 10px;">
+                        <div class="notice-title-compact">{{ notice.title }}</div>
+                        <div class="notice-meta-compact">
+                            <i class="fa-solid fa-user fa-xs me-1"></i>{{ notice.creator.username }}
+                            <span class="ms-2"><i class="fa-solid fa-calendar fa-xs me-1"></i>{{ notice.created_at.strftime('%d %b %Y') }}</span>
+                        </div>
+                        <div class="notice-body-compact">{{ notice.content }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-xs btn-outline-primary w-100 fw-semibold mt-2" type="button" data-bs-toggle="collapse" data-bs-target="#more-admin-notices-collapse" aria-expanded="false" aria-controls="more-admin-notices-collapse" id="toggle-more-admin-notices" style="font-size: 0.72rem; border-radius: 6px; padding: 2px 0;">
+                    Show More ({{ notices|length - 3 }} more)
+                </button>
+                <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const collapseEl = document.getElementById('more-admin-notices-collapse');
+                    const toggleBtn = document.getElementById('toggle-more-admin-notices');
+                    if (collapseEl && toggleBtn) {
+                        collapseEl.addEventListener('shown.bs.collapse', function () {
+                            toggleBtn.textContent = 'Show Less';
+                        });
+                        collapseEl.addEventListener('hidden.bs.collapse', function () {
+                            toggleBtn.textContent = 'Show More ({{ notices|length - 3 }} more)';
+                        });
+                    }
+                });
+                </script>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Top 10 Facility Users Leaderboard ── -->
+<div class="row g-3 mb-3">
+    <div class="col-lg-12">
+        <div class="card glass-card p-3">
+            <div class="dash-chart-title mb-3 d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-trophy fa-xs text-warning me-1"></i> Top 10 Facility Users</span>
+                <span class="badge bg-primary rounded-pill">Ranked by Time Spent & Check-Ins</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.82rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-center" style="width: 60px;">Rank</th>
+                            <th>Resident Name</th>
+                            <th>Tower</th>
+                            <th>Flat</th>
+                            <th>Most Visited Facility</th>
+                            <th class="text-center">Total Check-Ins</th>
+                            <th class="text-center">Total Time Spent</th>
+                            <th class="text-end">Last Visit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in top_10_users %}
+                        <tr>
+                            <td class="text-center fw-bold text-primary">#{{ u.rank }}</td>
+                            <td class="fw-semibold">{{ u.name }}</td>
+                            <td>{{ u.tower }}</td>
+                            <td>{{ u.flat }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ u.most_visited_facility }}</span></td>
+                            <td class="text-center"><span class="badge bg-info text-dark rounded-pill px-2">{{ u.total_checkins }}</span></td>
+                            <td class="text-center fw-bold text-success">{{ u.total_time_spent }}</td>
+                            <td class="text-end text-muted" style="font-size: 0.75rem;">{{ u.last_visit }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center text-muted py-3">No facility usage data available.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- ═══════════════════════════ RESIDENT DASHBOARD ═══════════════════════════ -->
+<div class="row g-3 mb-3">
+    <!-- Profile card -->
+    <div class="col-lg-4">
+        <div class="card glass-card p-3 h-100">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                     style="width:46px;height:46px;font-size:1.2rem;font-weight:700;">
+                    {{ current_user.username[0].upper() }}
+                </div>
+                <div>
+                    <div class="fw-bold text-dark" style="font-size:0.9rem;">{{ current_user.username }}</div>
+                    <div class="text-muted" style="font-size:0.72rem;">Resident Account</div>
+                </div>
+            </div>
+            {% if current_user.resident %}
+            <table class="table table-xls mb-0">
+                <tbody>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2" style="font-size:0.72rem;">Name</td><td class="py-1 px-2" style="font-size:0.72rem;">{{ current_user.resident.name }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2" style="font-size:0.72rem;">Cluster</td><td class="py-1 px-2" style="font-size:0.72rem;">{{ current_user.resident.cluster.name }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2" style="font-size:0.72rem;">Tower</td><td class="py-1 px-2" style="font-size:0.72rem;">{{ current_user.resident.tower.name }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2" style="font-size:0.72rem;">Flat</td><td class="py-1 px-2" style="font-size:0.72rem;">{{ current_user.resident.flat.flat_number }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2" style="font-size:0.72rem;">Mobile</td><td class="py-1 px-2" style="font-size:0.72rem;">{{ current_user.resident.mobile }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2" style="font-size:0.72rem;">Email</td><td class="py-1 px-2" style="font-size:0.72rem; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ current_user.resident.email }}</td></tr>
+                    <tr><td class="text-secondary fw-semibold py-1 px-2" style="font-size:0.72rem;">Status</td>
+                        <td class="py-1 px-2" style="font-size:0.72rem;">
+                            {% if current_user.resident.status == 'Active' %}
+                            <span class="badge badge-custom badge-active" style="font-size:0.65rem; padding:2px 8px;">Active</span>
+                            {% else %}
+                            <span class="badge badge-custom badge-inactive" style="font-size:0.65rem; padding:2px 8px;">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            {% else %}
+            <div class="alert alert-warning small mb-0 py-2" style="font-size:0.78rem;">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> No resident profile linked. Contact admin.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Metrics + Actions -->
+    <div class="col-lg-8">
+        <div class="row g-2 mb-3">
+            <div class="col-sm-3">
+                <div class="micro-kpi-card">
+                    <div class="micro-kpi-icon" style="background:rgba(2,132,199,.1);color:#0284c7;"><i class="fa-solid fa-calendar-check fa-xs"></i></div>
+                    <div class="micro-kpi-body">
+                        <div class="micro-kpi-label">My Bookings</div>
+                        <div class="micro-kpi-value">{{ resident_bookings_count }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-3">
+                <div class="micro-kpi-card">
+                    <div class="micro-kpi-icon" style="background:rgba(16,185,129,.1);color:#10b981;"><i class="fa-solid fa-clipboard-user fa-xs"></i></div>
+                    <div class="micro-kpi-body">
+                        <div class="micro-kpi-label">Check-Ins</div>
+                        <div class="micro-kpi-value">{{ resident_attendance_count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Quick Actions -->
+        <div class="card glass-card p-3">
+            <div class="dash-chart-title mb-2"><i class="fa-solid fa-bolt fa-xs text-warning me-1"></i> Quick Actions</div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('bookings.create_booking') }}" class="btn btn-sm btn-primary fw-semibold" style="border-radius:8px;font-size:0.78rem;">
+                    <i class="fa-solid fa-plus me-1"></i> Book a Facility
+                </a>
+                <a href="{{ url_for('bookings.booking_calendar') }}" class="btn btn-sm btn-outline-primary fw-semibold" style="border-radius:8px;font-size:0.78rem;">
+                    <i class="fa-solid fa-calendar-days me-1"></i> Calendar
+                </a>
+                <a href="{{ url_for('attendance.list_attendance') }}" class="btn btn-sm btn-outline-secondary" style="border-radius:8px;font-size:0.78rem;">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i> Attendance History
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings Table for residents -->
+<div class="row g-3 mb-3">
+    <div class="col-lg-12">
+        <div class="card glass-card p-3">
+            <div class="dash-chart-title mb-2 d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-list-check fa-xs text-success me-1"></i> My Recent Bookings</span>
+                <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-sm btn-link text-decoration-none">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Facility</th>
+                            <th>Event Date</th>
+                            <th>Timing</th>
+                            <th>Status</th>
+                            <th>Receipt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in recent_resident_bookings %}
+                        <tr>
+                            <td class="fw-bold">#{{ b.id }}</td>
+                            <td>{{ b.facility.name }}</td>
+                            <td>{{ b.booking_date.strftime('%d %b %Y') }}</td>
+                            <td>{{ b.start_time.strftime('%H:%M') }} - {{ b.end_time.strftime('%H:%M') }}</td>
+                            <td>
+                                {% if b.status == 'Approved' %}
+                                <span class="badge bg-success rounded-pill px-2">Approved</span>
+                                {% elif b.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark rounded-pill px-2">Pending</span>
+                                {% else %}
+                                <span class="badge bg-danger rounded-pill px-2">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if b.status == 'Approved' %}
+                                <a href="{{ url_for('bookings.download_receipt', id=b.id) }}" class="btn btn-xs btn-outline-primary" style="padding: 0.1rem 0.4rem; font-size: 0.75rem;"><i class="fa-solid fa-file-pdf"></i></a>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-3 text-muted">No recent bookings found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notice Board for residents -->
+<div class="row g-3">
+    <div class="col-lg-12">
+        <div class="card glass-card p-3">
+            <div class="dash-chart-title mb-2"><i class="fa-solid fa-bullhorn fa-xs text-primary me-1"></i> Society Notices</div>
+            <div class="notice-list">
+                {% for notice in notices[:3] %}
+                <div class="notice-item-compact">
+                    <div class="notice-title-compact">{{ notice.title }}</div>
+                    <div class="notice-meta-compact"><i class="fa-solid fa-user fa-xs me-1"></i>{{ notice.creator.username }} &nbsp;<i class="fa-solid fa-calendar fa-xs me-1"></i>{{ notice.created_at.strftime('%d %b %Y') }}</div>
+                    <div class="notice-body-compact">{{ notice.content }}</div>
+                </div>
+                {% else %}
+                <div class="text-center py-3 text-muted" style="font-size:0.8rem;"><i class="fa-solid fa-box-open me-1"></i> No notices posted yet.</div>
+                {% endfor %}
+                
+                {% if notices|length > 3 %}
+                <div class="collapse d-flex flex-column gap-2" id="more-resident-notices-collapse">
+                    {% for notice in notices[3:] %}
+                    <div class="notice-item-compact" style="margin-top: 10px;">
+                        <div class="notice-title-compact">{{ notice.title }}</div>
+                        <div class="notice-meta-compact"><i class="fa-solid fa-user fa-xs me-1"></i>{{ notice.creator.username }} &nbsp;<i class="fa-solid fa-calendar fa-xs me-1"></i>{{ notice.created_at.strftime('%d %b %Y') }}</div>
+                        <div class="notice-body-compact">{{ notice.content }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="btn btn-xs btn-outline-primary w-100 fw-semibold mt-2" type="button" data-bs-toggle="collapse" data-bs-target="#more-resident-notices-collapse" aria-expanded="false" aria-controls="more-resident-notices-collapse" id="toggle-more-resident-notices" style="font-size: 0.72rem; border-radius: 6px; padding: 2px 0;">
+                    Show More ({{ notices|length - 3 }} more)
+                </button>
+                <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const collapseEl = document.getElementById('more-resident-notices-collapse');
+                    const toggleBtn = document.getElementById('toggle-more-resident-notices');
+                    if (collapseEl && toggleBtn) {
+                        collapseEl.addEventListener('shown.bs.collapse', function () {
+                            toggleBtn.textContent = 'Show Less';
+                        });
+                        collapseEl.addEventListener('hidden.bs.collapse', function () {
+                            toggleBtn.textContent = 'Show More ({{ notices|length - 3 }} more)';
+                        });
+                    }
+                });
+                </script>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% endblock %}

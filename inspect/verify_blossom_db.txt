@@ -1,0 +1,8 @@
+Blossom City verification:
+ - Clusters: 1
+ - Towers: 11
+ - Flats: 1016
+ - Users: 2
+ - Facilities: 1
+    * User: Username=ranishinfotech_2, Role=SUPER ADMIN
+    * User: Username=9876543210_2, Role=users

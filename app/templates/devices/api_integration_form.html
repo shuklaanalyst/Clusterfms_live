@@ -1,0 +1,1026 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Smart Attendance Integration{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Device Integration</li>
+<li class="breadcrumb-custom-item active"><a href="{{ url_for('devices.api_integration') }}">API Integration</a></li>
+<li class="breadcrumb-custom-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<style>
+    .workspace-container {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+    .workspace-header {
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 20px 24px;
+    }
+    .workspace-body {
+        padding: 24px;
+    }
+    .method-select {
+        max-width: 120px;
+        font-weight: 700;
+        border-radius: 8px 0 0 8px !important;
+        border-right: none;
+    }
+    .url-input {
+        border-radius: 0 8px 8px 0 !important;
+    }
+    .method-POST { color: #ff9900; }
+    .method-GET { color: #00c853; }
+    .method-PUT { color: #0091ea; }
+    .method-DELETE { color: #d50000; }
+    .method-PATCH { color: #aa00ff; }
+    
+    .nav-tabs-postman {
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 20px;
+    }
+    .nav-tabs-postman .nav-link {
+        border: none;
+        color: #64748b;
+        font-weight: 600;
+        padding: 10px 16px;
+        position: relative;
+        border-radius: 0;
+        font-size: 0.85rem;
+    }
+    .nav-tabs-postman .nav-link:hover {
+        color: #0f172a;
+        background: transparent;
+    }
+    .nav-tabs-postman .nav-link.active {
+        color: var(--primary, #3b82f6);
+        background: transparent;
+    }
+    .nav-tabs-postman .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background-color: var(--primary, #3b82f6);
+    }
+    .key-value-row input {
+        font-family: var(--bs-font-monospace);
+        font-size: 0.8rem;
+        border-radius: 4px;
+    }
+    .key-value-header {
+        font-weight: 600;
+        color: #475569;
+        font-size: 0.8rem;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e2e8f0;
+        margin-bottom: 10px;
+    }
+    .pane-title {
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #1e293b;
+        margin-bottom: 15px;
+    }
+    .form-label-custom {
+        font-weight: 600;
+        font-size: 0.78rem;
+        color: #475569;
+        margin-bottom: 6px;
+        display: block;
+    }
+    .help-tooltip {
+        color: #94a3b8;
+        cursor: pointer;
+        margin-left: 4px;
+    }
+    .help-tooltip:hover {
+        color: #475569;
+    }
+    .response-pane {
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px;
+        min-height: 200px;
+    }
+    .response-header-meta {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b;
+    }
+    .response-status-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 2px 8px;
+    }
+    .status-2xx { background-color: #dcfce7; color: #15803d; }
+    .status-4xx { background-color: #fee2e2; color: #b91c1c; }
+    .status-5xx { background-color: #ffedd5; color: #c2410c; }
+    
+    .code-editor {
+        font-family: var(--bs-font-monospace);
+        font-size: 0.8rem;
+        background-color: #f8fafc;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        line-height: 1.4;
+    }
+    .code-editor:focus {
+        background-color: #ffffff;
+    }
+</style>
+
+<div class="row justify-content-center">
+    <div class="col-12">
+        <div class="workspace-container">
+            <form method="POST" id="api-profile-form" onsubmit="return handleFormSubmit()">
+                <!-- CSRF Token -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Hidden inputs to submit compiled JSON values -->
+                <textarea class="d-none" id="headers" name="headers"></textarea>
+                <textarea class="d-none" id="auth_credentials" name="auth_credentials"></textarea>
+                <textarea class="d-none" id="request_mapping" name="request_mapping"></textarea>
+                <textarea class="d-none" id="response_mapping" name="response_mapping"></textarea>
+                <textarea class="d-none" id="endpoints" name="endpoints"></textarea>
+
+                <!-- Workspace Header: General Metadata -->
+                <div class="workspace-header">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-gears text-primary fs-4"></i>
+                            <h5 class="fw-bold mb-0 text-dark">Custom API Connection Builder</h5>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-light text-secondary border px-2.5 py-1">Mode: SaaS Safe</span>
+                            <span class="badge bg-light text-secondary border px-2.5 py-1">Driver: requests-engine</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3">
+                        <!-- Profile Name -->
+                        <div class="col-md-4">
+                            <label for="name" class="form-label-custom">Profile Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-custom" id="name" name="name" value="{{ integration.name if integration else '' }}" required placeholder="e.g. ZKTeco Inbound Logger">
+                        </div>
+                        
+                        <!-- Connection Protocol -->
+                        <div class="col-md-3">
+                            <label for="protocol" class="form-label-custom">Protocol / Interface <span class="text-danger">*</span></label>
+                            <select class="form-select form-control-custom" id="protocol" name="protocol" required onchange="handleProtocolChange()">
+                                {% for p in protocols %}
+                                <option value="{{ p }}" {% if integration and integration.protocol == p %}selected{% endif %}>{{ p }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Operational Environment -->
+                        <div class="col-md-3">
+                            <label for="environment" class="form-label-custom">Profile Environment</label>
+                            <select class="form-select form-control-custom" id="environment" name="environment">
+                                {% for e in environments %}
+                                <option value="{{ e }}" {% if integration and integration.environment == e %}selected{% endif %}>{{ e }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Target Tenant (Developer Only) -->
+                        <div class="col-md-2">
+                            {% if is_developer %}
+                            <label for="tenant_id" class="form-label-custom">Target Tenant <span class="text-danger">*</span></label>
+                            <select class="form-select form-control-custom" id="tenant_id" name="tenant_id" required>
+                                <option value="">-- Tenant --</option>
+                                {% for t in tenants %}
+                                <option value="{{ t.id }}" {% if integration and integration.tenant_id == t.id %}selected{% endif %}>{{ t.name }}</option>
+                                {% endfor %}
+                            </select>
+                            {% else %}
+                            <label class="form-label-custom">Scope</label>
+                            <input type="text" class="form-control form-control-custom bg-light" value="Tenant Isolated" readonly>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Workspace Body -->
+                <div class="workspace-body">
+                    
+                    <!-- URL & Method Bar -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <label for="base_url" class="form-label-custom">Target Base Endpoint URL <i class="fa-solid fa-circle-question help-tooltip" title="Base URL for outbound device actions (e.g. commands, templates, polling). Optional for Webhooks."></i></label>
+                            <div class="input-group shadow-sm">
+                                <select class="form-select method-select text-center" id="http_method" name="http_method" onchange="styleMethodSelect()">
+                                    <option value="POST" class="fw-bold" {% if integration and integration.http_method == 'POST' %}selected{% endif %}>POST</option>
+                                    <option value="GET" class="fw-bold" {% if integration and integration.http_method == 'GET' %}selected{% endif %}>GET</option>
+                                    <option value="PUT" class="fw-bold" {% if integration and integration.http_method == 'PUT' %}selected{% endif %}>PUT</option>
+                                    <option value="PATCH" class="fw-bold" {% if integration and integration.http_method == 'PATCH' %}selected{% endif %}>PATCH</option>
+                                    <option value="DELETE" class="fw-bold" {% if integration and integration.http_method == 'DELETE' %}selected{% endif %}>DELETE</option>
+                                </select>
+                                <input type="text" class="form-control url-input" id="base_url" name="base_url" value="{{ integration.base_url if integration else '' }}" placeholder="https://api.devicecloud.com/v1/devices" oninput="parseBaseUrlParams()">
+                                <button type="button" class="btn btn-outline-primary fw-bold px-4" onclick="triggerTestConnection()">
+                                    <i class="fa-solid fa-paper-plane me-1.5"></i> Test Connection
+                                </button>
+                            </div>
+                            <small class="text-muted mt-1 d-block">Outbound requests will execute using this endpoint URL.</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Left Layout: Workspace Configuration Tabs -->
+                        <div class="col-lg-7">
+                            <ul class="nav nav-tabs nav-tabs-postman" id="postmanTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="params-tab" data-bs-toggle="tab" data-bs-target="#params" type="button" role="tab" aria-controls="params" aria-selected="true">
+                                        <i class="fa-solid fa-square-poll-horizontal me-1"></i> Params
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="auth-tab" data-bs-toggle="tab" data-bs-target="#auth" type="button" role="tab" aria-controls="auth" aria-selected="false">
+                                        <i class="fa-solid fa-lock me-1"></i> Authorization
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="headers-tab" data-bs-toggle="tab" data-bs-target="#headers-pane" type="button" role="tab" aria-controls="headers-pane" aria-selected="false">
+                                        <i class="fa-solid fa-list me-1"></i> Headers
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="body-tab" data-bs-toggle="tab" data-bs-target="#body-pane" type="button" role="tab" aria-controls="body-pane" aria-selected="false">
+                                        <i class="fa-solid fa-file-code me-1"></i> Body
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="mapping-tab" data-bs-toggle="tab" data-bs-target="#mapping" type="button" role="tab" aria-controls="mapping" aria-selected="false">
+                                        <i class="fa-solid fa-network-wired me-1"></i> Schema &amp; Parser
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="settings-tab" data-bs-toggle="tab" data-bs-target="#settings-pane" type="button" role="tab" aria-controls="settings-pane" aria-selected="false">
+                                        <i class="fa-solid fa-gears me-1"></i> Policies
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content" id="postmanTabsContent">
+                                <!-- 1. Params Tab -->
+                                <div class="tab-pane fade show active" id="params" role="tabpanel" aria-labelledby="params-tab">
+                                    <div class="pane-title">Query Parameters</div>
+                                    <div class="row key-value-header g-2">
+                                        <div class="col-5">Parameter Key</div>
+                                        <div class="col-6">Value</div>
+                                        <div class="col-1"></div>
+                                    </div>
+                                    <div id="query-params-container" class="d-flex flex-column gap-2 mb-3">
+                                        <!-- Dynamic Key-Value Rows -->
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addQueryParamRow()">
+                                        <i class="fa-solid fa-plus me-1"></i> Add Query Param
+                                    </button>
+
+                                    <div class="pane-title mt-4">Path Variables</div>
+                                    <div class="row key-value-header g-2">
+                                        <div class="col-5">Variable Key</div>
+                                        <div class="col-6">Value (substituted in endpoint URL)</div>
+                                        <div class="col-1"></div>
+                                    </div>
+                                    <div id="path-params-container" class="d-flex flex-column gap-2 mb-3">
+                                        <!-- Dynamic Path Variable Rows -->
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addPathParamRow()">
+                                        <i class="fa-solid fa-plus me-1"></i> Add Path Variable
+                                    </button>
+                                </div>
+
+                                <!-- 2. Authorization Tab -->
+                                <div class="tab-pane fade" id="auth" role="tabpanel" aria-labelledby="auth-tab">
+                                    <div class="pane-title">Authorization Setup</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-5">
+                                            <label for="auth_type_select" class="form-label-custom">Auth Type</label>
+                                            <select class="form-select form-control-custom" id="auth_type_select" name="auth_type" onchange="renderAuthInputs()">
+                                                {% for a in auth_types %}
+                                                <option value="{{ a }}">{{ a }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="col-md-7 border-start ps-3" id="auth-credentials-inputs">
+                                            <!-- Dynamic Credentials inputs based on select -->
+                                            <div class="text-muted small">No authorization required.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Headers Tab -->
+                                <div class="tab-pane fade" id="headers-pane" role="tabpanel" aria-labelledby="headers-tab">
+                                    <div class="pane-title">HTTP Request Headers</div>
+                                    <div class="row key-value-header g-2">
+                                        <div class="col-5">Header Key</div>
+                                        <div class="col-6">Header Value</div>
+                                        <div class="col-1"></div>
+                                    </div>
+                                    <div id="headers-container" class="d-flex flex-column gap-2 mb-3">
+                                        <!-- Dynamic Headers -->
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addHeaderRow()">
+                                        <i class="fa-solid fa-plus me-1"></i> Add Header
+                                    </button>
+                                </div>
+
+                                <!-- 4. Body Tab -->
+                                <div class="tab-pane fade" id="body-pane" role="tabpanel" aria-labelledby="body-tab">
+                                    <div class="pane-title">Request Body Configuration</div>
+                                    <div class="mb-3">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="body_type" id="body_none" value="none" checked onchange="toggleBodyInputs()">
+                                            <label class="form-check-label" for="body_none">none</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="body_type" id="body_json" value="json" onchange="toggleBodyInputs()">
+                                            <label class="form-check-label" for="body_json">raw (application/json)</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="body_type" id="body_urlencoded" value="urlencoded" onchange="toggleBodyInputs()">
+                                            <label class="form-check-label" for="body_urlencoded">x-www-form-urlencoded</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="body_type" id="body_xml" value="xml" onchange="toggleBodyInputs()">
+                                            <label class="form-check-label" for="body_xml">raw (text/xml)</label>
+                                        </div>
+                                    </div>
+
+                                    <div id="body-content-group" style="display: none;">
+                                        <label for="body_raw" class="form-label-custom">Request Body Template</label>
+                                        <textarea class="form-control code-editor p-3" id="body_raw" rows="8" placeholder='{\n  "device_id": "{device_id}",\n  "timestamp": "{timestamp}"\n}'></textarea>
+                                        <small class="text-muted d-block mt-1">Supports placeholder parameters like <code>{device_id}</code>, <code>{serial_no}</code>, and <code>{timestamp}</code>.</small>
+                                    </div>
+                                    <div id="body-none-msg" class="text-muted py-4 text-center border rounded-3 bg-light-subtle">
+                                        This request does not send a body payload.
+                                    </div>
+                                </div>
+
+                                <!-- 5. Schema & Parser Tab -->
+                                <div class="tab-pane fade" id="mapping" role="tabpanel" aria-labelledby="mapping-tab">
+                                    <div class="pane-title">SaaS Attendance Webhook Mappings</div>
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-6">
+                                            <label for="serial_no_path" class="form-label-custom">Serial Number Key Path <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-custom" id="serial_no_path" value="serial_no" placeholder="e.g. device_info.serial_no">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="resident_id_path" class="form-label-custom">Resident ID Key Path <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-custom" id="resident_id_path" value="resident_id" placeholder="e.g. data.user_id">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="facility_id_path" class="form-label-custom">Facility ID Key Path <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-custom" id="facility_id_path" value="facility_id" placeholder="e.g. data.door_id">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="action_path" class="form-label-custom">Action/Direction Key Path <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-custom" id="action_path" value="action" placeholder="e.g. data.direction">
+                                        </div>
+                                    </div>
+
+                                    <div class="pane-title"><i class="fa-brands fa-python text-success me-1"></i> Custom Python Parser Script (Advanced)</div>
+                                    <textarea class="form-control code-editor p-3" id="custom_parser_code" name="custom_parser_code" rows="8" placeholder="# Optional custom parser code overrides basic schema mappings:
+# result['serial_no'] = payload.get('device_sn')
+# result['resident_val'] = payload.get('uid')
+# result['facility_val'] = payload.get('door_name')
+# result['is_checkout'] = payload.get('direction') == 'exit'">{{ integration.custom_parser_code if integration and integration.custom_parser_code else '' }}</textarea>
+                                    <small class="text-muted d-block mt-1">Python dictionary <code>payload</code> contains the incoming raw payload. Output mapped properties to <code>result</code> dictionary keys.</small>
+
+                                    <div class="pane-title mt-4">Response Mapping Config</div>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="success_status_code" class="form-label-custom">Success Status Code (HTTP)</label>
+                                            <input type="number" class="form-control form-control-custom" id="success_status_code" value="200">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="success_status_msg" class="form-label-custom">Success Response Body Text</label>
+                                            <input type="text" class="form-control form-control-custom" id="success_status_msg" value="success" placeholder="e.g. OK, success">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 6. Policies Tab -->
+                                <div class="tab-pane fade" id="settings-pane" role="tabpanel" aria-labelledby="settings-tab">
+                                    <div class="pane-title">Connection Policies &amp; Parameters</div>
+                                    
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-4">
+                                            <label for="timeout_secs" class="form-label-custom">Timeout Duration (seconds)</label>
+                                            <input type="number" class="form-control form-control-custom" id="timeout_secs" name="timeout_secs" value="{{ integration.timeout_secs if integration else 10 }}" min="1" max="120">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="retry_limit" class="form-label-custom">Retry Limit on Fail</label>
+                                            <input type="number" class="form-control form-control-custom" id="retry_limit" name="retry_limit" value="{{ integration.retry_limit if integration else 3 }}" min="0" max="10">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="api_version" class="form-label-custom">Profile API Version</label>
+                                            <input type="text" class="form-control form-control-custom" id="api_version" name="api_version" value="{{ integration.api_version if integration else 'v1' }}" placeholder="e.g. v1">
+                                        </div>
+                                    </div>
+
+                                    <div class="pane-title">Security &amp; Reusable Settings</div>
+                                    
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="ssl_verify" checked>
+                                        <label class="form-check-label fw-semibold text-dark fs-7.5" for="ssl_verify">Verify SSL Certificates (TLS Protection)</label>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="save_as_template">
+                                        <label class="form-check-label fw-semibold text-dark fs-7.5" for="save_as_template">Mark as Reusable Profile Template</label>
+                                    </div>
+
+                                    <div class="pane-title mt-4">Device-Specific Parameters</div>
+                                    <div class="row key-value-header g-2">
+                                        <div class="col-5">Parameter Name</div>
+                                        <div class="col-6">Default Value</div>
+                                        <div class="col-1"></div>
+                                    </div>
+                                    <div id="device-params-container" class="d-flex flex-column gap-2 mb-3">
+                                        <!-- Dynamic Device Parameters -->
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addDeviceParamRow()">
+                                        <i class="fa-solid fa-plus me-1"></i> Add Parameter
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Layout: Live Connection Tester Panel -->
+                        <div class="col-lg-5">
+                            <div class="response-pane d-flex flex-column h-100 shadow-sm border border-light-subtle">
+                                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                                    <span class="fw-bold text-dark"><i class="fa-solid fa-vial text-info me-1.5"></i> Connection Tester</span>
+                                    <span class="response-header-meta" id="test-meta-stats">Response: None</span>
+                                </div>
+
+                                <div class="flex-grow-1 d-flex flex-column" id="tester-viewport">
+                                    <!-- Initial placeholder -->
+                                    <div class="text-center text-muted my-auto py-5" id="tester-placeholder">
+                                        <i class="fa-solid fa-reply-all fs-1 opacity-20 mb-3"></i>
+                                        <h6>Ready to Test</h6>
+                                        <p class="small text-secondary mb-0">Fill endpoint details and click "Test Connection" to execute a live test.</p>
+                                    </div>
+
+                                    <!-- Loading Spinner -->
+                                    <div class="text-center my-auto py-5" id="tester-loader" style="display: none;">
+                                        <div class="spinner-border text-primary mb-3" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                        <h6>Executing Connection Test...</h6>
+                                        <p class="small text-secondary mb-0">Sending outbound request payload...</p>
+                                    </div>
+
+                                    <!-- Results Container -->
+                                    <div id="tester-results" class="d-flex flex-column flex-grow-1" style="display: none !important;">
+                                        <div class="d-flex align-items-center justify-content-between mb-3 bg-light p-2.5 rounded-2 border">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="fw-bold text-secondary fs-7">Status:</span>
+                                                <span class="response-status-badge status-2xx" id="res-status-badge">200 OK</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <span class="response-header-meta"><i class="fa-solid fa-clock me-1"></i>Time: <strong class="text-dark" id="res-time-val">45 ms</strong></span>
+                                                <span class="response-header-meta"><i class="fa-solid fa-weight-hanging me-1"></i>Size: <strong class="text-dark" id="res-size-val">120 B</strong></span>
+                                            </div>
+                                        </div>
+
+                                        <label class="form-label-custom">Response Body</label>
+                                        <pre class="code-editor p-3 mb-3 bg-dark text-white font-monospace text-wrap" id="res-body-val" style="max-height: 280px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; font-size: 0.78rem;"></pre>
+
+                                        <label class="form-label-custom">Response Headers</label>
+                                        <div class="table-responsive border rounded-3 bg-white" style="max-height: 180px;">
+                                            <table class="table table-sm table-striped align-middle m-0 fs-7.5">
+                                                <tbody id="res-headers-table">
+                                                    <!-- Dynamic Response Headers -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Action Buttons -->
+                <div class="workspace-body border-top bg-light-subtle d-flex gap-2 justify-content-end p-4">
+                    <a href="{{ url_for('devices.api_integration') }}" class="btn btn-light border px-4 py-2 fw-semibold" style="border-radius: 8px;">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 8px; background-color: var(--primary);">Save API Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Global variable holds details loaded from server
+    let initialHeaders = {};
+    let initialCredentials = {};
+    let initialRequestMapping = {};
+    let initialResponseMapping = {};
+    let initialEndpoints = {};
+
+    try {
+        {% if integration %}
+            initialHeaders = JSON.parse(decodeURIComponent("{{ (integration.headers or '{}') | urlencode }}"));
+            initialCredentials = JSON.parse(decodeURIComponent("{{ (integration.auth_credentials or '{}') | urlencode }}"));
+            initialRequestMapping = JSON.parse(decodeURIComponent("{{ (integration.request_mapping or '{}') | urlencode }}"));
+            initialResponseMapping = JSON.parse(decodeURIComponent("{{ (integration.response_mapping or '{}') | urlencode }}"));
+            initialEndpoints = JSON.parse(decodeURIComponent("{{ (integration.endpoints or '{}') | urlencode }}"));
+        {% else %}
+            initialHeaders = {"Content-Type": "application/json", "Accept": "application/json"};
+            initialCredentials = {};
+            initialRequestMapping = {"serial_no_path": "serial_no", "resident_id_path": "resident_id", "facility_id_path": "facility_id", "action_path": "action"};
+            initialResponseMapping = {"success_status_code": 200, "success_status_msg": "success"};
+            initialEndpoints = {};
+        {% endif %}
+    } catch(err) {
+        console.error("Failed to parse initial configuration JSON properties:", err);
+    }
+
+    // Methods Select Style Function
+    function styleMethodSelect() {
+        const select = document.getElementById('http_method');
+        select.className = 'form-select method-select text-center fw-bold method-' + select.value;
+    }
+
+    // Protocol Change Group Config
+    function handleProtocolChange() {
+        const protocol = document.getElementById('protocol').value;
+        const urlInput = document.getElementById('base_url');
+        if (protocol === 'Webhook') {
+            urlInput.placeholder = "Webhook receiving endpoint URL (Optional for incoming integrations)";
+        } else {
+            urlInput.placeholder = "e.g. http://192.168.1.150:8080/api/v1/auth";
+        }
+    }
+
+    // Grid row builder functions
+    function createRowElement(key, val, containerId, placeholderKey, placeholderVal) {
+        const div = document.createElement('div');
+        div.className = 'row key-value-row g-2 align-items-center';
+        // Add oninput sync for query params container
+        const syncAttr = containerId === 'query-params-container' ? ' oninput="syncQueryParamsToUrl()"' : '';
+        div.innerHTML = `
+            <div class="col-5">
+                <input type="text" class="form-control form-control-sm item-key" value="${key || ''}" placeholder="${placeholderKey}"${syncAttr}>
+            </div>
+            <div class="col-6">
+                <input type="text" class="form-control form-control-sm item-val" value="${val || ''}" placeholder="${placeholderVal}"${syncAttr}>
+            </div>
+            <div class="col-1 text-center">
+                <button type="button" class="btn btn-sm btn-outline-danger p-1" onclick="this.parentElement.parentElement.remove(); syncQueryParamsToUrl();" style="border-radius: 4px; line-height: 1;">
+                    <i class="fa-solid fa-trash fs-8"></i>
+                </button>
+            </div>
+        `;
+        document.getElementById(containerId).appendChild(div);
+    }
+
+    // Add query params row
+    function addQueryParamRow(key = '', val = '') {
+        createRowElement(key, val, 'query-params-container', 'e.g. deviceId', 'e.g. D101');
+    }
+
+    // Sync query param rows → base_url field
+    function syncQueryParamsToUrl() {
+        const urlInput = document.getElementById('base_url');
+        let baseUrl = urlInput.value.split('?')[0] || '';
+        const params = [];
+        const rows = document.getElementById('query-params-container').querySelectorAll('.key-value-row');
+        rows.forEach(r => {
+            const key = r.querySelector('.item-key').value.trim();
+            const val = r.querySelector('.item-val').value.trim();
+            if (key) params.push(`${encodeURIComponent(key)}=${encodeURIComponent(val)}`);
+        });
+        urlInput.value = params.length > 0 ? baseUrl + '?' + params.join('&') : baseUrl;
+    }
+
+    // Parse base_url → populate query param rows
+    function parseBaseUrlParams() {
+        const urlInput = document.getElementById('base_url').value;
+        const qIndex = urlInput.indexOf('?');
+        if (qIndex === -1) return;
+        const qString = urlInput.substring(qIndex + 1);
+        const searchParams = new URLSearchParams(qString);
+        const container = document.getElementById('query-params-container');
+        container.innerHTML = '';
+        let count = 0;
+        searchParams.forEach((value, key) => { addQueryParamRow(key, value); count++; });
+        if (count === 0) addQueryParamRow();
+    }
+
+    // Add path variables row
+    function addPathParamRow(key = '', val = '') {
+        createRowElement(key, val, 'path-params-container', 'e.g. id', 'e.g. 42');
+    }
+
+    // Add Headers row
+    function addHeaderRow(key = '', val = '') {
+        createRowElement(key, val, 'headers-container', 'e.g. Authorization', 'e.g. Bearer xyz');
+    }
+
+    // Add device specific parameter row
+    function addDeviceParamRow(key = '', val = '') {
+        createRowElement(key, val, 'device-params-container', 'e.g. port', 'e.g. 5005');
+    }
+
+    // Auth Inputs Toggle Layout
+    function renderAuthInputs() {
+        const type = document.getElementById('auth_type_select').value;
+        const container = document.getElementById('auth-credentials-inputs');
+        container.innerHTML = '';
+
+        if (type === 'None') {
+            container.innerHTML = '<div class="text-muted small">No authorization required for this connection profile.</div>';
+        } else if (type === 'Basic Auth') {
+            container.innerHTML = `
+                <div class="row g-2">
+                    <div class="col-12">
+                        <label class="form-label-custom">Username</label>
+                        <input type="text" class="form-control form-control-sm" id="auth_username" value="${initialCredentials.username || ''}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-custom">Password</label>
+                        <input type="password" class="form-control form-control-sm" id="auth_password" value="${initialCredentials.password || ''}">
+                    </div>
+                </div>
+            `;
+        } else if (type === 'Bearer Token') {
+            container.innerHTML = `
+                <div class="col-12">
+                    <label class="form-label-custom">Token String</label>
+                    <input type="text" class="form-control form-control-sm font-monospace" id="auth_token" value="${initialCredentials.token || ''}" placeholder="eyJhbGciOi...">
+                </div>
+            `;
+        } else if (type === 'API Key') {
+            container.innerHTML = `
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label class="form-label-custom">Key Label Name</label>
+                        <input type="text" class="form-control form-control-sm" id="auth_key_name" value="${initialCredentials.key_name || 'X-API-Key'}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-custom">Key Value</label>
+                        <input type="text" class="form-control form-control-sm font-monospace" id="auth_key_val" value="${initialCredentials.key_value || ''}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label-custom">Key Location</label>
+                        <select class="form-select form-select-sm" id="auth_key_location">
+                            <option value="Header" ${initialCredentials.location === 'Header' ? 'selected' : ''}>HTTP Header</option>
+                            <option value="Query" ${initialCredentials.location === 'Query' ? 'selected' : ''}>Query Param</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+        } else if (type === 'OAuth2') {
+            container.innerHTML = `
+                <div class="row g-2">
+                    <div class="col-12">
+                        <label class="form-label-custom">Access Token URL</label>
+                        <input type="text" class="form-control form-control-sm" id="auth_oauth_url" value="${initialCredentials.oauth_url || ''}" placeholder="https://auth.server.com/oauth/token">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-custom">Client ID</label>
+                        <input type="text" class="form-control form-control-sm" id="auth_client_id" value="${initialCredentials.client_id || ''}">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label-custom">Client Secret</label>
+                        <input type="password" class="form-control form-control-sm" id="auth_client_secret" value="${initialCredentials.client_secret || ''}">
+                    </div>
+                </div>
+            `;
+        } else if (type === 'Custom') {
+            container.innerHTML = `
+                <div class="col-12">
+                    <label class="form-label-custom">Custom Authentication Payload (JSON)</label>
+                    <textarea class="form-control code-editor p-2" id="auth_custom_json" rows="3" placeholder='{"auth_header": "CustomToken xx"}'>${JSON.stringify(initialCredentials.custom_payload || {})}</textarea>
+                </div>
+            `;
+        }
+    }
+
+    // Toggle body type inputs
+    function toggleBodyInputs() {
+        const bodyType = document.querySelector('input[name="body_type"]:checked').value;
+        const contentGroup = document.getElementById('body-content-group');
+        const noneMsg = document.getElementById('body-none-msg');
+        
+        if (bodyType === 'none') {
+            contentGroup.style.display = 'none';
+            noneMsg.style.display = 'block';
+        } else {
+            contentGroup.style.display = 'block';
+            noneMsg.style.display = 'none';
+            
+            // Set content type helper placeholders
+            const textarea = document.getElementById('body_raw');
+            if (bodyType === 'json' && !textarea.value) {
+                textarea.value = '{\n  "serial_no": "{serial_no}",\n  "resident_id": "{resident_id}",\n  "facility_id": "{facility_id}",\n  "action": "{action}"\n}';
+            } else if (bodyType === 'xml' && !textarea.value) {
+                textarea.value = '<?xml version="1.0" encoding="UTF-8"?>\n<request>\n  <device_sn>{serial_no}</device_sn>\n  <uid>{resident_id}</uid>\n</request>';
+            }
+        }
+    }
+
+    // Compile rows from dynamic elements into an object
+    function compileContainerRows(containerId) {
+        const data = {};
+        const rows = document.getElementById(containerId).querySelectorAll('.key-value-row');
+        rows.forEach(r => {
+            const key = r.querySelector('.item-key').value.trim();
+            const val = r.querySelector('.item-val').value.trim();
+            if (key) {
+                data[key] = val;
+            }
+        });
+        return data;
+    }
+
+    // Gather and compile auth credentials based on chosen type
+    function compileAuthCredentials() {
+        const type = document.getElementById('auth_type_select').value;
+        const data = {};
+        if (type === 'Basic Auth') {
+            data.username = document.getElementById('auth_username')?.value || '';
+            data.password = document.getElementById('auth_password')?.value || '';
+        } else if (type === 'Bearer Token') {
+            data.token = document.getElementById('auth_token')?.value || '';
+        } else if (type === 'API Key') {
+            data.key_name = document.getElementById('auth_key_name')?.value || '';
+            data.key_value = document.getElementById('auth_key_val')?.value || '';
+            data.location = document.getElementById('auth_key_location')?.value || '';
+        } else if (type === 'OAuth2') {
+            data.oauth_url = document.getElementById('auth_oauth_url')?.value || '';
+            data.client_id = document.getElementById('auth_client_id')?.value || '';
+            data.client_secret = document.getElementById('auth_client_secret')?.value || '';
+        } else if (type === 'Custom') {
+            try {
+                data.custom_payload = JSON.parse(document.getElementById('auth_custom_json')?.value || '{}');
+            } catch(e) {
+                data.custom_payload = {};
+            }
+        }
+        return data;
+    }
+
+    // Test Connection Trigger (AJAX to /api-tester/send)
+    function triggerTestConnection() {
+        const url = document.getElementById('base_url').value.trim();
+        if (!url) {
+            alert('Please enter a valid Endpoint URL in the URL builder to run connection test.');
+            return;
+        }
+
+        // Show loader, hide results/placeholder
+        document.getElementById('tester-placeholder').style.display = 'none';
+        document.getElementById('tester-results').setAttribute('style', 'display: none !important;');
+        document.getElementById('tester-loader').style.display = 'block';
+
+        // Gather headers, params, body
+        const method = document.getElementById('http_method').value;
+        const headers = compileContainerRows('headers-container');
+        const queryParams = compileContainerRows('query-params-container');
+        
+        // Build final test URL with query parameters appended
+        let finalUrl = url;
+        const paramKeys = Object.keys(queryParams);
+        if (paramKeys.length > 0) {
+            try {
+                let parsedUrl = url;
+                if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                    parsedUrl = 'http://' + url;
+                }
+                const urlObj = new URL(parsedUrl);
+                paramKeys.forEach(k => urlObj.searchParams.append(k, queryParams[k]));
+                finalUrl = urlObj.toString();
+                if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                    // Restore original protocol-relative URL if it was entered that way
+                    finalUrl = finalUrl.replace('http://', '');
+                }
+            } catch (e) {
+                // Fallback to manual string concatenation if URL parsing fails
+                const queryStr = paramKeys.map(k => `${encodeURIComponent(k)}=${encodeURIComponent(queryParams[k])}`).join('&');
+                finalUrl = url + (url.includes('?') ? '&' : '?') + queryStr;
+            }
+        }
+
+        // Auth Header inject if configured
+        const authType = document.getElementById('auth_type_select').value;
+        const authData = compileAuthCredentials();
+        if (authType === 'Bearer Token' && authData.token) {
+            headers['Authorization'] = 'Bearer ' + authData.token;
+        } else if (authType === 'Basic Auth' && authData.username && authData.password) {
+            headers['Authorization'] = 'Basic ' + btoa(authData.username + ':' + authData.password);
+        } else if (authType === 'API Key' && authData.key_name && authData.key_value) {
+            if (authData.location === 'Header') {
+                headers[authData.key_name] = authData.key_value;
+            }
+        }
+
+        const bodyType = document.querySelector('input[name="body_type"]:checked').value;
+        let bodyContent = '';
+        if (bodyType !== 'none') {
+            bodyContent = document.getElementById('body_raw').value;
+        }
+
+        // Execute fetch request against server side test runner
+        fetch("{{ url_for('devices.api_tester_send') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({
+                method: method,
+                url: finalUrl,
+                headers: JSON.stringify(headers),
+                body: bodyContent
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('tester-loader').style.display = 'none';
+            document.getElementById('tester-results').removeAttribute('style');
+
+            const statusBadge = document.getElementById('res-status-badge');
+            
+            if (data.success) {
+                // Display Stats
+                statusBadge.textContent = `${data.status_code} ${data.status_text}`;
+                statusBadge.className = 'response-status-badge ';
+                if (data.status_code >= 200 && data.status_code < 300) {
+                    statusBadge.classList.add('status-2xx');
+                } else if (data.status_code >= 400 && data.status_code < 500) {
+                    statusBadge.classList.add('status-4xx');
+                } else {
+                    statusBadge.classList.add('status-5xx');
+                }
+
+                document.getElementById('res-time-val').textContent = data.elapsed_ms + ' ms';
+                document.getElementById('res-size-val').textContent = data.size_formatted;
+                
+                // Format Body payload
+                const bodyTextarea = document.getElementById('res-body-val');
+                try {
+                    const parsed = JSON.parse(data.response);
+                    bodyTextarea.textContent = JSON.stringify(parsed, null, 2);
+                } catch(e) {
+                    bodyTextarea.textContent = data.response || '(Empty Response)';
+                }
+
+                // Headers table
+                const tableBody = document.getElementById('res-headers-table');
+                tableBody.innerHTML = '';
+                Object.keys(data.headers).forEach(h => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td class="fw-bold text-secondary" style="width: 35%;">${h}</td><td class="text-dark text-break font-monospace">${data.headers[h]}</td>`;
+                    tableBody.appendChild(row);
+                });
+                
+                document.getElementById('test-meta-stats').textContent = `Status: ${data.status_code} (${data.elapsed_ms}ms)`;
+            } else {
+                statusBadge.textContent = 'Connection Error';
+                statusBadge.className = 'response-status-badge status-5xx';
+                document.getElementById('res-time-val').textContent = 'N/A';
+                document.getElementById('res-size-val').textContent = '0 B';
+                document.getElementById('res-body-val').textContent = data.message || 'Unknown network connection failure.';
+                document.getElementById('res-headers-table').innerHTML = '<tr><td colspan="2" class="text-muted text-center py-2">No headers received.</td></tr>';
+                document.getElementById('test-meta-stats').textContent = 'Status: Error';
+            }
+        })
+        .catch(err => {
+            document.getElementById('tester-loader').style.display = 'none';
+            document.getElementById('tester-results').removeAttribute('style');
+            
+            statusBadge.textContent = 'Failed';
+            statusBadge.className = 'response-status-badge status-4xx';
+            document.getElementById('res-body-val').textContent = 'AJAX connection failed: ' + err.toString();
+        });
+    }
+
+    // Serialize all frontend parameters to hidden JSON fields before submit
+    function handleFormSubmit() {
+        try {
+            // 1. Headers Compilation
+            const headersMap = compileContainerRows('headers-container');
+            document.getElementById('headers').value = JSON.stringify(headersMap);
+
+            // 2. Auth Credentials Compilation
+            const authTypeSelect = document.getElementById('auth_type_select').value;
+            const credentialsMap = compileAuthCredentials();
+            document.getElementById('auth_credentials').value = JSON.stringify(credentialsMap);
+
+            // 3. Mapping Details Compilation
+            const requestMappingMap = {
+                serial_no_path: document.getElementById('serial_no_path').value.trim(),
+                resident_id_path: document.getElementById('resident_id_path').value.trim(),
+                facility_id_path: document.getElementById('facility_id_path').value.trim(),
+                action_path: document.getElementById('action_path').value.trim(),
+                body_type: document.querySelector('input[name="body_type"]:checked').value,
+                body_raw: document.getElementById('body_raw').value
+            };
+            document.getElementById('request_mapping').value = JSON.stringify(requestMappingMap);
+
+            // 4. Response Mapping Compilation
+            const responseMappingMap = {
+                success_code: parseInt(document.getElementById('success_status_code').value) || 200,
+                success_status: document.getElementById('success_status_msg').value.trim(),
+                ssl_verify: document.getElementById('ssl_verify').checked,
+                save_as_template: document.getElementById('save_as_template').checked
+            };
+            document.getElementById('response_mapping').value = JSON.stringify(responseMappingMap);
+
+            // 5. Endpoints & Query/Path variables compilation
+            const queryParamsMap = compileContainerRows('query-params-container');
+            const pathParamsMap = compileContainerRows('path-params-container');
+            const deviceParamsMap = compileContainerRows('device-params-container');
+
+            const endpointsMap = {
+                ...initialEndpoints, // Keep existing endpoints mapping if any
+                query_params: queryParamsMap,
+                path_params: pathParamsMap,
+                device_params: deviceParamsMap
+            };
+            document.getElementById('endpoints').value = JSON.stringify(endpointsMap);
+
+            return true; // proceed with standard submission
+        } catch(err) {
+            console.error("Compilation serialization error:", err);
+            alert("An error occurred during form compilation serialization: " + err.message);
+            return false; // prevent submit
+        }
+    }
+
+    // Populate data grids on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        styleMethodSelect();
+        handleProtocolChange();
+
+        // Load Headers Grid
+        const headerKeys = Object.keys(initialHeaders);
+        if (headerKeys.length > 0) {
+            headerKeys.forEach(k => addHeaderRow(k, initialHeaders[k]));
+        } else {
+            // defaults
+            addHeaderRow('Content-Type', 'application/json');
+            addHeaderRow('Accept', 'application/json');
+        }
+
+        // Load Auth Type
+        const authTypeVal = '{{ integration.auth_type if integration else "None" }}';
+        document.getElementById('auth_type_select').value = authTypeVal;
+        renderAuthInputs();
+
+        // Load mappings inputs
+        document.getElementById('serial_no_path').value = initialRequestMapping.serial_no_path || 'serial_no';
+        document.getElementById('resident_id_path').value = initialRequestMapping.resident_id_path || 'resident_id';
+        document.getElementById('facility_id_path').value = initialRequestMapping.facility_id_path || 'facility_id';
+        document.getElementById('action_path').value = initialRequestMapping.action_path || 'action';
+
+        // Load Body payload
+        if (initialRequestMapping.body_type) {
+            const radio = document.querySelector(`input[name="body_type"][value="${initialRequestMapping.body_type}"]`);
+            if (radio) {
+                radio.checked = true;
+            }
+        }
+        document.getElementById('body_raw').value = initialRequestMapping.body_raw || '';
+        toggleBodyInputs();
+
+        // Load Response Status mappings
+        document.getElementById('success_status_code').value = initialResponseMapping.success_code || 200;
+        document.getElementById('success_status_msg').value = initialResponseMapping.success_status || 'success';
+        document.getElementById('ssl_verify').checked = (initialResponseMapping.ssl_verify !== false);
+        document.getElementById('save_as_template').checked = (initialResponseMapping.save_as_template === true);
+
+        // Load Query, Path, and Device specific params
+        const qParams = initialEndpoints.query_params || {};
+        Object.keys(qParams).forEach(k => addQueryParamRow(k, qParams[k]));
+
+        const pParams = initialEndpoints.path_params || {};
+        Object.keys(pParams).forEach(k => addPathParamRow(k, pParams[k]));
+
+        const dParams = initialEndpoints.device_params || {};
+        Object.keys(dParams).forEach(k => addDeviceParamRow(k, dParams[k]));
+    });
+</script>
+{% endblock %}

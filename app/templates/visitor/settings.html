@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}VMS Settings - Society Management{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-custom-item active">Visitor Settings</li>
+{% endblock %}
+
+{% block page_title %}Visitor Management Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card shadow-sm border-0" style="border-radius: 16px; overflow: hidden;">
+            <div class="card-header bg-primary text-white p-4" style="background: linear-gradient(135deg, #0284c7, #0369a1) !important;">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center;">
+                        <i class="fa-solid fa-sliders text-white fs-4"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">VMS Control Panel</h4>
+                        <p class="mb-0 text-white-50 small">Configure society visitor entry permissions and rules</p>
+                    </div>
+                </div>
+            </div>
+            
+            <form method="POST" action="{{ url_for('visitor.settings') }}" class="card-body p-4 bg-light">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Section 1: Core Toggles -->
+                <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-shield-halved me-2"></i>Security & Approvals</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="bg-white p-3 border rounded-4 shadow-sm h-100">
+                            <label class="form-label fw-bold text-dark mb-1">Require Resident Approval</label>
+                            <p class="text-muted small mb-2">Force walk-ins/delivery to await resident verification</p>
+                            <select class="form-select border-2" name="enable_visitor_approval" style="border-radius:10px;">
+                                <option value="Yes" {% if configs.enable_visitor_approval == 'Yes' %}selected{% endif %}>Enabled (Safe)</option>
+                                <option value="No" {% if configs.enable_visitor_approval == 'No' %}selected{% endif %}>Disabled (Immediate Check-In)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="bg-white p-3 border rounded-4 shadow-sm h-100">
+                            <label class="form-label fw-bold text-dark mb-1">Photo Capture Configuration</label>
+                            <p class="text-muted small mb-2">Configure if guard console requires webcam entry photo</p>
+                            <select class="form-select border-2" name="enable_photo_capture" style="border-radius:10px;">
+                                <option value="Yes" {% if configs.enable_photo_capture == 'Yes' %}selected{% endif %}>Mandatory (Required)</option>
+                                <option value="No" {% if configs.enable_photo_capture == 'No' %}selected{% endif %}>Disabled (Hidden)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-white p-3 border rounded-4 shadow-sm h-100">
+                            <label class="form-label fw-bold text-dark mb-1">QR Code Passes</label>
+                            <p class="text-muted small mb-2">Enable residents to generate QR codes for visitor passes</p>
+                            <select class="form-select border-2" name="enable_qr" style="border-radius:10px;">
+                                <option value="Yes" {% if configs.enable_qr == 'Yes' %}selected{% endif %}>Yes - Allow QR passes</option>
+                                <option value="No" {% if configs.enable_qr == 'No' %}selected{% endif %}>No - Disable QR passes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-white p-3 border rounded-4 shadow-sm h-100">
+                            <label class="form-label fw-bold text-dark mb-1">6-Digit OTP Passes</label>
+                            <p class="text-muted small mb-2">Allow residents to generate 6-digit OTP codes for guests</p>
+                            <select class="form-select border-2" name="enable_otp" style="border-radius:10px;">
+                                <option value="Yes" {% if configs.enable_otp == 'Yes' %}selected{% endif %}>Yes - Allow OTP passes</option>
+                                <option value="No" {% if configs.enable_otp == 'No' %}selected{% endif %}>No - Disable OTP passes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="bg-white p-3 border rounded-4 shadow-sm h-100">
+                            <label class="form-label fw-bold text-dark mb-1">Allow Walk-in Visitors</label>
+                            <p class="text-muted small mb-2">Allow guards to check-in unregistered walk-in guests</p>
+                            <select class="form-select border-2" name="allow_walk_in" style="border-radius:10px;">
+                                <option value="Yes" {% if configs.allow_walk_in == 'Yes' %}selected{% endif %}>Yes - Allow Walk-ins</option>
+                                <option value="No" {% if configs.allow_walk_in == 'No' %}selected{% endif %}>No - Pre-approved Only</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Section 2: Time Limits & Durations -->
+                <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-clock me-2"></i>Time & Retention Rules</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-dark mb-1">Max Visit (Hours)</label>
+                        <input type="number" class="form-control border-2" name="max_visitor_duration" value="{{ configs.max_visitor_duration }}" min="1" max="72" style="border-radius:10px;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-dark mb-1">Auto Checkout Time</label>
+                        <input type="time" class="form-control border-2" name="auto_checkout_time" value="{{ configs.auto_checkout_time }}" style="border-radius:10px;">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-dark mb-1">Data Retention (Days)</label>
+                        <input type="number" class="form-control border-2" name="visitor_retention_period" value="{{ configs.visitor_retention_period }}" min="30" max="730" style="border-radius:10px;">
+                    </div>
+                    <div class="col-md-12">
+                        <div class="bg-white p-3 border rounded-4 shadow-sm h-100">
+                            <label class="form-label fw-bold text-dark mb-1">Resident Call / Ringing Timeout (Seconds)</label>
+                            <p class="text-muted small mb-2">The duration for which the ringing sound alert loops on the resident mobile/app screen before auto-expiring.</p>
+                            <input type="number" class="form-control border-2" name="ringing_timeout" value="{{ configs.ringing_timeout }}" min="10" max="300" style="border-radius:10px; max-width: 250px;">
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Section 3: Notification Channels -->
+                <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-bell me-2"></i>Notification Channels</h5>
+                <div class="bg-white p-4 border rounded-4 shadow-sm mb-4">
+                    <div class="row">
+                        <div class="col-md-3 col-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="notif_app" id="notif_app" {% if configs.notification_settings.app %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold" for="notif_app">Resident App</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="notif_email" id="notif_email" {% if configs.notification_settings.email %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold" for="notif_email">Email Alerts</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mt-3 mt-md-0">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="notif_sms" id="notif_sms" {% if configs.notification_settings.sms %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold" for="notif_sms">SMS Gateway</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mt-3 mt-md-0">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="notif_whatsapp" id="notif_whatsapp" {% if configs.notification_settings.whatsapp %}checked{% endif %}>
+                                <label class="form-check-label fw-semibold" for="notif_whatsapp">WhatsApp Biz</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Section 4: Dropdowns and Masters configuration -->
+                <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-list-check me-2"></i>Masters & Categories Configuration</h5>
+                <p class="text-muted small">Enter comma-separated values to configure VMS selector options.</p>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-bold small text-dark mb-1">Visitor Categories</label>
+                        <textarea class="form-control border-2" name="visitor_categories" rows="2" style="border-radius:10px;">{{ configs.visitor_categories }}</textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold small text-dark mb-1">Allowed ID Proof Types</label>
+                        <textarea class="form-control border-2" name="id_types" rows="2" style="border-radius:10px;">{{ configs.id_types }}</textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold small text-dark mb-1">Purpose of Visit Master</label>
+                        <textarea class="form-control border-2" name="purpose_master" rows="2" style="border-radius:10px;">{{ configs.purpose_master }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark mb-1">Delivery Companies List</label>
+                        <textarea class="form-control border-2" name="delivery_companies" rows="3" style="border-radius:10px;">{{ configs.delivery_companies }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold small text-dark mb-1">Service Provider Categories</label>
+                        <textarea class="form-control border-2" name="service_categories" rows="3" style="border-radius:10px;">{{ configs.service_categories }}</textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 d-flex justify-content-end gap-2">
+                    <a href="{{ url_for('main.dashboard') }}" class="btn btn-light px-4 border" style="border-radius:10px;">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold" style="border-radius:10px;">
+                        <i class="fa-solid fa-check me-2"></i>Save Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

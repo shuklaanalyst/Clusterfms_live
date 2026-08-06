@@ -1,0 +1,953 @@
+{% extends "base.html" %}
+
+{% block title %}Facility Booking Calendar - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item active">Facility Hub</li>
+<li class="breadcrumb-custom-item active">Booking Calendar</li>
+{% endblock %}
+
+{% block page_title %}Facility Booking Calendar{% endblock %}
+
+{% block action_buttons %}
+<div class="d-flex flex-wrap gap-2 align-items-center">
+    <button class="btn btn-light btn-sm px-3 shadow-sm border d-lg-none" style="border-radius: 10px;" type="button" id="toggleSidebarBtn" onclick="toggleSidebar()">
+        <i class="fa-solid fa-bars text-secondary me-1"></i> Menu
+    </button>
+    <a href="{{ url_for('bookings.create_booking') }}" class="btn btn-sm px-3 shadow-sm d-lg-none" style="border-radius: 10px; background-color: #0078D4; color:#fff;">
+        <i class="fa-solid fa-plus me-1"></i> New Booking
+    </a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+<style>
+/* ===== Outlook Calendar Design System ===== */
+:root {
+    --ol-blue: #0078D4;
+    --ol-blue-hover: #106EBE;
+    --ol-blue-light: #E8F4FD;
+    --ol-blue-bg: #F0F6FF;
+    --ol-border: #EDEBE9;
+    --ol-border-light: #F3F2F1;
+    --ol-bg: #FAF9F8;
+    --ol-sidebar-bg: #FFFFFF;
+    --ol-text: #323130;
+    --ol-text-sec: #605E5C;
+    --ol-text-muted: #A19F9D;
+    --ol-green: #107C10;
+    --ol-green-light: #DFF6DD;
+    --ol-green-border: #54B054;
+    --ol-amber: #FFB900;
+    --ol-amber-light: #FFF4CE;
+    --ol-amber-border: #F7B93E;
+    --ol-red: #D13438;
+}
+
+/* ===== Layout: Sidebar + Main ===== */
+.cal-layout {
+    display: flex;
+    gap: 0;
+    min-height: calc(100vh - 200px);
+    background: var(--ol-bg);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--ol-border);
+}
+
+/* ===== Sidebar ===== */
+.cal-sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--ol-sidebar-bg);
+    border-right: 1px solid var(--ol-border);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+}
+.cal-sidebar .sidebar-new-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: var(--ol-blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    width: 100%;
+    justify-content: center;
+}
+.cal-sidebar .sidebar-new-btn:hover {
+    background: var(--ol-blue-hover);
+    color: #fff;
+}
+.cal-sidebar .sidebar-section-title {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ol-text-muted);
+    margin-bottom: 8px;
+}
+
+/* Mini date picker */
+.cal-mini-datepicker {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--ol-border);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ol-text);
+    background: #fff;
+    cursor: pointer;
+    outline: none;
+}
+.cal-mini-datepicker:focus {
+    border-color: var(--ol-blue);
+    box-shadow: 0 0 0 2px rgba(0,120,212,0.15);
+}
+
+/* Facility filter chips */
+.facility-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ol-text);
+    border: 1px solid transparent;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+}
+.facility-chip:hover {
+    background: var(--ol-border-light);
+}
+.facility-chip.active {
+    background: var(--ol-blue-light);
+    border-color: var(--ol-blue);
+    color: var(--ol-blue);
+    font-weight: 600;
+}
+.facility-chip .chip-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+.facility-chip .chip-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Status legend */
+.status-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 0.75rem;
+    color: var(--ol-text-sec);
+    font-weight: 500;
+}
+.status-legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+/* Status filter pills */
+.status-pill-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.status-pill {
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--ol-border);
+    background: #fff;
+    color: var(--ol-text-sec);
+}
+.status-pill:hover { background: var(--ol-border-light); }
+.status-pill.active {
+    background: var(--ol-blue);
+    color: #fff;
+    border-color: var(--ol-blue);
+}
+
+/* ===== Main Calendar Area ===== */
+.cal-main {
+    flex: 1;
+    min-width: 0;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== Custom Toolbar ===== */
+.cal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--ol-border);
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #fff;
+}
+.cal-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.cal-toolbar-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ol-text);
+    margin-left: 8px;
+    white-space: nowrap;
+}
+.cal-nav-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--ol-border);
+    border-radius: 6px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--ol-text-sec);
+    font-size: 0.8rem;
+}
+.cal-nav-btn:hover {
+    background: var(--ol-border-light);
+    border-color: #D2D0CE;
+}
+.cal-today-btn {
+    padding: 5px 14px;
+    border: 1px solid var(--ol-border);
+    border-radius: 6px;
+    background: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ol-text);
+    cursor: pointer;
+    margin-left: 4px;
+}
+.cal-today-btn:hover {
+    background: var(--ol-border-light);
+    border-color: #D2D0CE;
+}
+
+/* View switcher */
+.cal-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+.cal-view-switcher {
+    display: flex;
+    border: 1px solid var(--ol-border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+}
+.cal-view-btn {
+    padding: 6px 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ol-text-sec);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-right: 1px solid var(--ol-border);
+    white-space: nowrap;
+}
+.cal-view-btn:last-child { border-right: none; }
+.cal-view-btn:hover { background: var(--ol-border-light); }
+.cal-view-btn.active {
+    background: var(--ol-blue);
+    color: #fff;
+}
+
+/* ===== Calendar Wrapper ===== */
+#calendar-wrapper {
+    position: relative;
+    flex: 1;
+    padding: 0;
+    min-height: 500px;
+}
+#calendar-loading {
+    transition: opacity 0.2s ease-in-out;
+}
+#calendar {
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+    will-change: opacity;
+    height: 100%;
+}
+
+/* ===== FullCalendar Overrides — Outlook Style ===== */
+.fc { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+.fc-theme-standard td, .fc-theme-standard th {
+    border-color: var(--ol-border-light);
+}
+.fc-theme-standard .fc-scrollgrid {
+    border-color: var(--ol-border);
+}
+.fc-col-header-cell {
+    background: #FAFAFA;
+    padding: 10px 0;
+    font-weight: 600;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ol-text-sec);
+    border-bottom: 1px solid var(--ol-border) !important;
+}
+
+/* Day cells */
+.fc-daygrid-day { cursor: pointer; }
+.fc-daygrid-day:hover { background: rgba(0,120,212,0.03) !important; }
+.fc-day-today {
+    background: var(--ol-blue-light) !important;
+}
+.fc-day-today .fc-daygrid-day-number {
+    background: var(--ol-blue);
+    color: #fff;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+.fc-daygrid-day-number {
+    padding: 6px 8px !important;
+    font-size: 0.8rem;
+    color: var(--ol-text);
+    font-weight: 500;
+}
+.fc-day-other .fc-daygrid-day-number {
+    color: var(--ol-text-muted);
+}
+
+/* Events — Outlook thin bar style */
+.fc-event {
+    border: none !important;
+    border-radius: 4px !important;
+    padding: 2px 8px !important;
+    font-size: 0.72rem !important;
+    font-weight: 500 !important;
+    cursor: pointer;
+    border-left: 3px solid var(--ol-green) !important;
+    background: var(--ol-green-light) !important;
+    color: #1B5E20 !important;
+    margin: 1px 4px !important;
+}
+.fc-event.fc-event-pending {
+    border-left-color: var(--ol-amber) !important;
+    background: var(--ol-amber-light) !important;
+    color: #7A4F01 !important;
+}
+.fc-daygrid-event-harness { margin: 0 !important; }
+
+/* More link */
+.fc-daygrid-more-link {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ol-blue) !important;
+    padding: 2px 4px;
+}
+
+/* Time grid */
+.fc-timegrid-slot {
+    height: 48px;
+}
+.fc-timegrid-slot-label {
+    font-size: 0.7rem;
+    color: var(--ol-text-muted);
+    font-weight: 500;
+}
+.fc-timegrid-now-indicator-line {
+    border-color: var(--ol-red) !important;
+}
+.fc-timegrid-now-indicator-arrow {
+    border-color: var(--ol-red) !important;
+}
+
+/* List view */
+.fc-list-event:hover td {
+    background: var(--ol-blue-light) !important;
+}
+.fc-list-day-cushion {
+    background: #FAFAFA !important;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ol-text);
+}
+
+/* Hide default toolbar (we use custom) */
+.fc .fc-toolbar { display: none !important; }
+
+/* ===== Tooltip — Outlook Peek Card ===== */
+#fc-custom-tooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    background: #fff;
+    color: var(--ol-text);
+    border-radius: 8px;
+    padding: 12px 16px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.05);
+    display: none;
+    max-width: 280px;
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+}
+#fc-custom-tooltip .tt-facility {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ol-text);
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--ol-border-light);
+}
+#fc-custom-tooltip .tt-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: var(--ol-text-sec);
+    padding: 2px 0;
+}
+#fc-custom-tooltip .tt-row i {
+    width: 14px;
+    text-align: center;
+    color: var(--ol-text-muted);
+    font-size: 0.68rem;
+}
+#fc-custom-tooltip .tt-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+/* ===== Event Modal ===== */
+.modal-content { border-radius: 12px !important; border: none !important; box-shadow: 0 8px 32px rgba(0,0,0,0.15) !important; }
+.modal-header { border-radius: 12px 12px 0 0 !important; }
+.info-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--ol-border-light); }
+.info-row:last-child { border-bottom: none; }
+.info-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.75rem; }
+.info-label { font-size: 0.67rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ol-text-muted); }
+.info-value { font-size: 0.82rem; font-weight: 600; color: var(--ol-text); }
+
+/* ===== Responsive ===== */
+@media (max-width: 991.98px) {
+    .cal-sidebar {
+        position: fixed;
+        top: 0;
+        left: -300px;
+        height: 100vh;
+        z-index: 1050;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+        transition: left 0.3s ease;
+    }
+    .cal-sidebar.show {
+        left: 0;
+    }
+    .cal-sidebar-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.3);
+        z-index: 1049;
+    }
+    .cal-sidebar-overlay.show { display: block; }
+    .cal-toolbar { padding: 10px 12px; }
+    .cal-toolbar-title { font-size: 0.95rem; }
+    .cal-view-btn { padding: 5px 10px; font-size: 0.7rem; }
+}
+@media (min-width: 992px) {
+    .cal-sidebar-overlay { display: none !important; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# === Facility Color Map === #}
+{% set facility_colors = [
+    '#6366f1', '#0ea5e9', '#10b981', '#f59e0b',
+    '#ef4444', '#8b5cf6', '#06b6d4', '#84cc16',
+    '#f97316', '#ec4899', '#14b8a6', '#a78bfa'
+] %}
+{% set facility_list = facilities %}
+
+{# Build a mapping: facility.id -> color index #}
+{% set ns = namespace(idx=0) %}
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="cal-sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="cal-layout">
+    <!-- ===== Left Sidebar ===== -->
+    <div class="cal-sidebar" id="calSidebar">
+        <!-- New Booking Button -->
+        <a href="{{ url_for('bookings.create_booking') }}" class="sidebar-new-btn">
+            <i class="fa-solid fa-plus"></i> New Booking
+        </a>
+
+        <!-- Mini Date Picker -->
+        <div>
+            <div class="sidebar-section-title">Go to Date</div>
+            <input type="date" class="cal-mini-datepicker" id="miniDatePicker" title="Jump to date">
+        </div>
+
+        <!-- Facility Filters -->
+        <div>
+            <div class="sidebar-section-title">Facilities</div>
+            <button class="facility-chip active" data-facility-id="" onclick="selectFacility(this, '')">
+                <span class="chip-dot" style="background: var(--ol-blue);"></span>
+                <span class="chip-label">All Facilities</span>
+            </button>
+            {% for f in facilities %}
+            <button class="facility-chip" data-facility-id="{{ f.id }}" onclick="selectFacility(this, '{{ f.id }}')">
+                <span class="chip-dot" style="background: {{ facility_colors[loop.index0 % 12] }};"></span>
+                <span class="chip-label">{{ f.name }}</span>
+            </button>
+            {% endfor %}
+        </div>
+
+        <!-- Status Filter -->
+        <div>
+            <div class="sidebar-section-title">Status</div>
+            <div class="status-pill-group">
+                <button class="status-pill active" data-status="" onclick="selectStatus(this, '')">All</button>
+                <button class="status-pill" data-status="Approved" onclick="selectStatus(this, 'Approved')">Approved</button>
+                <button class="status-pill" data-status="Pending" onclick="selectStatus(this, 'Pending')">Pending</button>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div>
+            <div class="sidebar-section-title">Legend</div>
+            <div class="status-legend-item">
+                <span class="status-legend-dot" style="background: var(--ol-green-light); border: 1px solid var(--ol-green-border);"></span>
+                <span>Approved Booking</span>
+            </div>
+            <div class="status-legend-item">
+                <span class="status-legend-dot" style="background: var(--ol-amber-light); border: 1px solid var(--ol-amber-border);"></span>
+                <span>Pending Request</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Main Calendar Area ===== -->
+    <div class="cal-main">
+        <!-- Custom Toolbar -->
+        <div class="cal-toolbar">
+            <div class="cal-toolbar-left">
+                <button class="cal-nav-btn" id="calPrev" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="cal-nav-btn" id="calNext" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="cal-today-btn" id="calToday">Today</button>
+                <span class="cal-toolbar-title" id="calTitle"></span>
+            </div>
+            <div class="cal-toolbar-right">
+                <div class="cal-view-switcher">
+                    <button class="cal-view-btn active" data-view="dayGridMonth">Month</button>
+                    <button class="cal-view-btn" data-view="timeGridWeek">Week</button>
+                    <button class="cal-view-btn" data-view="timeGridDay">Day</button>
+                    <button class="cal-view-btn" data-view="listWeek">Agenda</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Calendar Container -->
+        <div id="calendar-wrapper">
+            <!-- Spinner loader overlay -->
+            <div id="calendar-loading" class="position-absolute top-50 start-50 translate-middle text-center" style="z-index: 100;">
+                <div class="spinner-border" role="status" style="width: 2.5rem; height: 2.5rem; color: var(--ol-blue);">
+                    <span class="visually-hidden">Loading bookings...</span>
+                </div>
+                <div class="mt-2 fw-semibold" style="font-size: 0.82rem; color: var(--ol-text-sec);">Loading Bookings...</div>
+            </div>
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Shared event tooltip (single DOM element, never added/removed) -->
+<div id="fc-custom-tooltip"></div>
+
+<!-- Event Detail Modal -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header px-4 pt-4 pb-3" id="modal-header-bar" style="background:linear-gradient(135deg,#0078D4,#106EBE);">
+                <div>
+                    <div style="font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,255,255,0.7);" class="mb-1">Booking Details</div>
+                    <h5 class="modal-title fw-bold text-white mb-0" id="eventModalLabel" style="font-size:1rem;"></h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <div class="info-row">
+                    <div class="info-icon" style="background:#E8F4FD;"><i class="fa-solid fa-user" style="color:#0078D4;"></i></div>
+                    <div>
+                        <div class="info-label">Resident</div>
+                        <div class="info-value" id="modal-resident">—</div>
+                    </div>
+                    <div class="ms-auto text-end">
+                        <div class="info-label">Guests</div>
+                        <div class="info-value" id="modal-guests">—</div>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon" style="background:#E8F4FD;"><i class="fa-solid fa-location-dot" style="color:#0078D4;"></i></div>
+                    <div class="flex-grow-1">
+                        <div class="info-label mb-1">Property</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            <span class="badge bg-light text-dark border" style="font-size:0.68rem;" id="modal-cluster">—</span>
+                            <span class="badge bg-light text-dark border" style="font-size:0.68rem;" id="modal-tower">—</span>
+                            <span class="badge bg-light text-dark border" style="font-size:0.68rem;" id="modal-floor">—</span>
+                            <span class="badge bg-light text-dark border" style="font-size:0.68rem;" id="modal-flat">—</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon" style="background:#FFF4CE;"><i class="fa-solid fa-clock" style="color:#886701;"></i></div>
+                    <div>
+                        <div class="info-label">Time Slot</div>
+                        <div class="info-value" id="modal-timing">—</div>
+                    </div>
+                    <div class="ms-auto text-end">
+                        <div class="info-label">Status</div>
+                        <div><span class="badge rounded-pill" id="modal-status">—</span></div>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon" style="background:#E8F4FD;"><i class="fa-solid fa-calendar-day" style="color:#0078D4;"></i></div>
+                    <div>
+                        <div class="info-label">Event Date</div>
+                        <div class="info-value" id="modal-date">—</div>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-icon" style="background:#DFF6DD;"><i class="fa-solid fa-comment-dots" style="color:#107C10;"></i></div>
+                    <div>
+                        <div class="info-label">Remarks</div>
+                        <div class="info-value fw-normal" style="color: var(--ol-text-sec);" id="modal-remarks">—</div>
+                    </div>
+                </div>
+                <div class="info-row" id="modal-attachment-row">
+                    <div class="info-icon" style="background:#FDE7E9;"><i class="fa-solid fa-paperclip" style="color:#D13438;"></i></div>
+                    <div>
+                        <div class="info-label">Attachment</div>
+                        <div class="info-value" id="modal-attachment">—</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4 pt-1 gap-2">
+                <button type="button" class="btn btn-sm btn-light border px-4" data-bs-dismiss="modal" style="border-radius:8px;">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    let calendar;
+    let activeFilters = { facility_id: '', status: '' };
+
+    // Facility color map from Jinja
+    const facilityColors = {};
+    {% set palette = ['#6366f1','#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#84cc16','#f97316','#ec4899','#14b8a6','#a78bfa'] %}
+    {% for f in facilities %}
+    facilityColors[{{ f.id }}] = '{{ palette[loop.index0 % 12] }}';
+    {% endfor %}
+
+    function buildEventsUrl() {
+        let url = `/bookings/events?`;
+        if (activeFilters.facility_id) url += `facility_id=${activeFilters.facility_id}&`;
+        return url;
+    }
+
+    function colorizeEvent(event) {
+        const props = event.extendedProps;
+        return props.status === 'Pending' ? '#ffe4e6' : '#d1fae5';
+    }
+
+    function updateToolbarTitle() {
+        const titleEl = document.getElementById('calTitle');
+        if (calendar && titleEl) {
+            titleEl.textContent = calendar.view.title;
+        }
+    }
+
+    function updateViewButtons() {
+        const currentView = calendar ? calendar.view.type : 'dayGridMonth';
+        document.querySelectorAll('.cal-view-btn').forEach(function(btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-view') === currentView);
+        });
+    }
+
+    function initCalendar() {
+        if (calendar) calendar.destroy();
+
+        const isMobile = window.innerWidth < 768;
+        calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            height: '100%',
+            expandRows: false,
+            stickyHeaderDates: false,
+            headerToolbar: false,
+            nowIndicator: true,
+            dayMaxEvents: 3,
+            moreLinkContent: function(args) {
+                return '+' + args.num + ' more';
+            },
+            loading: function(isLoading) {
+                var loader = document.getElementById('calendar-loading');
+                if (isLoading) {
+                    if (loader) loader.style.display = 'block';
+                    calendarEl.style.opacity = '0.3';
+                } else {
+                    if (loader) loader.style.display = 'none';
+                    calendarEl.style.opacity = '1';
+                }
+            },
+            viewDidMount: function() {
+                updateToolbarTitle();
+                updateViewButtons();
+            },
+            datesSet: function() {
+                updateToolbarTitle();
+            },
+            events: function(fetchInfo, successCallback, failureCallback) {
+                let url = `/bookings/events?start=${fetchInfo.startStr}&end=${fetchInfo.endStr}`;
+                if (activeFilters.facility_id) url += `&facility_id=${activeFilters.facility_id}`;
+                fetch(url)
+                    .then(res => res.json())
+                    .then(data => {
+                        // Client-side status filter
+                        if (activeFilters.status) {
+                            data = data.filter(e => e.extendedProps && e.extendedProps.status === activeFilters.status);
+                        }
+                        // Apply status-based colors (Approved: green, Pending: amber — Outlook style)
+                        data = data.map(e => {
+                            const isPending = e.extendedProps && e.extendedProps.status === 'Pending';
+                            if (isPending) {
+                                e.backgroundColor = 'var(--ol-amber-light)';
+                                e.borderColor = 'var(--ol-amber)';
+                                e.textColor = '#7A4F01';
+                                e.classNames = ['fc-event-pending'];
+                            } else {
+                                e.backgroundColor = 'var(--ol-green-light)';
+                                e.borderColor = 'var(--ol-green)';
+                                e.textColor = '#1B5E20';
+                            }
+                            return e;
+                        });
+                        successCallback(data);
+                    })
+                    .catch(failureCallback);
+            },
+            eventDidMount: function(info) {
+                var props = info.event.extendedProps;
+                var startStr = info.event.start ? info.event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+                var endStr = info.event.end ? info.event.end.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '';
+
+                var statusColor = props.status === 'Approved' ? 'background:#DFF6DD;color:#107C10;' : 'background:#FFF4CE;color:#886701;';
+                var tipHtml = '<div class="tt-facility">' + props.facility + '</div>'
+                    + '<div class="tt-row"><i class="fa-solid fa-user"></i> ' + props.resident + '</div>'
+                    + '<div class="tt-row"><i class="fa-solid fa-clock"></i> ' + startStr + ' \u2013 ' + endStr + '</div>'
+                    + '<div class="tt-row"><i class="fa-solid fa-building"></i> ' + props.flat + '</div>'
+                    + '<span class="tt-badge" style="' + statusColor + '">' + props.status + '</span>';
+
+                info.el.addEventListener('mouseenter', function(e) {
+                    var tt = document.getElementById('fc-custom-tooltip');
+                    tt.innerHTML = tipHtml;
+                    tt.style.display = 'block';
+                    var rect = info.el.getBoundingClientRect();
+                    tt.style.left = rect.left + (rect.width / 2) - (tt.offsetWidth / 2) + 'px';
+                    tt.style.top = (rect.top - tt.offsetHeight - 8) + 'px';
+                });
+                info.el.addEventListener('mouseleave', function() {
+                    document.getElementById('fc-custom-tooltip').style.display = 'none';
+                });
+            },
+            eventClick: function(info) {
+                var props = info.event.extendedProps;
+                var isPending = props.status === 'Pending';
+                var colorStart = isPending ? '#FFB900' : '#107C10';
+                var colorEnd = isPending ? '#D48C00' : '#0B6A0B';
+
+                // Update modal header gradient
+                var hdr = document.getElementById('modal-header-bar');
+                hdr.style.background = 'linear-gradient(135deg, ' + colorStart + ', ' + colorEnd + ')';
+
+                document.getElementById('eventModalLabel').textContent = props.facility + ' \u2014 ' + props.event_name;
+                document.getElementById('modal-resident').textContent = props.resident || '\u2014';
+                document.getElementById('modal-guests').textContent = props.guests !== undefined ? props.guests : '\u2014';
+                document.getElementById('modal-cluster').textContent = props.cluster || '\u2014';
+                document.getElementById('modal-tower').textContent = props.tower || '\u2014';
+                document.getElementById('modal-floor').textContent = props.floor || '\u2014';
+                document.getElementById('modal-flat').textContent = props.flat || '\u2014';
+
+                var startStr = info.event.start ? info.event.start.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '\u2014';
+                var endStr = info.event.end ? info.event.end.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '\u2014';
+                document.getElementById('modal-timing').textContent = startStr + ' \u2013 ' + endStr;
+
+                var dateStr = info.event.start ? info.event.start.toLocaleDateString([], {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'}) : '\u2014';
+                document.getElementById('modal-date').textContent = dateStr;
+
+                var statusEl = document.getElementById('modal-status');
+                statusEl.textContent = props.status;
+                statusEl.className = isPending
+                    ? 'badge rounded-pill bg-warning text-dark'
+                    : 'badge rounded-pill bg-success';
+
+                document.getElementById('modal-remarks').textContent = props.remarks || 'No remarks.';
+
+                var attachEl = document.getElementById('modal-attachment');
+                if (props.document_path) {
+                    attachEl.innerHTML = '<a href="/static/uploads/bookings/' + props.document_path + '" target="_blank" class="btn btn-sm btn-outline-danger py-0.5 px-2" style="font-size:0.75rem; border-radius:6px;"><i class="fa-solid fa-file-pdf me-1"></i>View Attachment</a>';
+                } else {
+                    attachEl.textContent = 'No attachment';
+                }
+
+                new bootstrap.Modal(document.getElementById('eventModal')).show();
+            },
+            dateClick: function(info) {
+                var facId = activeFilters.facility_id;
+                if (!facId) {
+                    // Highlight sidebar on desktop, or open sidebar on mobile
+                    if (window.innerWidth < 992) {
+                        toggleSidebar();
+                    } else {
+                        var allChip = document.querySelector('.facility-chip[data-facility-id=""]');
+                        if (allChip) {
+                            allChip.style.animation = 'none';
+                            allChip.offsetHeight; // trigger reflow
+                            allChip.style.animation = '';
+                            allChip.classList.add('active');
+                            setTimeout(function() {
+                                allChip.style.background = '';
+                            }, 2000);
+                        }
+                    }
+                    return;
+                }
+                if (confirm('Book ' + info.dateStr + ' for this facility?')) {
+                    window.location.href = '/bookings/create?facility_id=' + facId + '&date=' + info.dateStr;
+                }
+            }
+        });
+
+        calendar.render();
+        updateToolbarTitle();
+        updateViewButtons();
+    }
+
+    // ===== Custom Toolbar Events =====
+    document.getElementById('calPrev').addEventListener('click', function() {
+        if (calendar) { calendar.prev(); updateToolbarTitle(); }
+    });
+    document.getElementById('calNext').addEventListener('click', function() {
+        if (calendar) { calendar.next(); updateToolbarTitle(); }
+    });
+    document.getElementById('calToday').addEventListener('click', function() {
+        if (calendar) { calendar.today(); updateToolbarTitle(); }
+    });
+
+    // View switcher
+    document.querySelectorAll('.cal-view-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var view = this.getAttribute('data-view');
+            if (calendar) {
+                calendar.changeView(view);
+                updateViewButtons();
+                updateToolbarTitle();
+            }
+        });
+    });
+
+    // Mini date picker
+    document.getElementById('miniDatePicker').addEventListener('change', function() {
+        if (calendar && this.value) {
+            calendar.gotoDate(this.value);
+            updateToolbarTitle();
+        }
+    });
+
+    // ===== Sidebar Facility Filters =====
+    window.selectFacility = function(el, facilityId) {
+        document.querySelectorAll('.facility-chip').forEach(function(c) { c.classList.remove('active'); });
+        el.classList.add('active');
+        activeFilters.facility_id = facilityId;
+        if (calendar) calendar.refetchEvents();
+    };
+
+    // ===== Sidebar Status Filter =====
+    window.selectStatus = function(el, status) {
+        document.querySelectorAll('.status-pill').forEach(function(p) { p.classList.remove('active'); });
+        el.classList.add('active');
+        activeFilters.status = status;
+        if (calendar) calendar.refetchEvents();
+    };
+
+    // ===== Sidebar Toggle (mobile) =====
+    window.toggleSidebar = function() {
+        var sidebar = document.getElementById('calSidebar');
+        var overlay = document.getElementById('sidebarOverlay');
+        sidebar.classList.toggle('show');
+        overlay.classList.toggle('show');
+    };
+
+    // Legacy filter functions (kept for backward compatibility)
+    window.toggleFilterDrawer = function() { toggleSidebar(); };
+    window.applyFilters = function() {
+        if (calendar) calendar.refetchEvents();
+    };
+    window.resetFilters = function() {
+        activeFilters = { facility_id: '', status: '' };
+        document.querySelectorAll('.facility-chip').forEach(function(c) { c.classList.remove('active'); });
+        document.querySelector('.facility-chip[data-facility-id=""]').classList.add('active');
+        document.querySelectorAll('.status-pill').forEach(function(p) { p.classList.remove('active'); });
+        document.querySelector('.status-pill[data-status=""]').classList.add('active');
+        if (calendar) calendar.refetchEvents();
+    };
+
+    initCalendar();
+});
+</script>
+{% endblock %}

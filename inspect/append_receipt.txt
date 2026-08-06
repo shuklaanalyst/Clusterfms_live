@@ -1,0 +1,96 @@
+import io
+from flask import send_file
+try:
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.pagesizes import letter
+except ImportError:
+    pass
+
+@bookings_bp.route('/bookings/receipt/<int:id>')
+@login_required
+def download_receipt(id):
+    booking = Booking.query.get_or_404(id)
+    
+    if current_user.role == 'users' and booking.resident_id != current_user.resident.id:
+        abort(403)
+        
+    if booking.status != 'Approved':
+        flash('Receipts are only available for approved bookings.', 'warning')
+        return redirect(url_for('bookings.list_bookings'))
+        
+    # Generate PDF in memory
+    buffer = io.BytesIO()
+    c = canvas.Canvas(buffer, pagesize=letter)
+    width, height = letter
+    
+    # Header
+    c.setFont("Helvetica-Bold", 24)
+    c.drawString(50, height - 50, "Cluster RWA FMS")
+    c.setFont("Helvetica", 12)
+    c.drawString(50, height - 70, "Official Booking Receipt")
+    
+    c.line(50, height - 80, width - 50, height - 80)
+    
+    # Booking Details
+    c.setFont("Helvetica-Bold", 14)
+    c.drawString(50, height - 120, "Booking Details")
+    
+    c.setFont("Helvetica", 12)
+    c.drawString(50, height - 145, f"Receipt No: REC-{booking.id:04d}")
+    c.drawString(50, height - 165, f"Date of Booking: {booking.created_at.strftime('%Y-%m-%d') if booking.created_at else 'N/A'}")
+    c.drawString(50, height - 185, f"Status: {booking.status}")
+    
+    c.drawString(300, height - 145, f"Facility: {booking.facility.name}")
+    c.drawString(300, height - 165, f"Event Date: {booking.booking_date}")
+    c.drawString(300, height - 185, f"Timing: {booking.start_time.strftime('%H:%M')} to {booking.end_time.strftime('%H:%M')}")
+    
+    c.line(50, height - 200, width - 50, height - 200)
+    
+    # Resident Details
+    c.setFont("Helvetica-Bold", 14)
+    c.drawString(50, height - 230, "Resident Information")
+    
+    c.setFont("Helvetica", 12)
+    c.drawString(50, height - 255, f"Name: {booking.resident.name}")
+    c.drawString(50, height - 275, f"Unit: {booking.cluster.name}, {booking.tower.name}, Flat {booking.flat.flat_number}")
+    c.drawString(50, height - 295, f"Event Name: {booking.event_name}")
+    c.drawString(50, height - 315, f"Guests Expected: {booking.guests_count}")
+    
+    c.line(50, height - 335, width - 50, height - 335)
+    
+    # Charges
+    c.setFont("Helvetica-Bold", 14)
+    c.drawString(50, height - 365, "Charges and Payments")
+    
+    charges = booking.facility.booking_charges or 0.0
+    deposit = booking.facility.deposit or 0.0
+    # Determine if full day or half day
+    duration = (booking.end_time.hour * 60 + booking.end_time.minute) - (booking.start_time.hour * 60 + booking.start_time.minute)
+    total_day_duration = (booking.facility.closing_hour.hour * 60 + booking.facility.closing_hour.minute) - (booking.facility.opening_hour.hour * 60 + booking.facility.opening_hour.minute)
+    
+    if duration < total_day_duration * 0.75: # Rough half-day estimate
+        applied_charge = float(charges) / 2
+    else:
+        applied_charge = float(charges)
+        
+    c.setFont("Helvetica", 12)
+    c.drawString(50, height - 390, f"Base Facility Charge: ${float(charges):.2f} (Full Day)")
+    c.drawString(50, height - 410, f"Applied Charge for booked slot: ${applied_charge:.2f}")
+    c.drawString(50, height - 430, f"Security Deposit: ${float(deposit):.2f}")
+    
+    c.setFont("Helvetica-Bold", 12)
+    c.drawString(50, height - 460, f"Total Amount Payable: ${applied_charge + float(deposit):.2f}")
+    
+    c.setFont("Helvetica-Oblique", 10)
+    c.drawString(50, 50, "Thank you for using the Cluster RWA Booking System.")
+    c.drawString(50, 35, "This is a computer-generated receipt and requires no physical signature.")
+    
+    c.save()
+    buffer.seek(0)
+    
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=f"Receipt_REC{booking.id:04d}.pdf",
+        mimetype='application/pdf'
+    )

@@ -1,0 +1,17 @@
+=== DB COUNTS FOR ALL TENANTS ===
+
+Tenant ID: 1, Name: SMART CITY, Subdomain: smartcity
+ - Clusters: 5
+ - Towers: 12
+ - Flats: 1104
+ - Residents: 1
+ - Users: 9
+ - Facilities: 8
+
+Tenant ID: 2, Name: BLOSSOM CITY, Subdomain: blossomcity
+ - Clusters: 1
+ - Towers: 11
+ - Flats: 1016
+ - Residents: 1
+ - Users: 2
+ - Facilities: 1

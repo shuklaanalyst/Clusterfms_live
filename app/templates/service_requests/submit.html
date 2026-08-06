@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Request - {{ facility.name }} - Cluster FMS{% endblock %}
+
+{% block breadcrumbs %}
+<li class="breadcrumb-custom-item"><a href="{{ url_for('service_requests.list_requests') }}">Membership Requests</a></li>
+<li class="breadcrumb-custom-item active">Submit Request</li>
+{% endblock %}
+
+{% block page_title %}Submit Membership Request: {{ facility.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-3">
+    <div class="col-md-10 col-lg-8">
+        <div class="card glass-card">
+            <div class="card-header bg-white border-bottom p-4">
+                <h5 class="mb-0 fw-bold text-primary"><i class="fa-solid fa-file-signature me-2"></i> {{ facility.name }} Request Form</h5>
+            </div>
+            
+            <form method="POST" action="{{ url_for('service_requests.submit_request', facility_id=facility.id) }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="card-body p-4 bg-light">
+                    <!-- Resident Details -->
+                    <h6 class="fw-bold text-muted mb-3 pb-2 border-bottom text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">Resident Information</h6>
+                    {% if current_user.role != 'users' %}
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold mb-1">Select Resident (Optional)</label>
+                        <select name="resident_id" id="resident_select" class="form-select form-select-sm select2">
+                            <option value="" data-email="" data-mobile="" data-tower="" data-flat="" data-type="">-- No Resident / Generic Request --</option>
+                            {% for r in residents %}
+                            <option value="{{ r.id }}"
+                                data-email="{{ r.email or '' }}"
+                                data-mobile="{{ r.mobile or '' }}"
+                                data-tower="{{ r.tower.name if r.tower else '' }}"
+                                data-flat="{{ r.flat.flat_number if r.flat else '' }}"
+                                data-type="{{ r.type }}"
+                            >{{ r.name }}{% if r.tower or r.flat %} ({% if r.tower %}{{ r.tower.name }}{% endif %}{% if r.flat %}, Flat: {{ r.flat.flat_number }}{% endif %}, {{ r.type }}){% else %} ({{ r.type }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted d-block mt-1"><i class="fa-solid fa-circle-info me-1"></i> As an admin, you can optionally link this request to a resident. It will be automatically approved.</small>
+                        
+                        <!-- Auto-populated Resident Info Panel -->
+                        <div id="resident-info-panel" class="mt-2 p-2 bg-white border rounded" style="display:none; font-size:0.78rem;">
+                            <div class="row g-2">
+                                <div class="col-auto">
+                                    <span class="text-muted">Email:</span>
+                                    <span id="res-email" class="fw-bold text-dark ms-1"></span>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="text-muted">Mobile:</span>
+                                    <span id="res-mobile" class="fw-bold text-dark ms-1"></span>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="text-muted">Type:</span>
+                                    <span id="res-type" class="badge ms-1"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <script>
+                        function onResidentChange(selectEl) {
+                            const opt = selectEl.options[selectEl.selectedIndex];
+                            const panel = document.getElementById('resident-info-panel');
+                            const email = opt.dataset.email;
+                            if (selectEl.value && email) {
+                                document.getElementById('res-email').textContent = email;
+                                document.getElementById('res-mobile').textContent = opt.dataset.mobile || 'N/A';
+                                const typeSpan = document.getElementById('res-type');
+                                typeSpan.textContent = opt.dataset.type;
+                                typeSpan.className = 'badge ms-1 ' + (opt.dataset.type === 'Owner' ? 'bg-primary' : 'bg-warning text-dark');
+                                panel.style.display = 'block';
+                            } else {
+                                panel.style.display = 'none';
+                            }
+                        }
+                        // Native select change
+                        document.getElementById('resident_select').addEventListener('change', function() {
+                            onResidentChange(this);
+                        });
+                        // Select2 change (if Select2 is loaded)
+                        $(document).ready(function() {
+                            if (typeof $.fn.select2 !== 'undefined') {
+                                $('#resident_select').on('select2:select select2:clear', function() {
+                                    onResidentChange(this);
+                                });
+                            }
+                        });
+                        </script>
+                    </div>
+                    {% else %}
+                    <div class="row g-2 mb-4 bg-white p-3 rounded shadow-sm border">
+                        <div class="col-md-3 col-sm-6 border-end">
+                            <label class="form-label small fw-bold mb-1 text-muted text-uppercase" style="font-size: 0.7rem;">Full Name</label>
+                            <div class="fw-bold text-dark fs-6">{{ resident.name }}</div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 border-end">
+                            <label class="form-label small fw-bold mb-1 text-muted text-uppercase" style="font-size: 0.7rem;">Mobile Number</label>
+                            <div class="fw-bold text-dark fs-6">{{ resident.mobile }}</div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 border-end">
+                            <label class="form-label small fw-bold mb-1 text-muted text-uppercase" style="font-size: 0.7rem;">Tower</label>
+                            <div class="fw-bold text-dark fs-6">{{ resident.tower.name }}</div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold mb-1 text-muted text-uppercase" style="font-size: 0.7rem;">Flat Number</label>
+                            <div class="fw-bold text-dark fs-6">{{ resident.flat.flat_number }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Dynamic Fields -->
+                    <h6 class="fw-bold text-muted mb-3 pb-2 border-bottom text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">Request Details</h6>
+                    <div class="row g-2">
+                        {% for f in fields %}
+                        <div class="{% if f.field_type == 'textarea' %}col-md-12{% else %}col-md-4 col-sm-6{% endif %}">
+                            <label class="form-label small fw-bold mb-1">{{ f.label }} {% if f.is_mandatory %}<span class="text-danger">*</span>{% endif %}</label>
+                            
+                            {% if f.field_type == 'text' %}
+                                <input type="text" name="{{ f.name }}" class="form-control form-control-sm shadow-sm" placeholder="{{ f.label }}" {% if f.default_value %}value="{{ f.default_value }}"{% endif %} {% if f.is_mandatory %}required{% endif %}>
+                                
+                            {% elif f.field_type == 'textarea' %}
+                                <textarea name="{{ f.name }}" class="form-control form-control-sm shadow-sm" rows="2" placeholder="{{ f.label }}" {% if f.is_mandatory %}required{% endif %}>{{ f.default_value if f.default_value else '' }}</textarea>
+                                
+                            {% elif f.field_type == 'number' %}
+                                <input type="number" name="{{ f.name }}" class="form-control form-control-sm shadow-sm" placeholder="0" {% if f.default_value %}value="{{ f.default_value }}"{% endif %} {% if f.is_mandatory %}required{% endif %}>
+                                
+                            {% elif f.field_type == 'date' %}
+                                <input type="date" name="{{ f.name }}" class="form-control form-control-sm shadow-sm" {% if f.is_mandatory %}required{% endif %}>
+                                
+                            {% elif f.field_type == 'time' %}
+                                <input type="time" name="{{ f.name }}" class="form-control form-control-sm shadow-sm" {% if f.is_mandatory %}required{% endif %}>
+                                
+                            {% elif f.field_type == 'datetime-local' %}
+                                <input type="datetime-local" name="{{ f.name }}" class="form-control form-control-sm shadow-sm" {% if f.is_mandatory %}required{% endif %}>
+                                
+                            {% elif f.field_type == 'dropdown' %}
+                                <select name="{{ f.name }}" class="form-select form-select-sm shadow-sm" {% if f.is_mandatory %}required{% endif %}>
+                                    <option value="">-- Select Option --</option>
+                                    {% if f.options %}
+                                        {% set opts = f.options.split(',') %}
+                                        {% for opt in opts %}
+                                            <option value="{{ opt.strip() }}">{{ opt.strip() }}</option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                                
+                            {% elif f.field_type == 'multi-select' %}
+                                <select name="{{ f.name }}" class="form-select form-select-sm shadow-sm select2" multiple="multiple" {% if f.is_mandatory %}required{% endif %}>
+                                    {% if f.options %}
+                                        {% set opts = f.options.split(',') %}
+                                        {% for opt in opts %}
+                                            <option value="{{ opt.strip() }}">{{ opt.strip() }}</option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                                
+                            {% elif f.field_type == 'radio' %}
+                                <div class="mt-1">
+                                    {% if f.options %}
+                                        {% set opts = f.options.split(',') %}
+                                        {% for opt in opts %}
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="{{ f.name }}" id="{{ f.name }}_{{ loop.index }}" value="{{ opt.strip() }}" {% if f.is_mandatory %}required{% endif %}>
+                                            <label class="form-check-label small" for="{{ f.name }}_{{ loop.index }}">{{ opt.strip() }}</label>
+                                        </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                                
+                            {% elif f.field_type == 'checkbox' %}
+                                <div class="form-check mt-1">
+                                    <input class="form-check-input" type="checkbox" name="{{ f.name }}" id="{{ f.name }}" value="Yes" {% if f.is_mandatory %}required{% endif %}>
+                                    <label class="form-check-label small" for="{{ f.name }}">Yes / Agree</label>
+                                </div>
+                                
+                            {% elif f.field_type == 'toggle' %}
+                                <div class="form-check form-switch mt-1">
+                                    <input class="form-check-input" type="checkbox" name="{{ f.name }}" id="{{ f.name }}" value="Yes" {% if f.is_mandatory %}required{% endif %}>
+                                    <label class="form-check-label small" for="{{ f.name }}">Enable</label>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- File Attachment -->
+                    <h6 class="fw-bold text-muted mt-4 mb-3 pb-2 border-bottom text-uppercase" style="font-size: 0.8rem; letter-spacing: 1px;">Attachment (Optional)</h6>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label for="attachment" class="form-label small fw-bold mb-1">Add Attachment</label>
+                            <input type="file" class="form-control form-control-sm shadow-sm bg-white" id="attachment" name="attachment" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf">
+                            <div class="form-text text-muted mt-1" style="font-size: 0.72rem;">
+                                <strong>Supported Files:</strong> Images (JPG, JPEG, PNG, GIF, WEBP) and PDF only.<br>
+                                <strong>Maximum File Size:</strong> 1 MB.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white p-4 border-top text-end">
+                    <a href="{{ url_for('service_requests.new_request') }}" class="btn btn-light border px-4 shadow-sm me-2">Back</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm"><i class="fa-solid fa-paper-plane me-1"></i> Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('attachment').addEventListener('change', function() {
+    const file = this.files[0];
+    if (file) {
+        // Check extension
+        const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
+        const fileExtension = file.name.split('.').pop().toLowerCase();
+        if (!allowedExtensions.includes(fileExtension)) {
+            alert('Invalid file type! Supported Files: Images and PDF only.');
+            this.value = ''; // Clear input
+            return;
+        }
+        
+        // Check size (1 MB = 1048576 bytes)
+        if (file.size > 1048576) {
+            alert('File exceeds the maximum limit of 1 MB.');
+            this.value = ''; // Clear input
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}

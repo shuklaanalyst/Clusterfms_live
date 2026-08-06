@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Sub-Developer Management — {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Area -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h1 class="h4 mb-0 text-slate-800 fw-bold">Sub-Developer Management</h1>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">Delegate platform admin privileges with configurable module and tenant access.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('developer.create_sub_developer') }}" class="btn btn-primary btn-sm px-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i>
+                <span class="fw-semibold">Add Sub-Developer</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle custom-beautified-table" id="subdevs-table" style="width: 100%;">
+                    <thead class="table-light text-uppercase fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                        <tr>
+                            <th class="ps-3 py-3 text-dark">ID</th>
+                            <th class="py-3 text-dark">Username</th>
+                            <th class="py-3 text-dark">Email</th>
+                            <th class="py-3 text-dark">Allowed Modules</th>
+                            <th class="py-3 text-dark">Allowed Tenants</th>
+                            <th class="py-3 text-dark">Status</th>
+                            <th class="pe-3 py-3 text-end text-dark">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        {% for sub in sub_developers %}
+                        {% set perms = sub.get_developer_permissions() %}
+                        <tr>
+                            <td class="ps-3 fw-bold text-dark">#{{ sub.id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-2 rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                                        <i class="fa-solid fa-user-gear text-muted" style="font-size: 0.75rem;"></i>
+                                    </div>
+                                    <span class="fw-semibold text-dark">{{ sub.username }}</span>
+                                </div>
+                            </td>
+                            <td>{{ sub.email }}</td>
+                            <td>
+                                {% if perms.get('allowed_modules') %}
+                                    {% for mod in perms.get('allowed_modules') %}
+                                        <span class="badge bg-light text-secondary border px-2 py-0.5" style="font-size: 0.7rem;">{{ mod }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted" style="font-size: 0.75rem;">None</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if perms.get('allowed_tenant_ids') %}
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info px-2 py-0.5" style="font-size: 0.7rem;">
+                                        {{ perms.get('allowed_tenant_ids')|length }} Society/ies
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-dark bg-opacity-10 text-dark border border-dark px-2 py-0.5" style="font-size: 0.7rem;">
+                                        All Societies
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if sub.status == 'Active' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success px-2.5 py-1">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger px-2.5 py-1">Suspended</span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-3 text-end">
+                                <div class="btn-group gap-1">
+                                    <a href="{{ url_for('developer.edit_sub_developer', id=sub.id) }}" class="btn btn-xs btn-light text-secondary border hover-shadow" title="Edit Sub-Developer" style="padding: 2px 8px; font-size: 0.75rem;">
+                                        <i class="fa-solid fa-pen"></i> Edit
+                                    </a>
+                                    <a href="{{ url_for('developer.toggle_sub_developer_status', id=sub.id) }}" class="btn btn-xs {% if sub.status == 'Active' %}btn-outline-warning{% else %}btn-outline-success{% endif %} border hover-shadow" style="padding: 2px 6px;">
+                                        {% if sub.status == 'Active' %}
+                                            <i class="fa-solid fa-user-slash" style="font-size: 0.75rem;"></i> Suspend
+                                        {% else %}
+                                            <i class="fa-solid fa-user-check" style="font-size: 0.75rem;"></i> Activate
+                                        {% endif %}
+                                    </a>
+                                    <a href="{{ url_for('developer.delete_sub_developer', id=sub.id) }}" class="btn btn-xs btn-outline-danger border hover-shadow" onclick="return confirm('Are you sure you want to delete this Sub-Developer account?');" style="padding: 2px 6px;">
+                                        <i class="fa-solid fa-trash-can" style="font-size: 0.75rem;"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('#subdevs-table').DataTable({
+            "pageLength": 12,
+            "lengthChange": false,
+            "ordering": true,
+            "info": true,
+            "searching": true,
+            "language": {
+                "search": "",
+                "searchPlaceholder": "Search sub-developers..."
+            }
+        });
+        $('.dataTables_filter input').addClass('form-control form-control-sm d-inline-block').css('width', '200px');
+    });
+</script>
+{% endblock %}
