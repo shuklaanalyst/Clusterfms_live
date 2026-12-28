@@ -857,10 +857,14 @@
                         </div>
                     </div>
 
-                    <!-- Back to Home -->
-                    <div class="text-center">
-                        <a href="https://clusterfms.com" class="back-link">
+                    <!-- Back to Home & Developer Portal Link -->
+                    <div class="text-center d-flex justify-content-center align-items-center gap-3 flex-wrap" style="margin-top: var(--sp-md);">
+                        <a href="https://clusterfms.com" class="back-link mt-0">
                             <i class="fa-solid fa-arrow-left"></i> ClusterFMS
+                        </a>
+                        <span style="color: var(--text-dim); opacity: 0.4;">|</span>
+                        <a href="{{ url_for('developer.developer_login') }}" class="back-link mt-0">
+                            <i class="fa-solid fa-code"></i> Developer Login
                         </a>
                     </div>
 

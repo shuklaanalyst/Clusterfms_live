@@ -177,6 +177,25 @@
             font-size: 0.95rem;
             pointer-events: none;
         }
+        .toggle-password-btn {
+            position: absolute;
+            right: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transition: color 0.2s;
+        }
+        .toggle-password-btn:hover {
+            color: var(--text-primary);
+        }
 
         .custom-alert {
             background: rgba(239, 68, 68, 0.08);
@@ -259,7 +278,10 @@
                     <label for="password" class="form-label small fw-semibold">Password</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
-                        {{ form.password(class="form-control-custom", placeholder="Enter password", id="password") }}
+                        {{ form.password(class="form-control-custom", placeholder="Enter password", id="password", style="padding-right: 2.75rem;") }}
+                        <button type="button" id="toggle-password" class="toggle-password-btn" title="Toggle password visibility" aria-label="Toggle password visibility">
+                            <i class="fa-solid fa-eye" id="toggle-password-icon"></i>
+                        </button>
                     </div>
                     {% if form.password.errors %}
                         {% for error in form.password.errors %}
@@ -283,6 +305,29 @@
 
         </div>
     </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var togglePassword = document.getElementById('toggle-password');
+            var passwordField = document.getElementById('password');
+            var togglePasswordIcon = document.getElementById('toggle-password-icon');
+
+            if (togglePassword && passwordField && togglePasswordIcon) {
+                togglePassword.addEventListener('click', function() {
+                    var type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordField.setAttribute('type', type);
+
+                    if (type === 'text') {
+                        togglePasswordIcon.classList.remove('fa-eye');
+                        togglePasswordIcon.classList.add('fa-eye-slash');
+                    } else {
+                        togglePasswordIcon.classList.remove('fa-eye-slash');
+                        togglePasswordIcon.classList.add('fa-eye');
+                    }
+                });
+            }
+        });
+    </script>
 
 </body>
 </html>

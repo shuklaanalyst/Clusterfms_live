@@ -1,3 +1,10 @@
+import os
+import sys
+
+_venv_site = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.venv', 'Lib', 'site-packages')
+if sys.prefix == sys.base_prefix and os.path.isdir(_venv_site) and _venv_site not in sys.path:
+    sys.path.insert(0, _venv_site)
+
 from app import create_app
 
 app = create_app()
